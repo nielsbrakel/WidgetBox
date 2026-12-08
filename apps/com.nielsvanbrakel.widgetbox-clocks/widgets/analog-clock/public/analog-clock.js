@@ -81,7 +81,7 @@
 
   /** The date sits at 3 o'clock, which is too small to read on the two smallest sizes. */
   const showsDate = (settings) =>
-    Boolean(settings.showDate) && !SMALL_SIZES.includes(settings.size || "medium");
+    Boolean(settings.showDate) && !SMALL_SIZES.includes(settings.size);
 
   /** Classes for #app from the settings, with their defaults. */
   const appClasses = (settings) =>
