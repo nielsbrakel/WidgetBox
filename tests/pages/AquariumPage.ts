@@ -115,6 +115,14 @@ export class AquariumPage extends SandboxPage {
     await expect(this.modal).toBeHidden();
   }
 
+  /** Translation keys the sandbox's Homey could not resolve since the widget frame loaded. */
+  missingTranslations(): Promise<string[]> {
+    return this.frame().evaluate(() => [
+      ...((window as unknown as { Homey: { missingTranslations: Set<string> } }).Homey
+        .missingTranslations ?? []),
+    ]);
+  }
+
   async coinCount() {
     return this.state((g) => g.save.coins as number);
   }

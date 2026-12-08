@@ -860,7 +860,7 @@
           if (r.k === "playful")
             html += `<span class="tag plus">${esc(this.t("reason.playful"))}</span>`;
           else if (r.v)
-            html += `<span class="tag ${r.v > 0 ? "plus" : "minus"}">${r.v > 0 ? "+" : ""}${r.v} ${esc(this.t(`reason.${r.k}`, { home: this.t(`tag.${info.species.needs}`), n: r.n }))}</span>`;
+            html += `<span class="tag ${r.v > 0 ? "plus" : "minus"}">${r.v > 0 ? "+" : ""}${r.v} ${esc(this.t(`reason.${r.k}`, { home: info.species.needs ? this.t(`tag.${info.species.needs}`) : "", n: r.n }))}</span>`;
         }
         if (info.species.cleans) html += `<span class="tag">${esc(this.t("trait.cleaner"))}</span>`;
         html += "</div>";

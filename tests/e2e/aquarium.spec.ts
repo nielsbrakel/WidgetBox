@@ -8,6 +8,11 @@ test.describe("Aquarium widget", () => {
     aq = new AquariumPage(page);
   });
 
+  // Like the widget contract for the other widgets: no translation key the test reached is missing.
+  test.afterEach(async () => {
+    expect(await aq.missingTranslations(), "missing translations").toEqual([]);
+  });
+
   test("loads a fresh tank with the welcome card and the first lesson", async () => {
     await aq.open();
     await expect(aq.canvas).toBeVisible();
