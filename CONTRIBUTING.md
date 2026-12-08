@@ -37,8 +37,14 @@ To try an app on a real Homey: `cd apps/com.nielsvanbrakel.widgetbox-clocks && p
    if a widget or the sandbox changed. `pnpm format` fixes Markdown and YAML, `pnpm lint:fix` the
    rest. Mutation tests (`pnpm mutation`) run in CI when logic changes on `main`; run them locally when you change tests or
    logic, narrowed with `--mutate <file>`.
-6. Merge into `dev` once step 5 passes; CI does not run for `dev`. `dev` goes to `main` through a
-   pull request, where the full pipeline must pass (D-029).
+6. Maintainers merge into `dev` once step 5 passes; CI does not run for `dev`. `dev` goes to
+   `main` through a pull request, where the full pipeline must pass (D-029).
+
+**Outside contributors** open a pull request into `dev`. CI does not run for it, so a maintainer
+checks it out and runs step 5 locally before merging.
+
+**Dependabot** opens its pull requests against `main` (the default branch), so they get the full
+pipeline. After merging one, a maintainer merges `main` back into `dev`.
 
 ## Hard rules
 
