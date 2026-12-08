@@ -76,6 +76,24 @@
     };
   };
 
+  /**
+   * What a clock on the wall shows at `date`, in the device's time zone: hours as on a 24-hour
+   * clock, or 1-12 when `hour12`, plus am/pm. `minuteKey` counts minutes since the epoch, so it
+   * changes every minute, also when a page wakes from sleep in the same minute of another hour.
+   * @param {Date} date
+   */
+  const readClock = (date, hour12 = false) => {
+    const hours = date.getHours();
+    return {
+      hours: hour12 ? hours % 12 || 12 : hours,
+      minutes: date.getMinutes(),
+      seconds: date.getSeconds(),
+      /** @type {"am" | "pm"} */
+      period: hours < 12 ? "am" : "pm",
+      minuteKey: Math.floor(date.getTime() / 60000),
+    };
+  };
+
   /** The width available for content: clientWidth minus horizontal padding. */
   const contentWidth = (element) => {
     const style = getComputedStyle(element);
@@ -158,5 +176,12 @@
     return { flush, isSaving, load, now, receive, saveSoon };
   };
 
-  return { contentWidth, createHeightReporter, createStateSync, createTicker, createTranslator };
+  return {
+    contentWidth,
+    createHeightReporter,
+    createStateSync,
+    createTicker,
+    createTranslator,
+    readClock,
+  };
 });

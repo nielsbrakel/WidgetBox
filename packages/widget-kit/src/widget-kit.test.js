@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { createRequire } from "node:module";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 const require = createRequire(import.meta.url);
 const WidgetKit = require("./widget-kit.js");
@@ -278,5 +278,85 @@ describe("createStateSync", () => {
     sync.saveSoon();
     await sync.flush();
     expect(sync.now()).toBe(998_000);
+  });
+});
+
+describe("readClock", () => {
+  // Explicit instants in the Netherlands, where most Homeys are: DST starts on 29 March 2026
+  // (02:00 becomes 03:00) and ends on 25 October 2026 (03:00 becomes 02:00 again).
+  beforeAll(() => vi.stubEnv("TZ", "Europe/Amsterdam"));
+  afterAll(() => vi.unstubAllEnvs());
+
+  const at = (iso) => new Date(iso);
+
+  it.each([
+    ["midnight", "2026-10-01T22:00:00Z", false, { hours: 0, minutes: 0, seconds: 0 }, "am"],
+    ["midnight", "2026-10-01T22:00:00Z", true, { hours: 12, minutes: 0, seconds: 0 }, "am"],
+    ["one past midnight", "2026-10-01T23:01:02Z", true, { hours: 1, minutes: 1, seconds: 2 }, "am"],
+    [
+      "just before noon",
+      "2026-10-02T09:59:59Z",
+      true,
+      { hours: 11, minutes: 59, seconds: 59 },
+      "am",
+    ],
+    ["noon", "2026-10-02T10:00:00Z", false, { hours: 12, minutes: 0, seconds: 0 }, "pm"],
+    ["noon", "2026-10-02T10:00:00Z", true, { hours: 12, minutes: 0, seconds: 0 }, "pm"],
+    [
+      "one in the afternoon",
+      "2026-10-02T11:00:00Z",
+      true,
+      { hours: 1, minutes: 0, seconds: 0 },
+      "pm",
+    ],
+    [
+      "one in the afternoon",
+      "2026-10-02T11:00:00Z",
+      false,
+      { hours: 13, minutes: 0, seconds: 0 },
+      "pm",
+    ],
+    [
+      "just before midnight",
+      "2026-10-02T21:59:59Z",
+      true,
+      { hours: 11, minutes: 59, seconds: 59 },
+      "pm",
+    ],
+  ])("reads %s (%s) on a 12-hour clock: %s", (_, iso, hour12, time, period) => {
+    expect(WidgetKit.readClock(at(iso), hour12)).toMatchObject({ ...time, period });
+  });
+
+  it("skips the hour that does not exist when summer time starts", () => {
+    expect(WidgetKit.readClock(at("2026-03-29T00:59:59Z"))).toMatchObject({
+      hours: 1,
+      minutes: 59,
+    });
+    expect(WidgetKit.readClock(at("2026-03-29T01:00:00Z"))).toMatchObject({ hours: 3, minutes: 0 });
+  });
+
+  it("reads the repeated hour twice when summer time ends", () => {
+    expect(WidgetKit.readClock(at("2026-10-25T00:30:00Z"))).toMatchObject({
+      hours: 2,
+      minutes: 30,
+    });
+    expect(WidgetKit.readClock(at("2026-10-25T01:30:00Z"))).toMatchObject({
+      hours: 2,
+      minutes: 30,
+    });
+  });
+
+  it("gives every minute its own key, also the same minute of another hour or day", () => {
+    const key = (iso) => WidgetKit.readClock(at(iso)).minuteKey;
+    expect(key("2026-10-02T10:15:00Z")).toBe(key("2026-10-02T10:15:59.999Z"));
+    expect(key("2026-10-02T10:16:00Z")).toBe(key("2026-10-02T10:15:00Z") + 1);
+    expect(key("2026-10-02T11:15:00Z")).not.toBe(key("2026-10-02T10:15:00Z"));
+    expect(key("2026-10-03T10:15:00Z")).not.toBe(key("2026-10-02T10:15:00Z"));
+    // The repeated hour at the end of summer time reads the same but is a later minute.
+    expect(key("2026-10-25T01:30:00Z")).toBe(key("2026-10-25T00:30:00Z") + 60);
+  });
+
+  it("uses a 24-hour clock unless asked for 12 hours", () => {
+    expect(WidgetKit.readClock(at("2026-10-02T13:00:00Z")).hours).toBe(15);
   });
 });
