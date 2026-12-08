@@ -34,6 +34,7 @@
       </button>
     </div>
 
+    <script src="vendor/widget-kit.js"></script>
     <script src="weather-map.js"></script>
 
     <script>
@@ -45,12 +46,10 @@
 
     function onHomeyReady(Homey) {
       const settings = { ...Homey.getSettings() };
+      let config = WeatherMap.readConfig(settings);
       const state = { url: null, homeyLocation: undefined, lockTimer: null, hiddenTimer: null };
       let debounce = null;
-
-      function t(key) {
-        return Homey.__(key) ?? key;
-      }
+      const t = WidgetKit.createTranslator(Homey);
 
       function showNotice(title, text = "") {
         removeMap();
@@ -68,23 +67,17 @@
         state.url = null;
       }
 
+      /** The Homey's location, asked once and only when the settings have none. */
       async function homeyLocation() {
+        if (!config.usesHomeyLocation) return null;
         if (state.homeyLocation === undefined) {
           try {
-            const location = await Homey.api("GET", "/location");
-            state.homeyLocation = location
-              ? WeatherMap.readLocation(location.latitude, location.longitude)
-              : null;
+            state.homeyLocation = WeatherMap.homeyLocation(await Homey.api("GET", "/location"));
           } catch {
             state.homeyLocation = null;
           }
         }
-        return state.homeyLocation === "invalid" ? null : state.homeyLocation;
-      }
-
-      async function resolveLocation() {
-        const configured = WeatherMap.readLocation(settings.latitude, settings.longitude);
-        return configured ?? (await homeyLocation());
+        return state.homeyLocation;
       }
 
       function lock() {
@@ -117,19 +110,16 @@
       }
 
       async function render() {
-        const location = await resolveLocation();
-        if (location === "invalid") {
-          showNotice(t("common.invalidLocation"));
-        } else if (!location) {
-          showNotice(t("common.locationRequired"));
-        } else {
-          showMap(WeatherMap.embedUrl(settings, location));
-        }
+        const homey = await homeyLocation();
+        const view = WeatherMap.view(config, homey);
+        if (view.notice) showNotice(t(view.notice));
+        else showMap(view.url);
       }
 
       function onSettingChanged(key, value) {
         settings[key] = value;
-        if (key === "aspectRatio") Homey.setHeight(WeatherMap.height(settings.aspectRatio));
+        config = WeatherMap.readConfig(settings);
+        if (WeatherMap.settingEffect(key) === "layout") Homey.setHeight(config.height);
         clearTimeout(debounce);
         debounce = setTimeout(render, SETTINGS_DEBOUNCE_MS);
       }
@@ -144,15 +134,14 @@
         }
       }
 
-      const language = t("language");
-      document.documentElement.lang = /^[a-z]{2}$/.test(language) ? language : navigator.language;
+      document.documentElement.lang = WidgetKit.readLanguage(Homey);
       $("hint").textContent = t("widgets.weather-map.tapToInteract");
       $("shield").setAttribute("aria-label", t("widgets.weather-map.tapToInteract"));
       $("lock").setAttribute("aria-label", t("widgets.weather-map.lock"));
 
       if (window.__SIMULATE_IOS__ || WeatherMap.isIOS(navigator)) {
         showNotice(t("widgets.weather-map.iosTitle"), t("widgets.weather-map.iosMessage"));
-        Homey.ready({ height: WeatherMap.height(settings.aspectRatio) });
+        Homey.ready({ height: config.height });
         return;
       }
 
@@ -162,7 +151,7 @@
       Homey.on("settings.set", onSettingChanged);
 
       $("notice-title").textContent = t("common.loading");
-      Homey.ready({ height: WeatherMap.height(settings.aspectRatio) });
+      Homey.ready({ height: config.height });
       render();
     }
 
