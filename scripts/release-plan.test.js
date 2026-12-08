@@ -24,7 +24,7 @@ describe("planRelease after a version merge", () => {
       { name: "com.nielsvanbrakel.widgetbox-clocks", version: "0.2.0" },
       { name: "com.nielsvanbrakel.widgetbox-weather", version: "0.1.0" },
     ];
-    expect(planRelease({ apps, published, hold: " Weather , games" })).toEqual([
+    expect(planRelease({ apps, published, hold: " Weather , aquarium" })).toEqual([
       { id: "com.nielsvanbrakel.widgetbox-clocks", short: "clocks", version: "0.2.0" },
     ]);
   });
@@ -42,6 +42,13 @@ describe("planRelease for a manual run", () => {
   it("publishes the chosen app at its checked-in version, even when on hold", () => {
     expect(planRelease({ apps, dispatchApp: "weather", hold: "weather" })).toEqual([
       { id: "com.nielsvanbrakel.widgetbox-weather", short: "weather", version: "0.1.0" },
+    ]);
+  });
+
+  it("uses the bare name for apps outside the widget family", () => {
+    const withAquarium = [...apps, { id: "com.nielsvanbrakel.aquarium", version: "2.0.0" }];
+    expect(planRelease({ apps: withAquarium, dispatchApp: "aquarium" })).toEqual([
+      { id: "com.nielsvanbrakel.aquarium", short: "aquarium", version: "2.0.0" },
     ]);
   });
 

@@ -7,8 +7,9 @@ import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-const PREFIX = "com.nielsvanbrakel.widgetbox-";
-const shortName = (id) => id.slice(PREFIX.length);
+// Short names drop the publisher and the family prefix: "clocks", "weather", ..., "aquarium".
+const PREFIX = "com.nielsvanbrakel.";
+const shortName = (id) => id.slice(PREFIX.length).replace(/^widgetbox-/, "");
 
 const toEntry = (app) => ({ id: app.id, short: shortName(app.id), version: app.version });
 

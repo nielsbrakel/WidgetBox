@@ -6,7 +6,7 @@ else here or that we replaced.
 
 ## Platform
 
-- **App**: one Homey app in the store (Clocks & Timers, Weather, Layout, Video, Games), released
+- **App**: one Homey app in the store (Clocks & Timers, Weather, Layout, Video, Pocket Aquarium), released
   and versioned on its own. _Avoid_: package, plugin.
 - **Widget**: a kind of dashboard tile an app offers (Timer, Rain graph), identified by its
   **widget id**. _Avoid_: component, card.

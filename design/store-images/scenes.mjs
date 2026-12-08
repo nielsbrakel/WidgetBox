@@ -120,7 +120,7 @@ export const SCENES = {
         x: 508,
         w: 436,
         items: [
-          { widget: "forecast" },
+          { widget: "daily-forecast" },
           pair(tile("door", "Front door", "Locked"), tile("bulb", "Porch light", "On", true)),
         ],
       },

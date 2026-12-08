@@ -2,7 +2,12 @@
   "$schema": "https://unpkg.com/knip@6/schema.json",
   "workspaces": {
     ".": {
-      "entry": ["scripts/*.mjs", "design/widget-previews/render.mjs", "tests/e2e/**/*.spec.ts"],
+      "entry": [
+        "scripts/*.mjs",
+        "design/widget-previews/render.mjs",
+        "design/store-images/render.mjs",
+        "tests/e2e/**/*.spec.ts"
+      ],
       "project": [
         "scripts/**/*.mjs",
         "tests/**/*.{js,ts}",
@@ -12,7 +17,8 @@
     },
     "apps/sandbox": {
       "entry": ["scripts/*.js"],
-      "project": ["src/**/*.{js,jsx}", "scripts/**/*.js"]
+      "project": ["src/**/*.{js,jsx}", "scripts/**/*.js"],
+      "paths": { "/apps/*": ["../*"] }
     },
     "apps/com.*": {
       "entry": ["widgets/*/api.js", "widgets/*/public/*.js"],

@@ -19,13 +19,13 @@ one-time setup; publishing always waits for the owner's approval.
 5. **You release the build** to Test or Live in the
    [Homey developer tools](https://tools.developer.homey.app). Athom reviews Live releases.
 
-Apps listed in the repository variable `HOMEY_RELEASE_HOLD` (for example `weather,games`) are
+Apps listed in the repository variable `HOMEY_RELEASE_HOLD` (for example `weather,aquarium`) are
 versioned and tagged but never uploaded automatically. To upload one anyway, or to retry an
 upload, run the **Release** workflow by hand: pick the app and untick **dry run**. A manual run
 with **dry run** ticked only validates.
 
-The Games app is excluded from changesets until the aquarium rebuild is ready (`ignore` in
-`.changeset/config.json`).
+The Pocket Aquarium app (`com.nielsvanbrakel.aquarium`) is excluded from changesets until it is
+ready for release (`ignore` in `.changeset/config.json`).
 
 ## One-time setup (owner)
 
@@ -36,7 +36,7 @@ The Games app is excluded from changesets until the aquarium rebuild is ready (`
    - Deployment branches and tags: only `main`.
    - Environment secret `HOMEY_PAT`: the token from step 1. Don't add it as a repository secret.
 3. **Variable.** Settings → Secrets and variables → Actions → Variables: `HOMEY_RELEASE_HOLD` =
-   `weather,games` until Buienradar and Windy have given written permission and the aquarium is
+   `weather,aquarium` until Buienradar and Windy have given written permission and the aquarium is
    ready. Remove an app from the list to release it automatically.
 4. **Actions permissions.** Settings → Actions → General → Workflow permissions: tick **Allow
    GitHub Actions to create and approve pull requests** (for the version pull request).

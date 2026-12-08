@@ -457,8 +457,6 @@ const SCENARIOS = {
   },
 };
 
-export const AQUARIUM_SCENARIO_IDS = Object.keys(SCENARIOS);
-
 // ── Persistence ──────────────────────────────────────────────────────
 
 function read() {

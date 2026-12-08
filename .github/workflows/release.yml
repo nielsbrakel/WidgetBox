@@ -19,7 +19,7 @@ on:
       app:
         description: App to publish
         type: choice
-        options: [clocks, weather, layout, video, games]
+        options: [clocks, weather, layout, video, aquarium]
       dry_run:
         description: Only validate, don't upload
         type: boolean

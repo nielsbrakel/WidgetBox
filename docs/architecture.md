@@ -16,7 +16,8 @@ WidgetBox/
 │   │           ├── index.html       # DOM wiring only
 │   │           ├── *.js             # widget logic, unit-tested (D-009)
 │   │           └── vendor/          # GENERATED copies of packages/widget-kit (D-014)
-│   ├── com.nielsvanbrakel.widgetbox-{weather,layout,video,games}/
+│   ├── com.nielsvanbrakel.widgetbox-{weather,layout,video}/
+│   ├── com.nielsvanbrakel.aquarium/ # Pocket Aquarium, a standalone game app (D-017)
 │   └── sandbox/                     # Vite app: every widget with a fake Homey
 ├── packages/
 │   └── widget-kit/                  # shared widget helpers, source of the vendored copies

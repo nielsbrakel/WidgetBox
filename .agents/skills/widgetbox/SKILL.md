@@ -443,7 +443,7 @@ tests/
 │   ├── weather-map.spec.ts
 │   ├── video.spec.ts
 │   ├── layout.spec.ts
-│   ├── games*.spec.ts           # Aquarium game
+│   ├── aquarium.spec.ts         # Aquarium game
 │   └── sandbox-translations.spec.ts
 ├── pages/         # Page Object Model
 │   ├── SandboxPage.ts           # Base page (goto, selectWidget, settings helpers)
@@ -452,7 +452,7 @@ tests/
 │   ├── WeatherPage.ts
 │   ├── VideoPage.ts
 │   ├── LayoutPage.ts
-│   └── GamesPage.ts
+│   └── AquariumPage.ts
 ```
 
 ### Running Tests
