@@ -49,12 +49,12 @@ loads the widget page in an iframe with a fake `Homey` (`apps/sandbox/src/lib/Mo
 
 ## Quality gates
 
-| Gate | Where | What it catches |
-| --- | --- | --- |
-| Biome, knip | `pnpm check:static`, pre-commit | lint, format (also inline widget scripts), dead code |
-| Vitest | `pnpm test:coverage` | modules, widget pages in jsdom, repo-wide checks (`tests/repo`) |
-| Homey CLI | `pnpm validate` | manifest errors; CI also fails when `app.json` drifts from compose |
-| Bundle check | `pnpm test:bundle` | dev files in a build, size over budget |
-| Kit drift | `pnpm kit:check` | edited or stale vendored copies |
-| Playwright | `pnpm test:e2e` | widgets in the sandbox, light and dark, accessibility |
-| Workflow lint | CI | actionlint, zizmor |
+| Gate          | Where                           | What it catches                                                    |
+| ------------- | ------------------------------- | ------------------------------------------------------------------ |
+| Biome, knip   | `pnpm check:static`, pre-commit | lint, format (also inline widget scripts), dead code               |
+| Vitest        | `pnpm test:coverage`            | modules, widget pages in jsdom, repo-wide checks (`tests/repo`)    |
+| Homey CLI     | `pnpm validate`                 | manifest errors; CI also fails when `app.json` drifts from compose |
+| Bundle check  | `pnpm test:bundle`              | dev files in a build, size over budget                             |
+| Kit drift     | `pnpm kit:check`                | edited or stale vendored copies                                    |
+| Playwright    | `pnpm test:e2e`                 | widgets in the sandbox, light and dark, accessibility              |
+| Workflow lint | CI                              | actionlint, zizmor                                                 |

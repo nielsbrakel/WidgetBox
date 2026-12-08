@@ -6,13 +6,13 @@ State lives on Homey, so the same widget shows the same timers on every device.
 
 ## Settings
 
-| ID | Type | Default | Description |
-| :--- | :--- | :--- | :--- |
-| `defaultHours` / `defaultMinutes` / `defaultSeconds` | Number | `0` / `5` / `0` | Duration for new timers. Idle timers still on the old default follow a change. |
-| `playSound` | Checkbox | `true` | Beep when time is up. Browsers only allow audio after a tap, so it beeps on devices where a timer button was pressed. |
-| `allowAddingTimers` | Checkbox | `true` | Show the add and remove buttons. When off, the count is fixed to `initialTimers`. |
-| `initialTimers` | Number 1-10 | `1` | Timers shown when the widget is first added. |
-| `maxTimers` | Number 1-10 | `3` | The add button is hidden at this count. |
+| ID                                                   | Type        | Default         | Description                                                                                                           |
+| :--------------------------------------------------- | :---------- | :-------------- | :-------------------------------------------------------------------------------------------------------------------- |
+| `defaultHours` / `defaultMinutes` / `defaultSeconds` | Number      | `0` / `5` / `0` | Duration for new timers. Idle timers still on the old default follow a change.                                        |
+| `playSound`                                          | Checkbox    | `true`          | Beep when time is up. Browsers only allow audio after a tap, so it beeps on devices where a timer button was pressed. |
+| `allowAddingTimers`                                  | Checkbox    | `true`          | Show the add and remove buttons. When off, the count is fixed to `initialTimers`.                                     |
+| `initialTimers`                                      | Number 1-10 | `1`             | Timers shown when the widget is first added.                                                                          |
+| `maxTimers`                                          | Number 1-10 | `3`             | The add button is hidden at this count.                                                                               |
 
 ## State and sync
 

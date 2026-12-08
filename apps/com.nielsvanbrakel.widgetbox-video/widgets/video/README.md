@@ -16,13 +16,13 @@ Embeds a YouTube video, livestream or playlist through `youtube-nocookie.com`. T
 
 ## Settings
 
-| ID | Type | Default | Description |
-| :--- | :--- | :--- | :--- |
-| `videoId` | Text | *(empty)* | YouTube video link or 11-character ID. |
-| `playlistId` | Text | *(empty)* | Optional playlist link or ID. With a video set, the playlist starts at that video. |
-| `aspectRatio` | Dropdown | `16:9` | 1:1, 4:3, 16:9, 9:16, 21:9 or 3:1. |
-| `autoplay` | Checkbox | `true` | Start playing muted when the dashboard opens. |
-| `mute` | Checkbox | `false` | Start muted (always on with autoplay). |
-| `loop` | Checkbox | `false` | Repeat the video or playlist. |
-| `controls` | Checkbox | `false` | Show YouTube player controls. |
-| `start` | Number | `0` | Start offset in seconds. |
+| ID            | Type     | Default   | Description                                                                        |
+| :------------ | :------- | :-------- | :--------------------------------------------------------------------------------- |
+| `videoId`     | Text     | _(empty)_ | YouTube video link or 11-character ID.                                             |
+| `playlistId`  | Text     | _(empty)_ | Optional playlist link or ID. With a video set, the playlist starts at that video. |
+| `aspectRatio` | Dropdown | `16:9`    | 1:1, 4:3, 16:9, 9:16, 21:9 or 3:1.                                                 |
+| `autoplay`    | Checkbox | `true`    | Start playing muted when the dashboard opens.                                      |
+| `mute`        | Checkbox | `false`   | Start muted (always on with autoplay).                                             |
+| `loop`        | Checkbox | `false`   | Repeat the video or playlist.                                                      |
+| `controls`    | Checkbox | `false`   | Show YouTube player controls.                                                      |
+| `start`       | Number   | `0`       | Start offset in seconds.                                                           |

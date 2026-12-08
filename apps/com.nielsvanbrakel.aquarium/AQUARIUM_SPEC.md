@@ -15,14 +15,14 @@ is not migrated; first-version players get a fresh tank plus a welcome gift (+25
 
 ## 1. Platform constraints
 
-| Constraint | Consequence |
-|---|---|
-| The dashboard scrolls vertically and captures swipes | **Taps only.** A tap is pointer down plus up within 14 px and 800 ms. The canvas uses `touch-action: pan-y`, so a vertical drag scrolls the dashboard instead of being eaten. |
-| Widget height is fixed by `widget.compose.json` (`height: "75%"`, so 4:3) | Every layout is built for 4:3 from 280 px up to tablet width, with `clamp()` sizing. Sheets page with arrow buttons instead of scrolling. |
-| No build step and no modules in widget pages | Plain scripts that set globals, loaded in a fixed order. Shared files are UMD so Node can `require` them. |
-| Widget state lives in app settings (`homey.settings`) | One small JSON save per widget instance (about 2–4 KB) under `aquarium2_<widgetId>`. |
-| Homey Pro is a small device | The server does no rendering and simulates in half-hour steps. Reads only write back when something changed (see §3). |
-| Widgets are always on | The page drops to 30 fps after 20 s without input and stops drawing while hidden. A "battery" motion setting caps it at 30 fps. |
+| Constraint                                                                | Consequence                                                                                                                                                                   |
+| ------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| The dashboard scrolls vertically and captures swipes                      | **Taps only.** A tap is pointer down plus up within 14 px and 800 ms. The canvas uses `touch-action: pan-y`, so a vertical drag scrolls the dashboard instead of being eaten. |
+| Widget height is fixed by `widget.compose.json` (`height: "75%"`, so 4:3) | Every layout is built for 4:3 from 280 px up to tablet width, with `clamp()` sizing. Sheets page with arrow buttons instead of scrolling.                                     |
+| No build step and no modules in widget pages                              | Plain scripts that set globals, loaded in a fixed order. Shared files are UMD so Node can `require` them.                                                                     |
+| Widget state lives in app settings (`homey.settings`)                     | One small JSON save per widget instance (about 2–4 KB) under `aquarium2_<widgetId>`.                                                                                          |
+| Homey Pro is a small device                                               | The server does no rendering and simulates in half-hour steps. Reads only write back when something changed (see §3).                                                         |
+| Widgets are always on                                                     | The page drops to 30 fps after 20 s without input and stops drawing while hidden. A "battery" motion setting caps it at 30 fps.                                               |
 
 ## 2. Design principles
 
@@ -93,24 +93,24 @@ Tank = {
 
 ## 5. Game loop
 
-| Time scale | What the player does | What pulls them back |
-|---|---|---|
-| Seconds | Tap coins, scrub algae, vacuum debris, drop food, toss a toy | Coins fly to the counter, fish dart for food, sparkles |
-| Visit (1–3 min) | Clear chores, feed, play, hatch eggs, buy a fish or decor | Daily goals, the coach hint, chips in the HUD |
-| Day | Finish three daily goals (+2 pearls, streak) | Coin chest fills in 6–24 h; eggs hatch after 2 h |
-| Week | Unlock the next tank, upgrade, breed adults | 7-day streak bonus (+5 pearls) |
-| Months | Collect all 66 Fishdex entries, max every tank | Rare colours only come from eggs; golden eggs target missing ones |
+| Time scale      | What the player does                                         | What pulls them back                                              |
+| --------------- | ------------------------------------------------------------ | ----------------------------------------------------------------- |
+| Seconds         | Tap coins, scrub algae, vacuum debris, drop food, toss a toy | Coins fly to the counter, fish dart for food, sparkles            |
+| Visit (1–3 min) | Clear chores, feed, play, hatch eggs, buy a fish or decor    | Daily goals, the coach hint, chips in the HUD                     |
+| Day             | Finish three daily goals (+2 pearls, streak)                 | Coin chest fills in 6–24 h; eggs hatch after 2 h                  |
+| Week            | Unlock the next tank, upgrade, breed adults                  | 7-day streak bonus (+5 pearls)                                    |
+| Months          | Collect all 66 Fishdex entries, max every tank               | Rare colours only come from eggs; golden eggs target missing ones |
 
 ## 6. Systems
 
 **Tanks.** Each tank has its own biome art, species, decor and upgrades. Coins, pearls, food and level are shared.
 
-| Tank | Unlock | Cost | Base space | Price multiplier |
-|---|---|---|---|---|
-| Garden pond | level 1 | free | 6 | ×1 |
-| Amazon river | level 5 | 600 | 8 | ×4 |
-| Coral reef | level 10 | 5 000 | 10 | ×15 |
-| Deep abyss | level 16 | 30 000 | 10 | ×50 |
+| Tank         | Unlock   | Cost   | Base space | Price multiplier |
+| ------------ | -------- | ------ | ---------- | ---------------- |
+| Garden pond  | level 1  | free   | 6          | ×1               |
+| Amazon river | level 5  | 600    | 8          | ×4               |
+| Coral reef   | level 10 | 5 000  | 10         | ×15              |
+| Deep abyss   | level 16 | 30 000 | 10         | ×50              |
 
 **Income.** Each fish earns `species.income × stage factor (0.3 / 0.6 / 1) × happiness factor × playful buff (1.25) × (1 + decor bonus)` per hour. The happiness factor is 0 at 20 happiness and 1 at 80. Income drops as coins on the sand in chunks of a third of the tank's hourly potential, up to the coin chest's cap (6 to 24 hours of income, by chest upgrade). A full chest stops earning, which is the reason to check in.
 
@@ -123,6 +123,7 @@ Tank = {
 **Play.** Play mode drops a toy at the tapped spot. Rested fish (4 h cooldown) chase it and get +25% income for 6 hours.
 
 **Breeding and eggs.** Two happy (≥70) adults of a species slowly breed. A clutch appears on the sand, and after 2 hours a tap hatches 1–3 fry. Each fry rolls a colour (10% uncommon, 2.5% rare). If the tank is full, the egg card offers to sell the fry. The shop also sells eggs:
+
 - **Mystery egg** (level 2): coins (150 × tank multiplier). One random fish of that tank, with 3× rare odds.
 - **Golden egg** (level 3): 20 pearls. Always a rare colour, picked from the ones still missing in that tank.
 

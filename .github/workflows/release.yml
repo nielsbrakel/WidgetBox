@@ -60,8 +60,8 @@ jobs:
         with:
           version-script: pnpm release:version
           publish-script: pnpm release:tag
-          commit-message: 'chore(release): version apps'
-          pr-title: 'Release: version apps'
+          commit-message: "chore(release): version apps"
+          pr-title: "Release: version apps"
           create-github-releases: true
 
   plan:
@@ -116,7 +116,7 @@ jobs:
       - name: Validate and check the bundle
         env:
           APP_ID: ${{ matrix.app.id }}
-          HOMEY_SKIP_STARTUP_NOTIFIERS: '1'
+          HOMEY_SKIP_STARTUP_NOTIFIERS: "1"
         run: |
           pnpm --filter "./apps/$APP_ID" run homey:validate
           node scripts/check-bundles.mjs "$APP_ID"
@@ -150,10 +150,10 @@ jobs:
       - name: Upload to the Homey App Store (Test)
         working-directory: apps/${{ matrix.app.id }}
         env:
-          npm_config_ignore_scripts: 'true'
+          npm_config_ignore_scripts: "true"
           HOMEY_PAT: ${{ secrets.HOMEY_PAT }}
-          HOMEY_HEADLESS: '1'
-          HOMEY_SKIP_STARTUP_NOTIFIERS: '1'
+          HOMEY_HEADLESS: "1"
+          HOMEY_SKIP_STARTUP_NOTIFIERS: "1"
           APP_ID: ${{ matrix.app.id }}
           APP_VERSION: ${{ matrix.app.version }}
         run: |

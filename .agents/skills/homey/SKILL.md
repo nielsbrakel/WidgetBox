@@ -147,6 +147,7 @@ widgets/<widgetId>/
 ```
 
 **Key Properties:**
+
 - `height`: Initial height in pixels, or percentage (e.g., `"100%"` = square)
 - `transparent`: Set `true` for transparent background
 - `api`: Define endpoints accessible via `Homey.api`
@@ -154,14 +155,14 @@ widgets/<widgetId>/
 
 ### Setting Types
 
-| Type | Value | Description |
-|------|-------|-------------|
-| `text` | `string \| null` | Single line text, optional `pattern` for regex validation |
-| `textarea` | `string \| null` | Multi-line text |
-| `number` | `number \| null` | Numeric input, optional `min`/`max` |
-| `dropdown` | `string \| null` | Select from predefined `values` array |
-| `checkbox` | `boolean \| null` | Toggle true/false |
-| `autocomplete` | `object \| null` | Search with suggestions |
+| Type           | Value             | Description                                               |
+| -------------- | ----------------- | --------------------------------------------------------- |
+| `text`         | `string \| null`  | Single line text, optional `pattern` for regex validation |
+| `textarea`     | `string \| null`  | Multi-line text                                           |
+| `number`       | `number \| null`  | Numeric input, optional `min`/`max`                       |
+| `dropdown`     | `string \| null`  | Select from predefined `values` array                     |
+| `checkbox`     | `boolean \| null` | Toggle true/false                                         |
+| `autocomplete` | `object \| null`  | Search with suggestions                                   |
 
 ---
 
@@ -172,54 +173,54 @@ In your `index.html`, use the global `Homey` object:
 ```html
 <!DOCTYPE html>
 <html>
-<head>
-  <link rel="stylesheet" href="https://apps-sdk.developer.homey.app/css/homey.widgets.css">
-  <script src="https://apps-sdk.developer.homey.app/js/homey.widgets.js"></script>
-</head>
-<body>
-  <div id="content"></div>
-  <script>
-    async function init() {
-      // Get user settings
-      const settings = await Homey.getSettings();
-      
-      // Call your backend API
-      const data = await Homey.api('GET', '/');
-      
-      // Listen for app events
-      Homey.on('update', (data) => {
-        console.log('Received update:', data);
-      });
-      
-      // Set dynamic height
-      Homey.setHeight(250);
-      
-      // Translation
-      const text = Homey.__('settings.title');
-      
-      // Signal widget is ready (removes loading state)
-      Homey.ready();
-    }
-    
-    init();
-  </script>
-</body>
+  <head>
+    <link rel="stylesheet" href="https://apps-sdk.developer.homey.app/css/homey.widgets.css" />
+    <script src="https://apps-sdk.developer.homey.app/js/homey.widgets.js"></script>
+  </head>
+  <body>
+    <div id="content"></div>
+    <script>
+      async function init() {
+        // Get user settings
+        const settings = await Homey.getSettings();
+
+        // Call your backend API
+        const data = await Homey.api("GET", "/");
+
+        // Listen for app events
+        Homey.on("update", (data) => {
+          console.log("Received update:", data);
+        });
+
+        // Set dynamic height
+        Homey.setHeight(250);
+
+        // Translation
+        const text = Homey.__("settings.title");
+
+        // Signal widget is ready (removes loading state)
+        Homey.ready();
+      }
+
+      init();
+    </script>
+  </body>
 </html>
 ```
 
 ### API Methods
 
-| Method | Description |
-|--------|-------------|
-| `Homey.ready({ height?: number })` | Signal widget is ready, optionally set height |
-| `Homey.api(method, path, body?)` | Call widget API endpoints |
-| `Homey.on(event, callback)` | Listen for app-emitted events |
-| `Homey.__(key, tokens?)` | Translate string from `/locales/*.json` |
-| `Homey.getWidgetInstanceId()` | Get unique instance ID |
-| `Homey.getSettings()` | Get user-configured settings |
-| `Homey.setHeight(height)` | Change widget height at runtime |
-| `Homey.popup(url)` | Open in-app browser |
-| `Homey.hapticFeedback()` | Trigger haptic feedback (call after touch event) |
+| Method                             | Description                                      |
+| ---------------------------------- | ------------------------------------------------ |
+| `Homey.ready({ height?: number })` | Signal widget is ready, optionally set height    |
+| `Homey.api(method, path, body?)`   | Call widget API endpoints                        |
+| `Homey.on(event, callback)`        | Listen for app-emitted events                    |
+| `Homey.__(key, tokens?)`           | Translate string from `/locales/*.json`          |
+| `Homey.getWidgetInstanceId()`      | Get unique instance ID                           |
+| `Homey.getSettings()`              | Get user-configured settings                     |
+| `Homey.setHeight(height)`          | Change widget height at runtime                  |
+| `Homey.popup(url)`                 | Open in-app browser                              |
+| `Homey.hapticFeedback()`           | Trigger haptic feedback (call after touch event) |
 
 ---
 
@@ -228,7 +229,7 @@ In your `index.html`, use the global `Homey` object:
 Always include the Homey CSS:
 
 ```html
-<link rel="stylesheet" href="https://apps-sdk.developer.homey.app/css/homey.widgets.css">
+<link rel="stylesheet" href="https://apps-sdk.developer.homey.app/css/homey.widgets.css" />
 ```
 
 ### Text Presets
@@ -313,22 +314,22 @@ Always include the Homey CSS:
 ## Backend API (api.js)
 
 ```javascript
-'use strict';
+"use strict";
 
 module.exports = {
   async getData({ homey, params, query, body }) {
     // Access Homey instance
     const devices = await homey.devices.getDevices();
-    
+
     // Return data to widget
     return { devices: Object.keys(devices) };
   },
-  
+
   async setData({ homey, params, query, body }) {
     // Handle POST data
-    homey.log('Received:', body);
+    homey.log("Received:", body);
     return { success: true };
-  }
+  },
 };
 ```
 
@@ -364,13 +365,13 @@ A refresh button appears to reload `index.html` without full restart.
 
 ### Required Assets
 
-| Asset | Size | Format |
-|-------|------|--------|
-| App icon | 1024x1024 | PNG (transparent bg) | Required for install |
-| App image small | 250x175 | JPG/PNG | **Required for publish validation** |
-| App image large | 500x350 | JPG/PNG | **Required for publish validation** |
-| App image xlarge | 1000x700 | JPG/PNG | Optional but recommended |
-| Widget preview | 1024x1024 | PNG (transparent bg) | Required for widget list |
+| Asset            | Size      | Format               |
+| ---------------- | --------- | -------------------- |
+| App icon         | 1024x1024 | PNG (transparent bg) | Required for install                |
+| App image small  | 250x175   | JPG/PNG              | **Required for publish validation** |
+| App image large  | 500x350   | JPG/PNG              | **Required for publish validation** |
+| App image xlarge | 1000x700  | JPG/PNG              | Optional but recommended            |
+| Widget preview   | 1024x1024 | PNG (transparent bg) | Required for widget list            |
 
 ### Validation Levels
 
@@ -389,8 +390,8 @@ homey app validate --level verified
 
 1. Validate app: `homey app validate --level publish`
 2. Publish: `homey app publish`
-    - **Interactive**: This command will prompt you to select a new version (Patch/Minor/Major) or confirm the current one.
-    - **Headless**: with `HOMEY_PAT` (a personal access token) and `HOMEY_HEADLESS=1` the CLI skips every prompt, does not bump the version and refuses to publish a version without a `.homeychangelog.json` entry. WidgetBox publishes this way from CI (docs/releasing.md).
+   - **Interactive**: This command will prompt you to select a new version (Patch/Minor/Major) or confirm the current one.
+   - **Headless**: with `HOMEY_PAT` (a personal access token) and `HOMEY_HEADLESS=1` the CLI skips every prompt, does not bump the version and refuses to publish a version without a `.homeychangelog.json` entry. WidgetBox publishes this way from CI (docs/releasing.md).
 3. Go to [tools.developer.homey.app](https://tools.developer.homey.app)
 4. Submit for Test or Live certification
 5. Wait for Athom review
@@ -408,6 +409,7 @@ homey app validate --level verified
 The `README.txt` file is a **plain-text story** displayed on the App Store page below the app name and description. It describes what the app does in a friendly, non-technical way.
 
 **Format rules:**
+
 - Plain text only — **no markdown**, no URLs, no changelogs
 - Do not repeat the app name (it already shows above the README on the store)
 - Describe the app's possibilities, not its technical implementation
@@ -415,6 +417,7 @@ The `README.txt` file is a **plain-text story** displayed on the App Store page 
 - **Avoid specific counts**: Use "multiple" or "various" instead of exact numbers (e.g. "7 widgets") so the text stays accurate long-term
 
 **Description field (`app.json`):**
+
 - The `description` field is a short, catchy tagline shown below the app name
 - Be specific (avoid generic phrases like "adds support for X")
 - Always include both `en` and `nl` translations
@@ -479,6 +482,7 @@ my-app/
 ```
 
 **Key rules:**
+
 - Widget apps require `"compatibility": ">=12.3.0"` (widgets need SDK 12.3+)
 - Widget apps must use `"platforms": ["local"]` (widgets are not available on Homey Cloud)
 - Do NOT include `"widgets"` in `.homeycompose/app.json` — they are auto-merged from `widget.compose.json` files
@@ -518,11 +522,11 @@ locales/
 
 ```javascript
 // Direct call
-const text = Homey.__('widgets.my-widget.loading');
+const text = Homey.__("widgets.my-widget.loading");
 
 // Helper pattern (recommended)
 const __ = (key) => Homey.__(`widgets.my-widget.${key}`) ?? key;
-const text = __('loading');
+const text = __("loading");
 ```
 
 > **IMPORTANT**: If a translation key is missing, `Homey.__()` returns the key path as a string. Always populate both `en.json` and `nl.json` with all keys used in widget code.
@@ -547,7 +551,7 @@ updateHeight();
 
 ```javascript
 async function refresh() {
-  const data = await Homey.api('GET', '/');
+  const data = await Homey.api("GET", "/");
   renderData(data);
 }
 
@@ -561,7 +565,7 @@ setInterval(refresh, 5 * 60 * 1000);
 ### Listen for Setting Changes
 
 ```javascript
-Homey.on('settings.set', (key, value) => {
+Homey.on("settings.set", (key, value) => {
   settings[key] = value;
   renderWidget();
 });

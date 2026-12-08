@@ -26,12 +26,12 @@ Each WidgetBox app runs in two places: the app process on the Homey Pro (`app.js
 
 ### Trust boundaries
 
-| Component | Trust | Notes |
-| --- | --- | --- |
-| App process on the Homey (`app.js`, `lib/`, `api.js`) | **Authority** | The only writer of app storage. Validates every widget API call: ids by pattern, sizes capped, unknown fields dropped. |
-| Widget pages | Untrusted input | Treat widget settings and API responses as data: inserted with `textContent` or mapped through allow-lists, never as HTML. |
-| Widget settings | Owner-controlled, treated as untrusted | Validated where they are used (for example video links are parsed to an id, colors map to fixed tokens). |
-| Buienradar, Windy and YouTube | Untrusted | Fetched from fixed hosts with timeouts; responses are normalised before they reach a widget. Embeds load in cross-origin iframes. |
+| Component                                             | Trust                                  | Notes                                                                                                                             |
+| ----------------------------------------------------- | -------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| App process on the Homey (`app.js`, `lib/`, `api.js`) | **Authority**                          | The only writer of app storage. Validates every widget API call: ids by pattern, sizes capped, unknown fields dropped.            |
+| Widget pages                                          | Untrusted input                        | Treat widget settings and API responses as data: inserted with `textContent` or mapped through allow-lists, never as HTML.        |
+| Widget settings                                       | Owner-controlled, treated as untrusted | Validated where they are used (for example video links are parsed to an id, colors map to fixed tokens).                          |
+| Buienradar, Windy and YouTube                         | Untrusted                              | Fetched from fixed hosts with timeouts; responses are normalised before they reach a widget. Embeds load in cross-origin iframes. |
 
 ### What WidgetBox protects
 

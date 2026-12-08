@@ -14,11 +14,11 @@ updates:
       dev-dependencies:
         dependency-type: development
         update-types: [minor, patch]
-        exclude-patterns: ['@biomejs/biome', '@playwright/test', 'homey']
+        exclude-patterns: ["@biomejs/biome", "@playwright/test", "homey"]
     ignore:
       # Biome is bumped in its own PR with `biome migrate`; @playwright/test moves together with the
       # CI container image; the Homey CLI is bumped on its own because it validates every app.
-      - dependency-name: '@biomejs/biome'
+      - dependency-name: "@biomejs/biome"
         update-types: [version-update:semver-major]
 
   - package-ecosystem: github-actions
@@ -31,4 +31,4 @@ updates:
       prefix: chore(deps)
     groups:
       actions:
-        patterns: ['*']
+        patterns: ["*"]

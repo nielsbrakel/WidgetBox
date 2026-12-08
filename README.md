@@ -8,13 +8,13 @@ WidgetBox is a small family of widgets made to feel at home on the Homey dashboa
 
 The widgets are grouped into five Homey apps by theme. Grouping keeps the number of installed apps (and the storage they take on a Homey) low, while each app stays focused on one concept as the App Store guidelines ask. Every app is released on its own, with its own version number.
 
-| App | ID | Widgets |
-|-----|----|---------|
-| **WidgetBox Clocks & Timers** | `com.nielsvanbrakel.widgetbox-clocks` | Analog, digital, flip and binary clocks, two word clocks (grid and sentence), stopwatch, timer |
-| **WidgetBox Weather** | `com.nielsvanbrakel.widgetbox-weather` | 2-hour rain graph, rain radar, 5-day radar, weather forecast and weather station (Buienradar data, Netherlands and Belgium), interactive weather map (Windy) |
-| **WidgetBox Layout** | `com.nielsvanbrakel.widgetbox-layout` | Header, separator, spacer |
-| **WidgetBox Video** | `com.nielsvanbrakel.widgetbox-video` | Video player for YouTube videos, livestreams and playlists |
-| **Pocket Aquarium** | `com.nielsvanbrakel.aquarium` | Aquarium, a cozy idle game (being rebuilt, not released yet) |
+| App                           | ID                                     | Widgets                                                                                                                                                      |
+| ----------------------------- | -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **WidgetBox Clocks & Timers** | `com.nielsvanbrakel.widgetbox-clocks`  | Analog, digital, flip and binary clocks, two word clocks (grid and sentence), stopwatch, timer                                                               |
+| **WidgetBox Weather**         | `com.nielsvanbrakel.widgetbox-weather` | 2-hour rain graph, rain radar, 5-day radar, weather forecast and weather station (Buienradar data, Netherlands and Belgium), interactive weather map (Windy) |
+| **WidgetBox Layout**          | `com.nielsvanbrakel.widgetbox-layout`  | Header, separator, spacer                                                                                                                                    |
+| **WidgetBox Video**           | `com.nielsvanbrakel.widgetbox-video`   | Video player for YouTube videos, livestreams and playlists                                                                                                   |
+| **Pocket Aquarium**           | `com.nielsvanbrakel.aquarium`          | Aquarium, a cozy idle game (being rebuilt, not released yet)                                                                                                 |
 
 ## Monorepo structure
 

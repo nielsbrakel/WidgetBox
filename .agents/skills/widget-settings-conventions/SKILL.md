@@ -23,7 +23,14 @@ All widgets **must** use the Homey CSS variable for font-family. Homey injects `
 
 ```css
 body {
-  font-family: var(--homey-font-family, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif);
+  font-family: var(
+    --homey-font-family,
+    -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    Roboto,
+    sans-serif
+  );
 }
 ```
 
@@ -31,18 +38,18 @@ body {
 
 ### Available Homey CSS Variables
 
-| Variable | Value |
-|---|---|
-| `--homey-font-family` | `'Nunito', -apple-system, ...` |
-| `--homey-font-size-xxlarge` | 32px |
-| `--homey-font-size-xlarge` | 24px |
-| `--homey-font-size-large` | 20px |
-| `--homey-font-size-default` | 17px |
-| `--homey-font-size-small` | 14px |
-| `--homey-font-weight-bold` | 700 |
-| `--homey-font-weight-medium` | 500 |
-| `--homey-font-weight-regular` | 400 |
-| `--homey-text-color` | Text color (adapts to theme) |
+| Variable                      | Value                          |
+| ----------------------------- | ------------------------------ |
+| `--homey-font-family`         | `'Nunito', -apple-system, ...` |
+| `--homey-font-size-xxlarge`   | 32px                           |
+| `--homey-font-size-xlarge`    | 24px                           |
+| `--homey-font-size-large`     | 20px                           |
+| `--homey-font-size-default`   | 17px                           |
+| `--homey-font-size-small`     | 14px                           |
+| `--homey-font-weight-bold`    | 700                            |
+| `--homey-font-weight-medium`  | 500                            |
+| `--homey-font-weight-regular` | 400                            |
+| `--homey-text-color`          | Text color (adapts to theme)   |
 
 ## Canonical Shared Settings
 
@@ -87,8 +94,9 @@ Setting ID is `fontWeight` (NOT `weight`). Label is "Font Weight" / "Letterdikte
 ```
 
 CSS mapping in widget HTML:
+
 ```js
-const WEIGHT_MAP = { thin: '300', normal: 'normal', bold: 'bold' };
+const WEIGHT_MAP = { thin: "300", normal: "normal", bold: "bold" };
 ```
 
 ### Horizontal Alignment
@@ -131,6 +139,7 @@ Setting ID is `horizontalAlignment` (NOT `align`). Label is "Horizontal Alignmen
 ```
 
 CSS mapping in widget HTML:
+
 ```js
 const COLOR_MAP = {
   default: "", // inherit var(--homey-text-color) from the stylesheet
@@ -157,13 +166,13 @@ When a widget uses shared settings, these 3 files must all have identical settin
 
 ## Widgets Using These Conventions
 
-| Widget | App | size | fontWeight | horizontalAlignment | color |
-|--------|-----|------|------------|---------------------|-------|
-| digital-clock | widgetbox-clocks | ✅ | ✅ | ✅ | ❌ |
-| analog-clock | widgetbox-clocks | ✅ | ❌ | ❌ | ❌ |
-| flip-clock | widgetbox-clocks | ✅ | ❌ | ✅ | ❌ |
-| binary-clock | widgetbox-clocks | ✅ | ❌ | ❌ | ❌ |
-| word-clock-grid | widgetbox-clocks | ✅ | ❌ | ❌ | ❌ |
-| word-clock-sentence | widgetbox-clocks | ✅ | ✅ | ✅ | ❌ |
-| header | widgetbox-layout | ✅ | ✅ | ✅ | ✅ |
-| separator | widgetbox-layout | ❌ | ❌ | ❌ | ✅ |
+| Widget              | App              | size | fontWeight | horizontalAlignment | color |
+| ------------------- | ---------------- | ---- | ---------- | ------------------- | ----- |
+| digital-clock       | widgetbox-clocks | ✅   | ✅         | ✅                  | ❌    |
+| analog-clock        | widgetbox-clocks | ✅   | ❌         | ❌                  | ❌    |
+| flip-clock          | widgetbox-clocks | ✅   | ❌         | ✅                  | ❌    |
+| binary-clock        | widgetbox-clocks | ✅   | ❌         | ❌                  | ❌    |
+| word-clock-grid     | widgetbox-clocks | ✅   | ❌         | ❌                  | ❌    |
+| word-clock-sentence | widgetbox-clocks | ✅   | ✅         | ✅                  | ❌    |
+| header              | widgetbox-layout | ✅   | ✅         | ✅                  | ✅    |
+| separator           | widgetbox-layout | ❌   | ❌         | ❌                  | ✅    |

@@ -19,13 +19,13 @@ Standards and patterns for all WidgetBox Homey dashboard widgets. This skill ext
 
 Widgets are grouped into five apps by theme. Grouping keeps the number of installed apps (and their storage on a Homey) low, while each app stays focused on one concept (App Store guideline 2.1.3: no catch-all apps). Do not merge unrelated themes into one app, and keep third-party embeds out of apps that do not need them.
 
-| App (en / nl) | ID | Widgets | Category | Brand color |
-|---------------|----|---------|----------|-------------|
-| WidgetBox Clocks & Timers / Klokken & Timers | `com.nielsvanbrakel.widgetbox-clocks` | analog-clock, binary-clock, digital-clock, flip-clock, word-clock-grid, word-clock-sentence, stopwatch, timer | tools | `#6236D9` |
-| WidgetBox Weather / Weer | `com.nielsvanbrakel.widgetbox-weather` | rain-graph, rain-radar, rain-radar-5day, daily-forecast, station (Buienradar data, NL/BE), weather-map (Windy embed) | internet | `#0A6FC2` |
-| WidgetBox Layout / Lay-out | `com.nielsvanbrakel.widgetbox-layout` | header, separator, spacer | tools | `#0F7A5C` |
-| WidgetBox Video | `com.nielsvanbrakel.widgetbox-video` | video (YouTube player) | video | `#D1401A` |
-| Pocket Aquarium (standalone game) | `com.nielsvanbrakel.aquarium` | aquarium | tools | `#00796B` |
+| App (en / nl)                                | ID                                     | Widgets                                                                                                              | Category | Brand color |
+| -------------------------------------------- | -------------------------------------- | -------------------------------------------------------------------------------------------------------------------- | -------- | ----------- |
+| WidgetBox Clocks & Timers / Klokken & Timers | `com.nielsvanbrakel.widgetbox-clocks`  | analog-clock, binary-clock, digital-clock, flip-clock, word-clock-grid, word-clock-sentence, stopwatch, timer        | tools    | `#6236D9`   |
+| WidgetBox Weather / Weer                     | `com.nielsvanbrakel.widgetbox-weather` | rain-graph, rain-radar, rain-radar-5day, daily-forecast, station (Buienradar data, NL/BE), weather-map (Windy embed) | internet | `#0A6FC2`   |
+| WidgetBox Layout / Lay-out                   | `com.nielsvanbrakel.widgetbox-layout`  | header, separator, spacer                                                                                            | tools    | `#0F7A5C`   |
+| WidgetBox Video                              | `com.nielsvanbrakel.widgetbox-video`   | video (YouTube player)                                                                                               | video    | `#D1401A`   |
+| Pocket Aquarium (standalone game)            | `com.nielsvanbrakel.aquarium`          | aquarium                                                                                                             | tools    | `#00796B`   |
 
 Naming rules: never put a third-party brand (YouTube, Buienradar, Windy) in an app or widget name; "for YouTube videos" or "data from Buienradar" in text is fine. App names stay at four words or fewer and never contain "Homey" or "Athom".
 
@@ -155,6 +155,7 @@ Map `"default"` to `var(--homey-text-color)` and named colors to `var(--homey-co
 ### Setting Hints
 
 Use the `hint` property to add explanation text to settings that may not be immediately clear to the user. Always provide bilingual hints (en + nl). Use hints for:
+
 - Text/number inputs where the expected format isn't obvious (e.g. coordinates, IDs)
 - Settings whose effect is non-trivial or could be confusing
 - Settings that interact with other settings
@@ -210,12 +211,15 @@ window.onHomeyReady = async (Homey) => {
   const settings = Homey.getSettings() ?? {};
   const widgetId = await Homey.getWidgetInstanceId(); // may be a Promise
   render(settings);
-  Homey.on("settings.set", (key, value) => { /* update only what changed */ });
+  Homey.on("settings.set", (key, value) => {
+    /* update only what changed */
+  });
   Homey.ready({ height: measure() }); // exactly once
 };
 ```
 
 Rules:
+
 - Call `Homey.ready()` exactly once; later size changes go through `Homey.setHeight()`.
 - Align ticks to the second/minute boundary, tick only as often as the display changes, and pause on `document.visibilityState === "hidden"` (resync on visible).
 - Widget API routes must be declared in `widget.compose.json` `"api"` or `api.js` is unreachable on a real Homey (the sandbox mock does not catch this; unit-test that compose `api` keys match `api.js` exports).
@@ -234,12 +238,12 @@ Each widget keeps its CSS inline in `public/index.html` (Homey serves only `publ
 
 ## Widget Transparency
 
-| Widget Type | `transparent` | Rationale |
-|------------|--------------|-----------|
-| Clock widgets | `false` | Card background for readability |
-| Stopwatch, Timer | `false` | Card background for readability |
-| Spacer | `true` | Invisible spacing element, blends with dashboard |
-| Embed widgets (rain-radar-5day, weather map, video) | not set | Iframe handles its own background |
+| Widget Type                                         | `transparent` | Rationale                                        |
+| --------------------------------------------------- | ------------- | ------------------------------------------------ |
+| Clock widgets                                       | `false`       | Card background for readability                  |
+| Stopwatch, Timer                                    | `false`       | Card background for readability                  |
+| Spacer                                              | `true`        | Invisible spacing element, blends with dashboard |
+| Embed widgets (rain-radar-5day, weather map, video) | not set       | Iframe handles its own background                |
 
 ---
 
@@ -307,13 +311,13 @@ const __ = (key) => Homey.__(`widgets.my-widget.${key}`) ?? key;
 
 ### When to update
 
-| Trigger | What to update |
-|---------|----------------|
-| New widget added | App's `README.txt`, monorepo `README.md` apps table, this skill's Apps Overview table |
-| Widget removed | App's `README.txt`, monorepo `README.md` apps table, this skill's Apps Overview table |
-| Major feature change to a widget | App's `README.txt` (update feature description) |
-| New app added to monorepo | New `README.txt`, monorepo `README.md`, this skill's Apps Overview table |
-| App removed from monorepo | Remove `README.txt`, update monorepo `README.md`, this skill's Apps Overview table |
+| Trigger                          | What to update                                                                        |
+| -------------------------------- | ------------------------------------------------------------------------------------- |
+| New widget added                 | App's `README.txt`, monorepo `README.md` apps table, this skill's Apps Overview table |
+| Widget removed                   | App's `README.txt`, monorepo `README.md` apps table, this skill's Apps Overview table |
+| Major feature change to a widget | App's `README.txt` (update feature description)                                       |
+| New app added to monorepo        | New `README.txt`, monorepo `README.md`, this skill's Apps Overview table              |
+| App removed from monorepo        | Remove `README.txt`, update monorepo `README.md`, this skill's Apps Overview table    |
 
 ### README.txt format rules
 
@@ -343,6 +347,7 @@ Keep the whole README to two short paragraphs.
 ### Description one-liners
 
 The `description` field in `.homeycompose/app.json` is a catchy tagline shown below the app name on the store. Rules:
+
 - Be specific about what the app does (avoid generic "adds support for X")
 - Keep it short — one sentence
 - Always provide both `en` and `nl` translations

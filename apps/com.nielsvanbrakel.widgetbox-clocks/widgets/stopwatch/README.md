@@ -5,13 +5,13 @@ same stopwatches on every device.
 
 ## Settings
 
-| ID | Type | Default | Description |
-| :--- | :--- | :--- | :--- |
-| `showMilliseconds` | Checkbox | `true` | Show hundredths of a second (ticks at 20 Hz while running instead of 1 Hz). |
-| `showLaps` | Checkbox | `false` | Show the lap button and the three most recent laps (max 99 laps, fastest/slowest marked). |
-| `allowAddingStopwatches` | Checkbox | `true` | Show the add and remove buttons. When off, the count is fixed to `initialStopwatches`. |
-| `initialStopwatches` | Number 1-10 | `1` | Stopwatches shown when the widget is first added. |
-| `maxStopwatches` | Number 1-10 | `3` | The add button is hidden at this count. |
+| ID                       | Type        | Default | Description                                                                               |
+| :----------------------- | :---------- | :------ | :---------------------------------------------------------------------------------------- |
+| `showMilliseconds`       | Checkbox    | `true`  | Show hundredths of a second (ticks at 20 Hz while running instead of 1 Hz).               |
+| `showLaps`               | Checkbox    | `false` | Show the lap button and the three most recent laps (max 99 laps, fastest/slowest marked). |
+| `allowAddingStopwatches` | Checkbox    | `true`  | Show the add and remove buttons. When off, the count is fixed to `initialStopwatches`.    |
+| `initialStopwatches`     | Number 1-10 | `1`     | Stopwatches shown when the widget is first added.                                         |
+| `maxStopwatches`         | Number 1-10 | `3`     | The add button is hidden at this count.                                                   |
 
 ## State and sync
 

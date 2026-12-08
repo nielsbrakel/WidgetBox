@@ -6,6 +6,6 @@ An invisible widget that adds vertical space between other widgets on a dashboar
 
 ## Settings
 
-| ID | Type | Default | Description |
-| :--- | :--- | :--- | :--- |
-| `height` | Number | `32` | Height in pixels, 8 to 200. Multiples of 8 line up best with Homey's grid. |
+| ID       | Type   | Default | Description                                                                |
+| :------- | :----- | :------ | :------------------------------------------------------------------------- |
+| `height` | Number | `32`    | Height in pixels, 8 to 200. Multiples of 8 line up best with Homey's grid. |

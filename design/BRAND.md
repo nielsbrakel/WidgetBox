@@ -12,13 +12,13 @@ The apps are one family that each look like themselves. They share a drawing sty
 
 One hue per app, spread around the wheel so they are easy to tell apart side by side. Every brand color has at least 4.5:1 contrast with white for the icon. The source of truth is `design/store-images/brand.mjs`; `brandColor` in each app's `.homeycompose/app.json` matches it.
 
-| App | Brand color | Contrast with white | Store image mood |
-|-----|-------------|---------------------|------------------|
-| Clocks & Timers | `#6236D9` violet | 6.9:1 | dark, bedroom in the morning |
-| Weather | `#0A6FC2` sky blue | 5.2:1 | light, hallway before heading out |
-| Layout | `#0F7A5C` green | 5.3:1 | light, calm sectioned dashboard |
-| Video | `#D1401A` red-orange | 4.7:1 | dark, living room movie night |
-| Pocket Aquarium | `#00796B` teal | 5.3:1 | its own pixel-art store images |
+| App             | Brand color          | Contrast with white | Store image mood                  |
+| --------------- | -------------------- | ------------------- | --------------------------------- |
+| Clocks & Timers | `#6236D9` violet     | 6.9:1               | dark, bedroom in the morning      |
+| Weather         | `#0A6FC2` sky blue   | 5.2:1               | light, hallway before heading out |
+| Layout          | `#0F7A5C` green      | 5.3:1               | light, calm sectioned dashboard   |
+| Video           | `#D1401A` red-orange | 4.7:1               | dark, living room movie night     |
+| Pocket Aquarium | `#00796B` teal       | 5.3:1               | its own pixel-art store images    |
 
 The previous colors (purple, blue, slate, deep orange, teal) had two near neighbours (blue and teal) and a slate that read as greyed out in the store list.
 
@@ -26,11 +26,11 @@ The previous colors (purple, blue, slate, deep orange, teal) had two near neighb
 
 "WidgetBox" describes the container, not what the apps do, and "box" fights the idea of separate focused apps. Homey limits names to four words, forbids "Homey" and "Athom", and the earlier cleanup ruled out third-party brands.
 
-| Name | Store names | For | Against |
-|------|-------------|-----|---------|
-| **Glance** (pick) | Glance Clocks & Timers, Glance Weather, Glance Layout, Glance Video | Says what a dashboard widget is for: information at a glance. One syllable, same in English and Dutch. | Common word, so search alone won't find it. |
-| Mosaic | Mosaic Clocks & Timers, Mosaic Weather, … | The dashboard as a mosaic of tiles; ties to the Layout app. | Longer; less about what you get. |
-| Nook | Nook Clocks & Timers, Nook Weather, … | Cozy, homely, short. | Says nothing about widgets; Barnes & Noble used it for e-readers. |
-| WidgetBox | (unchanged) | Already used in the Homey community topic. | Generic and container-like. |
+| Name              | Store names                                                         | For                                                                                                    | Against                                                           |
+| ----------------- | ------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------- |
+| **Glance** (pick) | Glance Clocks & Timers, Glance Weather, Glance Layout, Glance Video | Says what a dashboard widget is for: information at a glance. One syllable, same in English and Dutch. | Common word, so search alone won't find it.                       |
+| Mosaic            | Mosaic Clocks & Timers, Mosaic Weather, …                           | The dashboard as a mosaic of tiles; ties to the Layout app.                                            | Longer; less about what you get.                                  |
+| Nook              | Nook Clocks & Timers, Nook Weather, …                               | Cozy, homely, short.                                                                                   | Says nothing about widgets; Barnes & Noble used it for e-readers. |
+| WidgetBox         | (unchanged)                                                         | Already used in the Homey community topic.                                                             | Generic and container-like.                                       |
 
 App ids (`com.nielsvanbrakel.widgetbox-*`) stay as they are: users never see them, and changing them after a release would split installs.

@@ -29,7 +29,7 @@ Scripts load in this order: catalog, engine, art, scene, ui, main. There is no b
 ## Rules that keep the game correct
 
 - **Deterministic engine.** Never use `Math.random` or `Date.now()` in `engine.js`. Use `rand(save.seed, id, salt)` and the `now` argument. The client and the server must reach the same save.
-- **Every state change is an action** in `ACTIONS` (engine.js). Validate everything first and return an error code string *before* mutating. Tests check that failed actions leave the save untouched.
+- **Every state change is an action** in `ACTIONS` (engine.js). Validate everything first and return an error code string _before_ mutating. Tests check that failed actions leave the save untouched.
 - **Content is data.** New species, decor, food, goals or achievements go in `catalog.js`. Add the art in `art.js` (`FISH`/`SPECIAL` for fish, `DECOR` drawers for decor) and the strings in both `locales/en.json` and `locales/nl.json` under `widgets.aquarium`.
 - **Removing content is safe.** `migrate()` drops unknown ids. Changing the save shape means adding defaults in `migrate()`. A breaking change bumps `SAVE_VERSION`.
 - **Taps only.** No swipe or drag gestures: the dashboard eats them. New interactions are a tap, or a mode from the dock followed by a tap.
