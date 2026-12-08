@@ -17,3 +17,22 @@ allowBuilds:
   protobufjs: false
   sharp: false
   ssh2: false
+
+# `pnpm audit` (nightly, docs/decisions.md D-026) skips these high advisories. Each sits in a
+# dependency of the Homey CLI or Athom's SDK types, development tools that never ship in an app
+# (D-003), and only a new CLI release can fix it. Remove an entry once `pnpm audit` no longer
+# lists it.
+auditConfig:
+  ignoreGhsas:
+    # tmp: path traversal through a caller-chosen prefix (homey > inquirer > external-editor), which
+    # a local CLI prompt doesn't take from anyone else.
+    - GHSA-ph9p-34f9-6g65
+    # sharp: libvips, libheif and librsvg advisories (homey); it only reads our own store images.
+    - GHSA-f88m-g3jw-g9cj
+    - GHSA-rgj7-g3m4-5g8c
+    - GHSA-wq5f-xc86-pv6w
+    # image-size: ICNS parser loop (homey-lib); it only measures our own PNG and JPG images.
+    - GHSA-w3rx-r6r6-pgpr
+    # ws: memory exhaustion from pong floods (homey-lib > openai); at worst a CLI run on a
+    # developer machine stops.
+    - GHSA-37g9-w4hg-h9qr
