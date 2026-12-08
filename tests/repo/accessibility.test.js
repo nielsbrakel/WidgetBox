@@ -7,12 +7,10 @@ import { allWidgets } from "./workspace.js";
 
 const MOTION = /animation:|transition:|@keyframes|\.animate\(|scroll-behavior:\s*smooth/;
 
-const pages = allWidgets()
-  .filter((widget) => widget.id !== "aquarium")
-  .map((widget) => ({
-    widget: `${widget.app.short}/${widget.id}`,
-    source: readFileSync(path.join(widget.dir, "public/index.html"), "utf8"),
-  }));
+const pages = allWidgets().map((widget) => ({
+  widget: `${widget.app.short}/${widget.id}`,
+  source: readFileSync(path.join(widget.dir, "public/index.html"), "utf8"),
+}));
 
 describe("Accessibility: motion", () => {
   it.each(pages.filter((page) => MOTION.test(page.source)))(

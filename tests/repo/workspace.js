@@ -18,7 +18,7 @@ export const homeyApps = () =>
       return {
         id,
         dir,
-        short: id.replace(/^com\.nielsvanbrakel\.widgetbox-/, ""),
+        short: id.replace(/^com\.nielsvanbrakel\.(widgetbox-)?/, ""),
         pkg: readJson(path.join(dir, "package.json")),
         compose: readJson(path.join(dir, ".homeycompose/app.json")),
         manifest: readJson(path.join(dir, "app.json")),

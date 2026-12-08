@@ -8,11 +8,8 @@ import { allWidgets, flatten, homeyApps, imageSize, ROOT, readJson } from "./wor
 
 const require = createRequire(import.meta.url);
 const LANGUAGES = ["en", "nl"];
-
-// The aquarium is being rebuilt in its own thread: its previews are not 1024x1024 yet and one
-// setting id is snake_case. Remove it from these lists when the rebuild lands.
-const PREVIEW_SIZE_EXEMPT = new Set(["aquarium"]);
-const SETTING_ID_CASE_EXEMPT = new Set(["aquarium"]);
+// Setting ids never change once chosen (docs/decisions.md D-008), so this one keeps its snake_case.
+const SETTING_ID_CASE_EXEMPT = new Set(["aquarium.day_night"]);
 
 const apps = homeyApps();
 const widgets = allWidgets();
@@ -118,15 +115,12 @@ describe("Widgets: files", () => {
     expect(existsSync(path.join(widget.dir, "public/index.html"))).toBe(true);
   });
 
-  it.each(widgets.filter((w) => !PREVIEW_SIZE_EXEMPT.has(w.id)))(
-    "$app.short/$id has 1024x1024 PNG previews for light and dark",
-    (widget) => {
-      for (const theme of ["light", "dark"]) {
-        const file = path.join(widget.dir, `preview-${theme}.png`);
-        expect(imageSize(file), file).toEqual({ type: "png", width: 1024, height: 1024 });
-      }
-    },
-  );
+  it.each(widgets)("$app.short/$id has 1024x1024 PNG previews for light and dark", (widget) => {
+    for (const theme of ["light", "dark"]) {
+      const file = path.join(widget.dir, `preview-${theme}.png`);
+      expect(imageSize(file), file).toEqual({ type: "png", width: 1024, height: 1024 });
+    }
+  });
 });
 
 describe("Widgets: settings", () => {
@@ -142,7 +136,7 @@ describe("Widgets: settings", () => {
 
     for (const setting of settings) {
       const where = `${widget.id}.${setting.id}`;
-      if (!SETTING_ID_CASE_EXEMPT.has(widget.id)) {
+      if (!SETTING_ID_CASE_EXEMPT.has(where)) {
         expect(setting.id, `${where} is camelCase`).toMatch(/^[a-z][a-zA-Z0-9]*$/);
       }
       expect(isTranslated(setting.label), `${where} label`).toBe(true);

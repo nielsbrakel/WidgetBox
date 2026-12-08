@@ -9,8 +9,8 @@ import { APPS_DIR, allWidgets } from "./workspace.js";
 
 const require = createRequire(import.meta.url);
 
-// Development files and the aquarium (rebuilt in its own thread) are not checked here.
-const SKIP = /(^|\/)(node_modules|\.homeybuild|test|aquarium)(\/|$)|\.test\.js$|(^|\/)vendor\//;
+// Development files are not checked here.
+const SKIP = /(^|\/)(node_modules|\.homeybuild|test)(\/|$)|\.test\.js$|(^|\/)vendor\//;
 
 const shippedFiles = (dir = APPS_DIR, base = APPS_DIR) =>
   readdirSync(dir).flatMap((name) => {
@@ -32,6 +32,9 @@ const files = shippedFiles().map((file) => ({
 const HTML_SINK_ALLOWANCE = {
   "com.nielsvanbrakel.widgetbox-clocks/widgets/stopwatch/public/index.html": 1,
   "com.nielsvanbrakel.widgetbox-clocks/widgets/timer/public/index.html": 1,
+  // The aquarium UI templates hold icons, catalog ids, numbers and translations; text passes
+  // through esc(). They render the save, which only the app's engine writes (server.js).
+  "com.nielsvanbrakel.aquarium/widgets/aquarium/public/ui.js": 15,
 };
 const HTML_SINK = /\.(innerHTML|outerHTML)\s*=|insertAdjacentHTML|document\.write|srcdoc/g;
 const CODE_FROM_STRING = /\beval\s*\(|new\s+Function\s*\(|set(Timeout|Interval)\s*\(\s*["'`]/g;
@@ -111,13 +114,11 @@ const HOSTILE_BODIES = [
   JSON.parse('{"items": [{"id": "a", "__proto__": {"polluted": true}}]}'),
 ];
 
-const writeRoutes = allWidgets()
-  .filter((widget) => widget.id !== "aquarium")
-  .flatMap((widget) =>
-    Object.entries(widget.compose.api ?? {})
-      .filter(([, route]) => route.method !== "GET")
-      .map(([name]) => ({ widget: `${widget.app.short}/${widget.id}`, name, dir: widget.dir })),
-  );
+const writeRoutes = allWidgets().flatMap((widget) =>
+  Object.entries(widget.compose.api ?? {})
+    .filter(([, route]) => route.method !== "GET")
+    .map(([name]) => ({ widget: `${widget.app.short}/${widget.id}`, name, dir: widget.dir })),
+);
 
 describe("Security: widget API write routes", () => {
   it.each(writeRoutes)(
