@@ -12,9 +12,12 @@ WidgetBox/
 │   │   └── widgets/<id>/
 │   │       ├── widget.compose.json  # settings, api routes
 │   │       ├── api.js               # widget API on the Homey (optional)
+│   │       ├── <id>.test.js         # unit tests of the logic module
+│   │       ├── widget.test.js       # the page in jsdom (tests/helpers/loadWidget.js)
 │   │       └── public/              # what the dashboard webview loads
-│   │           ├── index.html       # DOM wiring only
-│   │           ├── *.js             # widget logic, unit-tested (D-009)
+│   │           ├── index.html       # markup, view and wiring only
+│   │           ├── style.css        # the widget's styles (D-030)
+│   │           ├── <id>.js          # widget logic, pure, unit-tested (D-009, D-030)
 │   │           └── vendor/          # GENERATED copies of packages/widget-kit (D-014)
 │   ├── com.nielsvanbrakel.widgetbox-{weather,layout,video}/
 │   ├── com.nielsvanbrakel.aquarium/ # Pocket Aquarium, a standalone game app (D-017)
@@ -24,6 +27,7 @@ WidgetBox/
 ├── scripts/                         # repo tooling (kit sync, release, bundle checks), tested
 ├── tests/
 │   ├── repo/                        # repo-wide checks: manifests, translations, security
+│   ├── helpers/                     # shared test helpers (loadWidget: a page in jsdom)
 │   ├── e2e/                         # Playwright specs against the sandbox
 │   └── pages/                       # Playwright page objects
 └── docs/                            # glossary, decisions, releasing, this file

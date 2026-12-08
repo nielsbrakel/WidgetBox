@@ -232,7 +232,14 @@ Rules:
 
 ## Styling
 
-Each widget keeps its CSS inline in `public/index.html` (Homey serves only `public/`). Shared JavaScript helpers (height reporting, tickers that pause when hidden, translation with fallbacks, content width) come from `packages/widget-kit`: load `<script src="vendor/widget-kit.js"></script>` before the widget script, run `pnpm kit:sync` to copy it in, and never edit the vendored copy (D-014). Use `var(--homey-*)` variables for colors, fonts and spacing so light and dark mode work automatically. Homey marks dark mode with the `homey-dark-mode` class on `body`; use `.homey-dark-mode` selectors when a variable is not enough and never `prefers-color-scheme`. Use `--homey-font-family` and don't override it with your own font stacks. Don't draw a second card inside Homey's card.
+Each widget keeps its CSS in `public/style.css`, linked from the `<head>` of `public/index.html` (Homey serves only `public/`; D-030). Widgets that are not split up yet still have an inline `<style>`; move it out when you work on them. Shared JavaScript helpers (height reporting, tickers that pause when hidden, translation with fallbacks, content width) come from `packages/widget-kit`: load `<script src="vendor/widget-kit.js"></script>` before the widget script, run `pnpm kit:sync` to copy it in, and never edit the vendored copy (D-014). Use `var(--homey-*)` variables for colors, fonts and spacing so light and dark mode work automatically. Homey marks dark mode with the `homey-dark-mode` class on `body`; use `.homey-dark-mode` selectors when a variable is not enough and never `prefers-color-scheme`. Use `--homey-font-family` and don't override it with your own font stacks. Don't draw a second card inside Homey's card.
+
+### Widget code (D-030)
+
+- **Logic** goes in `public/<id>.js`: settings with their defaults, time maths, state machines, what to show (texts, classes, which buttons). Pure functions: no DOM, no `Homey`, no timers or `Date.now()`; time comes in as a parameter (`now`, a `Date`, or a `WidgetKit.readClock()` reading). The file is a plain script in the shape of `widget-kit.js`: `((root, factory) => { const api = factory(); if (typeof module === "object" && module.exports) module.exports = api; else root.<PascalCaseId> = api; })(globalThis, () => { ...; return { ... }; });`. Load it with `<script src="<id>.js">` after `vendor/widget-kit.js` and declare `<PascalCaseId>` for that page in a `biome.json` override.
+- **View and wiring** stay in the inline `<script>` of `index.html`: element lookups, building and updating the DOM, `Homey.ready`, settings, events, the tick and the state sync. Keep it thin; when a branch decides something, move it into the module.
+- **Tests**: `widgets/<id>/<id>.test.js` loads the module with `createRequire(import.meta.url)("./public/<id>.js")` and table-tests the logic; `widgets/<id>/widget.test.js` runs the real page in jsdom with `loadWidget(import.meta.dirname, { settings, api, language })` from `tests/helpers/loadWidget.js`. Unit tests run in `Europe/Amsterdam` (vitest.config.js), so DST cases use explicit instants.
+- Helpers that three or more widgets need go into `packages/widget-kit` (`pnpm kit:sync`); two widgets may each keep their own copy.
 
 ---
 
@@ -366,8 +373,8 @@ The `description` field in `.homeycompose/app.json` is a catchy tagline shown be
 
 When creating a new WidgetBox widget:
 
-1. **Directory structure**: `widgets/<id>/widget.compose.json` + `public/index.html`
-2. **Keep CSS inline** in `public/index.html` using `--homey-*` variables
+1. **Directory structure** (D-030): `widgets/<id>/widget.compose.json`, `public/index.html` (markup, view and wiring), `public/style.css`, `public/<id>.js` (logic, no DOM), `<id>.test.js` and `widget.test.js` next to `public/`
+2. **Styles in `public/style.css`** using `--homey-*` variables
 3. **Use standard settings** from this document (size, color, alignment, etc.)
 4. **Include bilingual labels** (en + nl) for all settings
 5. **Add `hint`** to all `text` and `number` settings (bilingual)
