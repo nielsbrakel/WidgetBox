@@ -40,7 +40,8 @@ with **dry run** ticked only validates.
 5. **Dependency graph.** Settings → Security → enable **Dependency graph** (the dependency review
    job in CI needs it), and **Private vulnerability reporting** (SECURITY.md).
 6. **Branch protection.** A ruleset for `main` and `dev`: require pull requests and the status
-   check **ci-ok**. A tag ruleset for `com.nielsvanbrakel.widgetbox-*` that only allows
+   checks **ci-ok** and **security-ok** (`security.yml`: CodeQL and gitleaks), and **Require code
+   scanning results** so a CodeQL alert blocks the merge too. A tag ruleset for `com.nielsvanbrakel.widgetbox-*` that only allows
    creation by GitHub Actions.
 
 Pull requests opened by the workflow's own token don't start CI. Close and reopen the version

@@ -1,6 +1,7 @@
 {
   // Strict TypeScript for the Playwright specs, page objects and config. The JavaScript that
-  // carries logic is checked from its JSDoc by tsconfig.js.json; `pnpm typecheck` runs both.
+  // carries logic is checked from its JSDoc by tsconfig.js.json; `pnpm typecheck` runs both
+  // (docs/decisions.md D-024).
   "compilerOptions": {
     "strict": true,
     "noEmit": true,

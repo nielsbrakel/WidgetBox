@@ -33,7 +33,10 @@ To try an app on a real Homey: `cd apps/com.nielsvanbrakel.widgetbox-clocks && p
    scope where it fits: `fix(clocks): …`, `feat(weather): …`, `ci: …`. The commit-msg hook checks them.
 4. Add a **changeset** for every app with a user-facing change: `pnpm changeset` (see
    [docs/releasing.md](docs/releasing.md)). Its text becomes the App Store changelog.
-5. Run `pnpm check`, and `pnpm test:e2e` if a widget or the sandbox changed.
+5. Run `pnpm check` (typecheck, lint, format, unit tests, Homey validation), and `pnpm test:e2e`
+   if a widget or the sandbox changed. `pnpm format` fixes Markdown and YAML, `pnpm lint:fix` the
+   rest. Mutation tests (`pnpm mutation`) run nightly; run them locally when you change tests or
+   logic, narrowed with `--mutate <file>`.
 6. Open a pull request into `dev` and fill in the template.
 
 ## Hard rules

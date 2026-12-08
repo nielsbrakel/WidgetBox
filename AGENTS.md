@@ -25,13 +25,17 @@ skills in `.agents/skills/` (homey, widgetbox, widget-settings-conventions) hold
   No third-party brand names in app or widget names (D-002).
 - **Versions come from changesets (D-012).** Don't bump versions or edit `.homeychangelog.json`
   by hand; add a changeset with an `en:` and an `nl:` line.
-- Lint and format with **Biome**. Suppress a rule only with `// biome-ignore lint/<group>/<rule>: <reason>`.
+- Lint and format with **Biome**; Markdown and YAML with **Prettier**. Suppress a rule only with
+  `// biome-ignore lint/<group>/<rule>: <reason>`.
+- **Types from JSDoc.** Logic modules are type-checked from their JSDoc (`pnpm typecheck`, D-024);
+  a variable that starts as `null` needs a `/** @type {… | null} */`.
 
 ## Commands
 
-`pnpm check` (Biome, knip, unit tests with coverage, Homey validation) · `pnpm test` ·
-`pnpm test:e2e` (set `PW_CHROMIUM_PATH` to use a preinstalled Chromium) · `pnpm test:bundle` ·
-`pnpm validate` · `pnpm sandbox` · `pnpm kit:sync` · `pnpm changeset` · `pnpm lint:fix`
+`pnpm check` (typecheck, Biome, Prettier, knip, unit tests with coverage, Homey validation) ·
+`pnpm test` · `pnpm typecheck` · `pnpm test:e2e` (set `PW_CHROMIUM_PATH` to use a preinstalled
+Chromium) · `pnpm test:bundle` · `pnpm mutation` (Stryker, slow; runs nightly) · `pnpm validate` ·
+`pnpm sandbox` · `pnpm kit:sync` · `pnpm changeset` · `pnpm lint:fix` · `pnpm format`
 
 Commit messages follow Conventional Commits with the app as scope (`fix(clocks): …`); the
 commit-msg hook checks them. Pull requests target `dev`.
