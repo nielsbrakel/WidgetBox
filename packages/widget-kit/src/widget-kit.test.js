@@ -145,6 +145,61 @@ describe("createTranslator", () => {
     const t = WidgetKit.createTranslator(fakeHomey({ language: "nl" }));
     expect(t("language", "en")).toBe("nl");
   });
+
+  it("takes the tokens as the second argument when there is no fallback", () => {
+    const t = WidgetKit.createTranslator(fakeHomey({ "common.updated": "Updated {time}" }));
+    expect(t("common.updated", { time: "10:09" })).toBe("Updated 10:09");
+  });
+
+  it("gives the key itself for a missing translation without a fallback, as Homey does", () => {
+    const t = WidgetKit.createTranslator(fakeHomey(), "widgets.timer");
+    expect(t("missing")).toBe("widgets.timer.missing");
+    expect(t("missing", { time: "10:09" })).toBe("widgets.timer.missing");
+  });
+
+  it.each([
+    ["a missing token", {}, "At  in "],
+    ["a null token", { time: null, place: undefined }, "At  in "],
+    ["a number", { time: 0, place: 12.5 }, "At 0 in 12.5"],
+  ])("fills %s as text, never as a placeholder", (_, tokens, expected) => {
+    const t = WidgetKit.createTranslator(fakeHomey({ at: "At {time} in {place}" }));
+    expect(t("at", tokens)).toBe(expected);
+  });
+
+  it("fills only the tokens' own names, not ones every object has", () => {
+    const t = WidgetKit.createTranslator(fakeHomey({ at: "At {time} by {constructor}" }));
+    expect(t("at", { time: "1" })).toBe("At 1 by ");
+  });
+});
+
+describe("readLanguage", () => {
+  it.each([
+    ["nl", "nl"],
+    ["en", "en"],
+    ["language", "fr-BE"],
+    ["en-GB", "fr-BE"],
+    [undefined, "fr-BE"],
+  ])("reads Homey's language %j, else the device's", (translated, expected) => {
+    const Homey = fakeHomey();
+    Homey.__.mockReturnValue(translated);
+    expect(WidgetKit.readLanguage(Homey, "fr-BE")).toBe(expected);
+    expect(Homey.__).toHaveBeenCalledWith("language");
+  });
+
+  it("falls back to the browser's language", () => {
+    expect(WidgetKit.readLanguage(fakeHomey())).toBe(navigator.language);
+  });
+});
+
+describe("formatClock", () => {
+  it.each([
+    ["2026-10-02T08:05:00Z", "en", "10:05"],
+    ["2026-10-02T22:00:00Z", "en", "00:00"],
+    ["2026-10-02T11:30:00Z", "nl", "13:30"],
+    [Date.parse("2026-01-02T06:07:00Z"), "en", "07:07"],
+  ])("shows %j in %s as %j, hours 00-23 in the device's time zone", (time, language, text) => {
+    expect(WidgetKit.formatClock(time, language)).toBe(text);
+  });
 });
 
 describe("contentWidth", () => {
@@ -573,6 +628,29 @@ describe("createPoller", () => {
     setVisibility("hidden");
     expect(() => setVisibility("visible")).not.toThrow();
     expect(load).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("failureView", () => {
+  const KEYS = { OUT_OF_RANGE: "widgets.rain-graph.outOfRange" };
+
+  it.each([
+    ["with data, whatever failed", new Error("OUT_OF_RANGE"), true, { kind: "stale" }],
+    [
+      "without data, a known code",
+      new Error("OUT_OF_RANGE"),
+      false,
+      { kind: "error", key: KEYS.OUT_OF_RANGE },
+    ],
+    [
+      "without data, anything else",
+      new Error("UNKNOWN"),
+      false,
+      { kind: "error", key: "common.error" },
+    ],
+    ["without data, no error", null, false, { kind: "error", key: "common.error" }],
+  ])("%s", (_, error, hasData, view) => {
+    expect(WidgetKit.failureView(error, hasData, KEYS, "common.error")).toEqual(view);
   });
 });
 

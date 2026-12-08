@@ -63,21 +63,51 @@
   };
 
   /**
-   * Returns `t(key, fallback, tokens)` that reads `<namespace>.<key>` from the app's locales and
-   * fills `{token}` placeholders. A missing translation gives `fallback`.
+   * Returns `t(key, fallback, tokens)`, or `t(key, tokens)`, that reads `<namespace>.<key>` from
+   * the app's locales and fills `{token}` placeholders. A missing translation gives `fallback`, or
+   * the full key without one (as Homey does). A token that is missing or null is left empty, so
+   * a user never sees a placeholder.
    */
   const createTranslator = (Homey, namespace = "") => {
     const prefix = namespace ? `${namespace}.` : "";
-    return (key, fallback = "", tokens) => {
+    /**
+     * @param {string} key
+     * @param {string | Record<string, unknown>} [fallbackOrTokens]
+     * @param {Record<string, unknown>} [tokens]
+     */
+    return (key, fallbackOrTokens, tokens) => {
+      const fallback = typeof fallbackOrTokens === "string" ? fallbackOrTokens : undefined;
+      const values = typeof fallbackOrTokens === "object" ? fallbackOrTokens : tokens;
       const fullKey = `${prefix}${key}`;
       const value = Homey.__(fullKey);
-      const text = !value || value === fullKey || value === key ? fallback : value;
-      if (!tokens) return text;
-      return text.replace(/\{(\w+)\}/g, (match, name) =>
-        name in tokens ? String(tokens[name]) : match,
+      const text = !value || value === fullKey || value === key ? (fallback ?? fullKey) : value;
+      if (!values) return text;
+      return text.replace(/\{(\w+)\}/g, (_, name) =>
+        Object.hasOwn(values, name) ? String(values[name] ?? "") : "",
       );
     };
   };
+
+  /**
+   * The language to format numbers and dates in: Homey's (its locales hold a two-letter
+   * `language`), else the device's.
+   */
+  const readLanguage = (Homey, deviceLanguage = navigator.language) => {
+    const language = Homey.__("language");
+    return /^[a-z]{2}$/.test(language) ? language : deviceLanguage;
+  };
+
+  /**
+   * A time as "HH:MM" on a 24-hour clock (00-23) in the device's time zone, e.g. "Updated 10:09".
+   * @param {string | number | Date} time
+   * @param {string} language
+   */
+  const formatClock = (time, language) =>
+    new Date(time).toLocaleTimeString(language, {
+      hour: "2-digit",
+      minute: "2-digit",
+      hourCycle: "h23",
+    });
 
   /**
    * What a clock on the wall shows at `date`, in the device's time zone: hours as on a 24-hour
@@ -245,6 +275,19 @@
     return code === undefined ? null : keys[code];
   };
 
+  /**
+   * What a widget shows when a load failed: with data from an earlier load it keeps that and says
+   * it is stale (`kind: "stale"`, an offline status); without, an error message, the key from
+   * `keys` (error code → key, see errorKey) or `fallbackKey`.
+   * @param {unknown} error
+   * @param {boolean} hasData
+   * @param {Record<string, string>} keys
+   * @param {string} fallbackKey
+   * @returns {{ kind: "stale" } | { kind: "error", key: string }}
+   */
+  const failureView = (error, hasData, keys, fallbackKey) =>
+    hasData ? { kind: "stale" } : { kind: "error", key: errorKey(error, keys) ?? fallbackKey };
+
   return {
     contentWidth,
     createHeightReporter,
@@ -253,7 +296,10 @@
     createTicker,
     createTranslator,
     errorKey,
+    failureView,
+    formatClock,
     pad,
     readClock,
+    readLanguage,
   };
 });
