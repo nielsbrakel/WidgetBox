@@ -3,114 +3,7 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <style>
-    html,
-    body {
-      margin: 0;
-      background: transparent;
-      overflow: hidden;
-    }
-
-    body {
-      font-family: var(--homey-font-family, system-ui, sans-serif);
-      color: var(--homey-text-color, #333);
-    }
-
-    :where(#app) {
-      box-sizing: border-box;
-      padding: var(--homey-su-3, 12px) var(--homey-su-4, 16px);
-      --accent: var(--homey-text-color, #333);
-      --max-width: 260px;
-      display: flex;
-      justify-content: center;
-    }
-
-    .align-left {
-      justify-content: flex-start;
-    }
-
-    .align-right {
-      justify-content: flex-end;
-    }
-
-    .size-xsmall {
-      --max-width: 140px;
-    }
-
-    .size-small {
-      --max-width: 200px;
-    }
-
-    .size-large {
-      --max-width: 340px;
-    }
-
-    .size-xlarge {
-      --max-width: 100%;
-    }
-
-    .color-blue {
-      --accent: var(--homey-color-blue-500, #0099ff);
-    }
-
-    .color-green {
-      --accent: var(--homey-color-green-500, #26c281);
-    }
-
-    .color-orange {
-      --accent: var(--homey-color-orange-500, #ff9500);
-    }
-
-    .color-red {
-      --accent: var(--homey-color-red-500, #ff3b30);
-    }
-
-    .color-purple {
-      --accent: var(--homey-color-purple-500, #a855f7);
-    }
-
-    .matrix {
-      display: grid;
-      grid-template-columns: repeat(10, 1fr);
-      width: min(var(--max-width), 100%);
-      min-width: 0;
-      aspect-ratio: 1;
-      line-height: 1;
-      font-weight: 600;
-      text-transform: uppercase;
-    }
-
-    .cell {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      opacity: 0.15;
-      transition:
-        opacity 0.4s ease,
-        color 0.4s ease;
-    }
-
-    .cell.active {
-      opacity: 1;
-      font-weight: 800;
-      color: var(--accent);
-    }
-
-    .visually-hidden {
-      position: absolute;
-      width: 1px;
-      height: 1px;
-      overflow: hidden;
-      clip-path: inset(50%);
-      white-space: nowrap;
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      .cell {
-        transition: none;
-      }
-    }
-    </style>
+    <link rel="stylesheet" href="style.css">
   </head>
 
   <body class="homey-widget-full">
@@ -124,7 +17,6 @@
     <script>
     const { createHeightReporter, createTicker } = WidgetKit;
     const WIDGET_ID = "word-clock-grid";
-    const SUPPORTED_LANGUAGES = ["en", "nl"];
     const MINUTE = 60 * 1000;
 
     const app = document.getElementById("app");
@@ -136,12 +28,6 @@
     let renderedLanguage = null;
     let renderedWordsKey = "";
     let cells = [];
-
-    function resolveLanguage() {
-      if (SUPPORTED_LANGUAGES.includes(settings.language)) return settings.language;
-      if (SUPPORTED_LANGUAGES.includes(homeyLanguage)) return homeyLanguage;
-      return navigator.language?.toLowerCase().startsWith("nl") ? "nl" : "en";
-    }
 
     function buildMatrix(language) {
       const fragment = document.createDocumentFragment();
@@ -161,12 +47,12 @@
       renderedWordsKey = "";
     }
 
-    function spokenWords(wordIds) {
-      return wordIds.map((id) => id.split("_")[0].toLowerCase()).join(" ");
-    }
-
     function render() {
-      const language = resolveLanguage();
+      const language = WordClockGrid.resolveLanguage(
+        settings.language,
+        homeyLanguage,
+        navigator.language,
+      );
       if (language !== renderedLanguage) buildMatrix(language);
 
       const now = new Date();
@@ -179,15 +65,11 @@
       cells.forEach((cell, index) => {
         cell.classList.toggle("active", activeCells.has(index));
       });
-      spokenTime.textContent = spokenWords(wordIds);
+      spokenTime.textContent = WordClockGrid.spokenWords(wordIds);
     }
 
     function applySettings() {
-      app.className = [
-        `size-${settings.size || "medium"}`,
-        `color-${settings.color || "default"}`,
-        `align-${settings.horizontalAlignment || "center"}`,
-      ].join(" ");
+      app.className = WordClockGrid.appClasses(settings);
     }
 
     function fitFontSize() {
