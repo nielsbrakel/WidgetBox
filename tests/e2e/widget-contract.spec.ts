@@ -3,7 +3,6 @@ import { widgets } from "./catalog";
 
 // Every widget, in both languages, behaves the way a real Homey needs (D-016):
 // it calls Homey.ready() exactly once, uses no translation key that is missing, and throws nothing.
-// The aquarium is rebuilt separately and checked by its own specs.
 type HomeyProbe = { readyCount: number; missing: string[] } | null;
 
 for (const widget of widgets) {

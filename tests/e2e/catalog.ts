@@ -3,7 +3,7 @@ import path from "node:path";
 
 const APPS_DIR = path.resolve(import.meta.dirname, "../../apps");
 
-/** Every widget of every app, except the aquarium (rebuilt separately, with its own specs). */
+/** Every widget of every app. */
 export const widgets = readdirSync(APPS_DIR)
   .filter((app) => app.startsWith("com."))
   .flatMap((app) =>
@@ -13,5 +13,4 @@ export const widgets = readdirSync(APPS_DIR)
         readFileSync(path.join(APPS_DIR, app, "widgets", id, "widget.compose.json"), "utf8"),
       ).name.en as string,
     })),
-  )
-  .filter((widget) => widget.id !== "aquarium");
+  );
