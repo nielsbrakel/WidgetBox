@@ -252,6 +252,150 @@ describe("upstream limits", () => {
   });
 });
 
+describe("upstream answers without data", () => {
+  const service = (handler) => createService(handler).service;
+  const place = (url, forecast) =>
+    url.startsWith(URLS.geoLocation) ? jsonResponse({ id: 1, name: 5 }) : jsonResponse(forecast);
+
+  it("reports NO_DATA for an empty rain forecast", async () => {
+    await expect(service(() => textResponse("")).getRainForecast(UTRECHT)).rejects.toMatchObject({
+      code: "NO_DATA",
+    });
+  });
+
+  it("reports NO_DATA when no station has a temperature", async () => {
+    const feed = { actual: { stationmeasurements: [{ stationid: 1, lat: 52, lon: 5 }] } };
+    await expect(
+      service(() => jsonResponse(feed)).getStation({ location: UTRECHT }),
+    ).rejects.toMatchObject({ code: "NO_DATA" });
+  });
+
+  it("reports NO_DATA for a forecast without days", async () => {
+    await expect(
+      service((url) => place(url, { days: [] })).getForecast(UTRECHT, 3),
+    ).rejects.toMatchObject({ code: "NO_DATA" });
+  });
+
+  it("reports NO_DATA for a place without a numeric id, before asking for a forecast", async () => {
+    const { service: weather, fetchImpl } = createService(() => jsonResponse({ id: "1" }));
+    await expect(weather.getForecast(UTRECHT, 3)).rejects.toMatchObject({ code: "NO_DATA" });
+    expect(fetchImpl).toHaveBeenCalledTimes(1);
+    await expect(service(() => jsonResponse(null)).getForecast(UTRECHT, 3)).rejects.toMatchObject({
+      code: "NO_DATA",
+    });
+  });
+
+  it("names the place only with text", async () => {
+    const forecast = { days: [{ date: "2026-10-03T00:00:00", mintemperature: 8 }] };
+    const result = await service((url) => place(url, forecast)).getForecast(UTRECHT, 3);
+    expect(result.place).toBe("");
+  });
+
+  it("reports a station id that does not exist as INVALID_STATION", async () => {
+    const error = await service(() => jsonResponse({}, 404))
+      .getStation({ stationId: "999999" })
+      .catch((e) => e);
+    expect(error).toMatchObject({ name: "WeatherError", code: "INVALID_STATION" });
+    expect(error.cause).toMatchObject({ code: "NOT_FOUND" });
+  });
+
+  it("reports a server error as UPSTREAM_UNAVAILABLE, for a station id too", async () => {
+    await expect(
+      service(() => jsonResponse({}, 500)).getStation({ stationId: "6260" }),
+    ).rejects.toMatchObject({ code: "UPSTREAM_UNAVAILABLE" });
+    await expect(
+      service(() => textResponse("", 503)).getRainForecast(UTRECHT),
+    ).rejects.toMatchObject({ code: "UPSTREAM_UNAVAILABLE" });
+  });
+
+  it("keeps the cause of an upstream failure for the log", async () => {
+    const failure = new TypeError("fetch failed");
+    const weather = new WeatherService({
+      fetchImpl: async () => {
+        throw failure;
+      },
+    });
+    const error = await weather.getRainForecast(UTRECHT).catch((e) => e);
+    expect(error.cause).toBe(failure);
+    const outOfRange = await service(() => textResponse("", 404))
+      .getRainForecast(UTRECHT)
+      .catch((e) => e);
+    expect(outOfRange.cause).toMatchObject({ code: "NOT_FOUND" });
+    const broken = await service(() => textResponse("{"))
+      .getStation({ location: UTRECHT })
+      .catch((e) => e);
+    expect(broken.cause).toBeInstanceOf(SyntaxError);
+  });
+
+  it("reads a response without a body as empty", async () => {
+    await expect(service(() => new Response(null)).getRainForecast(UTRECHT)).rejects.toMatchObject({
+      code: "NO_DATA",
+    });
+  });
+});
+
+describe("cache keys", () => {
+  it("keeps locations and stations apart", async () => {
+    const { service, fetchImpl } = createService((url) => {
+      if (url.startsWith(URLS.raintext)) return textResponse("109|12:00");
+      if (url.startsWith(URLS.geoLocation)) return jsonResponse({ id: 1, name: "X" });
+      if (url.startsWith(URLS.forecast)) return jsonResponse({ days: [{ date: "2026-10-03" }] });
+      return jsonResponse({ stationid: 1 });
+    });
+    const amsterdam = { lat: 52.37, lon: 4.9 };
+    await service.getRainForecast(UTRECHT);
+    await service.getRainForecast(amsterdam);
+    await service.getStation({ stationId: "6260" });
+    await service.getStation({ stationId: "6240" });
+    await service.getForecast(UTRECHT, 3);
+    await service.getForecast(amsterdam, 3);
+    // Two rain forecasts, two stations, two places and one shared forecast (same place id).
+    expect(fetchImpl).toHaveBeenCalledTimes(7);
+  });
+});
+
+describe("body limits", () => {
+  it("accepts a body of exactly the limit, announced or streamed", async () => {
+    const body = "109|12:00";
+    const exact = new Response(body, { headers: { "content-length": String(body.length) } });
+    const weather = new WeatherService({ fetchImpl: async () => exact, maxBodyBytes: body.length });
+    expect((await weather.getRainForecast(UTRECHT)).points).toHaveLength(1);
+  });
+
+  it("decodes characters split across chunks", async () => {
+    const bytes = new TextEncoder().encode(JSON.stringify({ id: 1, name: "Zürich" }));
+    const split = bytes.indexOf(0xc3) + 1;
+    const stream = new ReadableStream({
+      start(controller) {
+        controller.enqueue(bytes.slice(0, split));
+        controller.enqueue(bytes.slice(split));
+        controller.close();
+      },
+    });
+    const fetchImpl = vi.fn(async (url) =>
+      String(url).startsWith(URLS.geoLocation)
+        ? new Response(stream)
+        : jsonResponse({ days: [{ date: "2026-10-03" }] }),
+    );
+    const weather = new WeatherService({ fetchImpl, now: () => new Date("2026-10-03T10:00:00Z") });
+    expect((await weather.getForecast(UTRECHT, 1)).place).toBe("Zürich");
+  });
+});
+
+describe("default clock", () => {
+  it("reads the system clock when none is given", async () => {
+    const weather = new WeatherService({
+      fetchImpl: async (url) =>
+        String(url).startsWith(URLS.geoLocation)
+          ? jsonResponse({ id: 1, name: "X" })
+          : jsonResponse({ days: [{ date: "2999-01-01" }] }),
+    });
+    const before = Date.now();
+    const { updatedAt } = await weather.getForecast(UTRECHT, 1);
+    expect(Date.parse(updatedAt)).toBeGreaterThanOrEqual(before);
+  });
+});
+
 describe("cache footprint", () => {
   // Homey runs each app in its own small Node process: keep only what the widgets read.
   const cached = (service, key) => service.cache.entries.get(key).value.data;

@@ -24,11 +24,22 @@ describe("location helpers", () => {
     expect(parseCoordinate("91", 90)).toBeNull();
     expect(parseCoordinate("52.1&lon=1", 90)).toBeNull();
     expect(parseCoordinate(undefined, 90)).toBeNull();
+    expect(parseCoordinate("  ", 90)).toBeNull();
+    expect(parseCoordinate(90.01, 90)).toBeNull();
+    expect(parseCoordinate(Number.NaN, 90)).toBeNull();
+  });
+
+  it("accepts the limits themselves", () => {
+    expect(parseCoordinate(90, 90)).toBe(90);
+    expect(parseCoordinate(-180, 180)).toBe(-180);
+    expect(parseCoordinate("90", 90)).toBe(90);
+    expect(parseCoordinate("-180", 180)).toBe(-180);
   });
 
   it("returns null for an empty location and throws for a partial or invalid one", () => {
     expect(parseLocation("", " ")).toBeNull();
     expect(parseLocation(undefined, undefined)).toBeNull();
+    expect(parseLocation(null, null)).toBeNull();
     expect(parseLocation("52.1", "5.1")).toEqual({ lat: 52.1, lon: 5.1 });
     expect(() => parseLocation("52.1", "")).toThrow("INVALID_LOCATION");
     expect(() => parseLocation("200", "5")).toThrow("INVALID_LOCATION");
