@@ -18,7 +18,7 @@ One hue per app, spread around the wheel so they are easy to tell apart side by 
 | Weather | `#0A6FC2` sky blue | 5.2:1 | light, hallway before heading out |
 | Layout | `#0F7A5C` green | 5.3:1 | light, calm sectioned dashboard |
 | Video | `#D1401A` red-orange | 4.7:1 | dark, living room movie night |
-| Games | `#C21E6E` magenta (suggested) | 5.7:1 | left to the aquarium rebuild |
+| Pocket Aquarium | `#00796B` teal | 5.3:1 | its own pixel-art store images |
 
 The previous colors (purple, blue, slate, deep orange, teal) had two near neighbours (blue and teal) and a slate that read as greyed out in the store list.
 

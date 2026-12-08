@@ -26,7 +26,6 @@ skills in `.agents/skills/` (homey, widgetbox, widget-settings-conventions) hold
 - **Versions come from changesets (D-012).** Don't bump versions or edit `.homeychangelog.json`
   by hand; add a changeset with an `en:` and an `nl:` line.
 - Lint and format with **Biome**. Suppress a rule only with `// biome-ignore lint/<group>/<rule>: <reason>`.
-- The aquarium widget is being rebuilt separately; leave `widgets/aquarium` alone.
 
 ## Commands
 

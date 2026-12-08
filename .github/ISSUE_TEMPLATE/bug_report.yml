@@ -16,7 +16,7 @@ body:
         - Weather
         - Layout
         - Video
-        - Games
+        - Pocket Aquarium
     validations:
       required: true
   - type: input

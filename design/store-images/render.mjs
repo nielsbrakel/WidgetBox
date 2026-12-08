@@ -22,7 +22,6 @@ const root = join(here, "..", "..");
 const cache = join(here, ".cache");
 mkdirSync(cache, { recursive: true });
 
-// biome-ignore-start lint/suspicious/noUndeclaredEnvVars: local design tool, not a turbo task
 const sandbox = process.env.SANDBOX_URL ?? "http://localhost:5173";
 const fallbackChromium = "/opt/pw-browsers/chromium-1194/chrome-linux/chrome";
 const executablePath =
@@ -31,7 +30,6 @@ const executablePath =
 const proxy = process.env.HTTPS_PROXY
   ? { server: process.env.HTTPS_PROXY, bypass: "localhost,127.0.0.1" }
   : undefined;
-// biome-ignore-end lint/suspicious/noUndeclaredEnvVars: local design tool, not a turbo task
 
 // 10:09 is the classic watch-advert time: both hands frame the dial.
 const FROZEN_TIME = new Date("2026-10-02T10:09:30");

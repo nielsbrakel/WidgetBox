@@ -7,7 +7,6 @@ const SCOPES = [
   "weather",
   "layout",
   "video",
-  "games",
   "aquarium",
   // shared areas
   "sandbox",
