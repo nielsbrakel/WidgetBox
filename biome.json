@@ -89,6 +89,10 @@
     {
       "includes": ["apps/*/widgets/daily-forecast/public/index.html"],
       "javascript": { "globals": ["WidgetKit", "DailyForecast"] }
+    },
+    {
+      "includes": ["apps/*/widgets/station/public/index.html"],
+      "javascript": { "globals": ["WidgetKit", "Station"] }
     }
   ],
   "markdown": { "formatter": { "enabled": false } },
