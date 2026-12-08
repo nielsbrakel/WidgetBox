@@ -25,3 +25,7 @@ apps/sandbox/src/registry.json
 .DS_Store
 *.log
 design/store-images/.cache/
+
+# Mutation testing (pnpm mutation)
+reports/
+.stryker-tmp/
