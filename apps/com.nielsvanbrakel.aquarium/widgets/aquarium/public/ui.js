@@ -787,7 +787,10 @@
     flashPointer(p) {
       this.game.scene.setPointer(p);
       clearTimeout(this.pointerTimer);
-      this.pointerTimer = setTimeout(() => this.renderCoach(), 2500);
+      this.pointerTimer = setTimeout(() => {
+        this.pointerTimer = null;
+        this.renderCoach();
+      }, 2500);
     }
 
     renderCoach() {
@@ -797,7 +800,8 @@
       for (const b of document.querySelectorAll(".dock-btn.hint")) b.classList.remove("hint");
       if (save.tut >= C.TUTORIAL.length || this.sheet || this.mode === "place") {
         if (!coach.hidden) coach.hidden = true;
-        if (!this.pointerTimer || this.pointerTimer._done) scene.setPointer(null);
+        // A pointer flashed from a chip stays until its timer ends.
+        if (!this.pointerTimer) scene.setPointer(null);
         return;
       }
       const step = C.TUTORIAL[save.tut];

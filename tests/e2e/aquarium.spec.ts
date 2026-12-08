@@ -126,6 +126,15 @@ test.describe("Aquarium widget", () => {
     await expect.poll(() => aq.state((g) => g.save.active)).toBe("reef");
   });
 
+  test("points at ready eggs for a moment when their chip is tapped", async () => {
+    await aq.open("eggs");
+    await aq.closeWelcome();
+    await aq.ui("chip", "eggs").click();
+    await expect.poll(() => aq.state((g) => g.scene.pointer !== null)).toBe(true);
+    // The flash ends on its own after 2.5 s.
+    await expect.poll(() => aq.state((g) => g.scene.pointer), { timeout: 5000 }).toBeNull();
+  });
+
   test("welcomes the player back after a long absence", async () => {
     await aq.open("neglected");
     await expect(aq.modal).toBeVisible();
