@@ -3,129 +3,7 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <style>
-    html,
-    body {
-      margin: 0;
-      background: transparent;
-      overflow: hidden;
-    }
-
-    body {
-      font-family: var(--homey-font-family, system-ui, sans-serif);
-      color: var(--homey-text-color, #333);
-    }
-
-    :where(#app) {
-      box-sizing: border-box;
-      padding: var(--homey-su-3, 12px) var(--homey-su-4, 16px);
-      --accent: var(--homey-text-color, #333);
-      --time-size: 42px;
-      --date-size: 16px;
-      --time-weight: normal;
-      --fit: 1;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      text-align: center;
-    }
-
-    .align-left {
-      align-items: flex-start;
-      text-align: left;
-    }
-
-    .align-right {
-      align-items: flex-end;
-      text-align: right;
-    }
-
-    .size-xsmall {
-      --time-size: 20px;
-      --date-size: 12px;
-    }
-
-    .size-small {
-      --time-size: 28px;
-      --date-size: 14px;
-    }
-
-    .size-large {
-      --time-size: 56px;
-      --date-size: 20px;
-    }
-
-    .size-xlarge {
-      --time-size: 72px;
-      --date-size: 24px;
-    }
-
-    .weight-thin {
-      --time-weight: 300;
-    }
-
-    .weight-bold {
-      --time-weight: bold;
-    }
-
-    .color-blue {
-      --accent: var(--homey-color-blue-500, #0099ff);
-    }
-
-    .color-green {
-      --accent: var(--homey-color-green-500, #26c281);
-    }
-
-    .color-orange {
-      --accent: var(--homey-color-orange-500, #ff9500);
-    }
-
-    .color-red {
-      --accent: var(--homey-color-red-500, #ff3b30);
-    }
-
-    .color-purple {
-      --accent: var(--homey-color-purple-500, #a855f7);
-    }
-
-    .time {
-      font-size: calc(var(--time-size) * var(--fit));
-      font-weight: var(--time-weight);
-      line-height: 1.1;
-      color: var(--accent);
-      white-space: nowrap;
-      font-variant-numeric: tabular-nums;
-    }
-
-    .seconds {
-      font-size: 0.5em;
-      opacity: 0.7;
-    }
-
-    .period {
-      margin-left: 0.25em;
-      font-size: 0.4em;
-      opacity: 0.7;
-    }
-
-    .seconds:empty,
-    .period:empty {
-      display: none;
-    }
-
-    .date {
-      max-width: 100%;
-      margin-top: 0.25em;
-      font-size: var(--date-size);
-      line-height: 1.25;
-      opacity: 0.7;
-      text-wrap: balance;
-    }
-
-    .date[hidden] {
-      display: none;
-    }
-    </style>
+    <link rel="stylesheet" href="style.css">
   </head>
 
   <body class="homey-widget-full">
@@ -138,9 +16,11 @@
     </div>
 
     <script src="vendor/widget-kit.js"></script>
+    <script src="digital-clock.js"></script>
 
     <script>
-    const { contentWidth, createHeightReporter, createTicker, createTranslator } = WidgetKit;
+    const { contentWidth, createHeightReporter, createTicker, createTranslator, readClock } =
+      WidgetKit;
     const WIDGET_ID = "digital-clock";
     const SECOND = 1000;
     const MINUTE = 60 * SECOND;
@@ -152,37 +32,11 @@
     const periodElement = document.getElementById("period");
     const dateElement = document.getElementById("date");
 
-    const DATE_FORMATS = {
-      long: { day: "numeric", month: "long", year: "numeric" },
-      short: { day: "numeric", month: "short", year: "numeric" },
-      "weekday-long": { weekday: "long", day: "numeric", month: "long" },
-      "weekday-short": { weekday: "short", day: "numeric", month: "short" },
-      "weekday-only": { weekday: "long" },
-      "day-month": { day: "numeric", month: "long" },
-    };
-
     let settings = {};
     let locale = "en";
     let periodLabels = { am: "AM", pm: "PM" };
     let renderedDateKey = "";
     let renderedTimeLength = 0;
-
-    const pad = (value) => String(value).padStart(2, "0");
-
-    function formatDate(date) {
-      const day = pad(date.getDate());
-      const month = pad(date.getMonth() + 1);
-      const year = date.getFullYear();
-      const format = settings.dateFormat || "weekday-short";
-      if (format === "dmy") return `${day}/${month}/${year}`;
-      if (format === "mdy") return `${month}/${day}/${year}`;
-      if (format === "ymd") return `${year}-${month}-${day}`;
-      const text = date.toLocaleDateString(
-        locale,
-        DATE_FORMATS[format] ?? DATE_FORMATS["weekday-short"],
-      );
-      return text.charAt(0).toLocaleUpperCase(locale) + text.slice(1);
-    }
 
     /** Writes text only when it changed: each write replaces a node and restyles the clock. */
     function setText(element, text) {
@@ -192,22 +46,25 @@
     function renderDate(now) {
       dateElement.hidden = !settings.showDate;
       if (!settings.showDate) return;
-      const key = `${now.toDateString()}:${settings.dateFormat}`;
+      const key = DigitalClock.dateKey(now, settings.dateFormat);
       if (key === renderedDateKey) return;
       renderedDateKey = key;
-      dateElement.textContent = formatDate(now);
+      dateElement.textContent = DigitalClock.formatDate(now, settings.dateFormat, locale);
     }
 
     function render() {
       const now = new Date();
-      const hours = now.getHours();
-      const is12Hour = settings.clockFormat === "12";
-      const displayHours = is12Hour ? String(hours % 12 || 12) : pad(hours);
-      const hoursMinutes = `${displayHours}:${pad(now.getMinutes())}`;
+      const hour12 = settings.clockFormat === "12";
+      const { hoursMinutes, seconds, period } = DigitalClock.timeText(
+        readClock(now, hour12),
+        hour12,
+        Boolean(settings.showSeconds),
+        periodLabels,
+      );
 
       setText(hoursMinutesElement, hoursMinutes);
-      setText(secondsElement, settings.showSeconds ? `:${pad(now.getSeconds())}` : "");
-      setText(periodElement, is12Hour ? periodLabels[hours < 12 ? "am" : "pm"] : "");
+      setText(secondsElement, seconds);
+      setText(periodElement, period);
       renderDate(now);
 
       if (hoursMinutes.length !== renderedTimeLength) {
@@ -219,19 +76,12 @@
     /** Shrinks the time (never grows it) so it fits the widget width without clipping. */
     function fitToWidth() {
       app.style.setProperty("--fit", "1");
-      const available = contentWidth(app);
-      const natural = timeElement.scrollWidth;
-      const fit = natural > available ? available / natural : 1;
+      const fit = DigitalClock.fitScale(timeElement.scrollWidth, contentWidth(app));
       app.style.setProperty("--fit", fit.toFixed(3));
     }
 
     function applySettings() {
-      app.className = [
-        `size-${settings.size || "medium"}`,
-        `weight-${settings.fontWeight || "normal"}`,
-        `color-${settings.color || "default"}`,
-        `align-${settings.horizontalAlignment || "center"}`,
-      ].join(" ");
+      app.className = DigitalClock.appClasses(settings);
       renderedDateKey = "";
       renderedTimeLength = 0;
     }
