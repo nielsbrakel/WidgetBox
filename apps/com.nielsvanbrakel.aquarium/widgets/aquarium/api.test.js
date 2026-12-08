@@ -68,14 +68,54 @@ describe("aquarium widget api", () => {
     expect(store.aquarium2_w1.coins).toBe(res.save.coins);
   });
 
-  it("caps the batch size and survives junk bodies", async () => {
+  it("caps the batch size", async () => {
     const { homey } = fakeHomey();
     const many = Array.from({ length: 80 }, () => ({ type: "nope" }));
     expect((await api.doAction({ homey, query, body: { actions: many } })).results).toHaveLength(
       50,
     );
-    expect((await api.doAction({ homey, query, body: "junk" })).results).toEqual([]);
-    expect((await api.doAction({ homey, query, body: null })).results).toEqual([]);
+  });
+
+  it.each([
+    ["no body", null],
+    ["a string", "junk"],
+    ["an array", [{ type: "nope" }]],
+    ["no actions", {}],
+    ["actions that are not a list", { actions: "nope" }],
+    ["a batch id that is not text", { batch: 7, actions: [] }],
+    ["an empty batch id", { batch: "", actions: [] }],
+    ["a batch id with odd characters", { batch: "<b>", actions: [] }],
+    ["a reset that is not true", { reset: "yes" }],
+  ])("rejects a body with %s and stores nothing", async (_, body) => {
+    const { homey } = fakeHomey();
+    await expect(api.doAction({ homey, query, body })).rejects.toThrow();
+    expect(homey.settings.set).not.toHaveBeenCalled();
+    expect(homey.settings.unset).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ["no widget id", {}],
+    ["a path", { widgetId: "../x" }],
+    ["a long id", { widgetId: "x".repeat(65) }],
+    ["a number", { widgetId: 7 }],
+  ])("rejects a request with %s and stores nothing", async (_, badQuery) => {
+    const { homey } = fakeHomey();
+    await expect(api.getState({ homey, query: badQuery })).rejects.toThrow();
+    await expect(api.doAction({ homey, query: badQuery, body: { actions: [] } })).rejects.toThrow();
+    expect(homey.settings.set).not.toHaveBeenCalled();
+  });
+
+  it("accepts the fallback widget id an older Homey uses", async () => {
+    const { homey, store } = fakeHomey();
+    await api.getState({ homey, query: { widgetId: "default" } });
+    expect(store.aquarium2_default).toBeTruthy();
+  });
+
+  it("ignores unknown fields in an action batch", async () => {
+    const { homey } = fakeHomey();
+    const res = await api.doAction({ homey, query, body: { actions: [], extra: { a: 1 } } });
+    expect(res.results).toEqual([]);
+    expect(res.save.extra).toBeUndefined();
   });
 
   it("resets to a fresh save", async () => {

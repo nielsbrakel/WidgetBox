@@ -7,6 +7,8 @@
  *  POST  { batch, actions: [...] } apply actions in order; a batch id seen before is not
  *        applied again, so a retry after a lost response can't double-buy
  *        { reset: true } start over
+ *
+ *  A request with a malformed widget id or body is refused before anything is read or stored.
  */
 ((root, factory) => {
   if (typeof module === "object" && module.exports)
@@ -20,10 +22,30 @@
   const PERSIST_AFTER_HOURS = 0.5;
   const REMEMBER_BATCHES = 8;
 
+  // Widget instance ids and batch ids are checked by pattern before anything is read or stored.
+  const WIDGET_ID = /^[A-Za-z0-9_-]{1,64}$/;
+  const BATCH_ID = /^[A-Za-z0-9_-]{1,32}$/;
+
   function keys(query) {
-    const raw = String(query?.widgetId || "default");
-    const id = raw.replace(/[^A-Za-z0-9_-]/g, "").slice(0, 64) || "default";
+    const id = query?.widgetId;
+    if (typeof id !== "string" || !WIDGET_ID.test(id))
+      throw new Error("Invalid or missing widgetId");
     return { key: `aquarium2_${id}`, legacyKey: `aquarium_${id}`, backupKey: `aquarium2bad_${id}` };
+  }
+
+  /** The request a POST body asks for, with unknown fields dropped, or an error. */
+  function parseBody(body) {
+    if (!body || typeof body !== "object" || Array.isArray(body)) throw new Error("Invalid body");
+    if ("reset" in body) {
+      if (body.reset !== true) throw new Error("Invalid reset");
+      return { reset: true };
+    }
+    if (!Array.isArray(body.actions)) throw new Error("Invalid actions");
+    const batch = body.batch ?? null;
+    if (batch !== null && (typeof batch !== "string" || !BATCH_ID.test(batch))) {
+      throw new Error("Invalid batch");
+    }
+    return { batch, actions: body.actions.slice(0, MAX_ACTIONS) };
   }
 
   function load(store, query, now) {
@@ -66,15 +88,16 @@
   }
 
   function doAction(store, query, body, now) {
+    keys(query);
+    const request = parseBody(body);
     const { key, save } = load(store, query, now);
-    if (body?.reset) {
+    if (request.reset) {
       const fresh = E.createSave(now);
       store.set(key, fresh);
       return { save: fresh, now, results: [] };
     }
-    const batch = typeof body?.batch === "string" ? body.batch.slice(0, 32) : null;
+    const { batch, actions } = request;
     if (batch && save.batches?.includes(batch)) return { save, now, results: [], duplicate: true };
-    const actions = Array.isArray(body?.actions) ? body.actions.slice(0, MAX_ACTIONS) : [];
     E.simulate(save, now);
     const results = actions.map((action) => {
       try {
