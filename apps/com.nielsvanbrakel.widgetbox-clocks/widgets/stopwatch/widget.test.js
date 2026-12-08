@@ -1,0 +1,116 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { loadWidget } from "../../../../tests/helpers/loadWidget.js";
+
+const NOW = Date.UTC(2026, 9, 2, 10, 0, 0);
+
+/** A widget API that keeps the state like api.js does, on a Homey clock `offsetMs` ahead. */
+const homeyApi = ({ items = null, offsetMs = 0 } = {}) => {
+  let state = items && { items };
+  return vi.fn(async (method, _path, body) => {
+    if (method === "PUT") state = { items: body.items };
+    return state && { ...state, serverNow: Date.now() + offsetMs };
+  });
+};
+
+describe("stopwatch widget", () => {
+  beforeEach(() => {
+    vi.useFakeTimers();
+    vi.setSystemTime(NOW);
+  });
+  afterEach(() => vi.useRealTimers());
+
+  async function load(options = {}) {
+    const widget = loadWidget(import.meta.dirname, { api: homeyApi(), ...options });
+    await widget.ready;
+    return widget;
+  }
+
+  const click = (widget, selector) => {
+    widget.$(selector).dispatchEvent(new widget.window.MouseEvent("click", { bubbles: true }));
+  };
+  const time = (widget) => widget.$(".time").textContent;
+
+  it("starts with one stopwatch at zero and saves it", async () => {
+    const widget = await load();
+    expect(widget.$$("section.item")).toHaveLength(1);
+    expect(time(widget)).toBe("00:00.00");
+    expect(widget.$('[data-action="reset"]').disabled).toBe(true);
+    expect(widget.Homey.ready).toHaveBeenCalledOnce();
+
+    await vi.advanceTimersByTimeAsync(300);
+    const [method, path, body] = widget.Homey.api.mock.calls.at(-1);
+    expect([method, path]).toEqual(["PUT", "/state?widgetId=instance-1"]);
+    expect(body.items).toEqual([expect.objectContaining({ elapsedMs: 0, startedAt: null })]);
+  });
+
+  it("runs, shows hundredths at 20 Hz and stops", async () => {
+    const widget = await load();
+    click(widget, '[data-action="toggle"]');
+    await vi.advanceTimersByTimeAsync(1230);
+    expect(time(widget)).toMatch(/^00:01\.2\d$/);
+    expect(widget.$(".item").classList.contains("running")).toBe(true);
+
+    click(widget, '[data-action="toggle"]');
+    const stoppedAt = time(widget);
+    await vi.advanceTimersByTimeAsync(5000);
+    expect(time(widget)).toBe(stoppedAt);
+    expect(widget.$('[data-action="toggle"]').getAttribute("aria-label")).toBe("Start");
+  });
+
+  it("shows whole seconds when hundredths are off", async () => {
+    const widget = await load({ settings: { showMilliseconds: false } });
+    click(widget, '[data-action="toggle"]');
+    await vi.advanceTimersByTimeAsync(2010);
+    expect(time(widget)).toBe("00:02");
+  });
+
+  it("shows a stopwatch restored from the Homey with the Homey's clock", async () => {
+    const items = [{ id: "a", elapsedMs: 1000, startedAt: NOW, laps: [] }];
+    const widget = await load({ api: homeyApi({ items, offsetMs: 60000 }) });
+    expect(time(widget)).toBe("01:01.00");
+  });
+
+  it("records laps and marks the fastest and slowest", async () => {
+    const widget = await load({ settings: { showLaps: true } });
+    click(widget, '[data-action="toggle"]');
+    for (const ms of [1000, 3000, 2000]) {
+      await vi.advanceTimersByTimeAsync(ms);
+      click(widget, '[data-action="lap"]');
+    }
+    const rows = widget.$$(".lap").map((row) => [row.className, row.textContent.trim()]);
+    expect(rows.map(([className]) => className)).toEqual(["lap", "lap slowest", "lap fastest"]);
+    expect(widget.$(".lap-number").textContent).toBe("Lap 3");
+    expect(widget.$(".lap-split").textContent).toBe("00:02.00");
+    expect(widget.$(".lap-total").textContent).toBe("00:06.00");
+  });
+
+  it("adds and removes stopwatches up to the maximum", async () => {
+    const widget = await load({ settings: { maxStopwatches: 2 } });
+    click(widget, ".add");
+    expect(widget.$$("section.item").map((el) => el.getAttribute("aria-label"))).toEqual([
+      "Stopwatch 1",
+      "Stopwatch 2",
+    ]);
+    expect(widget.$(".add")).toBeNull();
+    click(widget, '[data-action="remove"]');
+    expect(widget.$$("section.item")).toHaveLength(1);
+  });
+
+  it("applies state that another device saved, once its own save is done", async () => {
+    const widget = await load();
+    await vi.advanceTimersByTimeAsync(300);
+    widget.emit("stopwatch:state", {
+      widgetId: "instance-1",
+      state: { items: [{ id: "x", elapsedMs: 5000, startedAt: null, laps: [] }], serverNow: NOW },
+    });
+    expect(time(widget)).toBe("00:05.00");
+  });
+
+  it("fixes the count when adding is turned off", async () => {
+    const widget = await load({ settings: { maxStopwatches: 3 } });
+    click(widget, ".add");
+    widget.setSetting("allowAddingStopwatches", false);
+    expect(widget.$$("section.item")).toHaveLength(1);
+    expect(widget.$(".add")).toBeNull();
+  });
+});
