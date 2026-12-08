@@ -211,6 +211,9 @@ importers:
       lefthook:
         specifier: 2.3.2
         version: 2.3.2
+      prettier:
+        specifier: 3.10.2
+        version: 3.10.2
       typescript:
         specifier: 7.0.2
         version: 7.0.2
@@ -3177,6 +3180,11 @@ packages:
   prepend-http@2.0.0:
     resolution: {integrity: sha512-ravE6m9Atw9Z/jjttRUZ+clIXogdghyZAuWJ3qEzjT+jI/dL1ifAqhZeC5VHzQp1MSt1+jxKkFNemj/iO7tVUA==}
     engines: {node: '>=4'}
+
+  prettier@3.10.2:
+    resolution: {integrity: sha512-VQGIFOC0JNYLvfT57+Tre9wvgpc1Njx0JcnTDwRD6IFQGPTfPMghvi2A7gSwa/I0emKTK4KpBIN4mWYHyCDNDQ==}
+    engines: {node: '>=14'}
+    hasBin: true
 
   pretty-ms@9.3.1:
     resolution: {integrity: sha512-HzMy3Geq23nVALD/M2LliU+F+M+gVNsvkQWWqeBZ8HDiCgzo6YPJ/Omrmtq24EFrIsk0a3EkQGEd7bDOo+IhGA==}
@@ -6694,6 +6702,8 @@ snapshots:
       source-map-js: 1.3.0
 
   prepend-http@2.0.0: {}
+
+  prettier@3.10.2: {}
 
   pretty-ms@9.3.1:
     dependencies:

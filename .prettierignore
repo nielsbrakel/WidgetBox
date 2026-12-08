@@ -1,0 +1,3 @@
+# Prettier formats Markdown and YAML only (docs/decisions.md D-027). `pnpm format` also passes
+# .gitignore and .git/info/exclude as ignore files.
+pnpm-lock.yaml
