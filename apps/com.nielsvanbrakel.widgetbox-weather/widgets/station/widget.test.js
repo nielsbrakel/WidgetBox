@@ -80,6 +80,89 @@ describe("station widget", () => {
     expect(Homey.api).toHaveBeenCalledTimes(1);
   });
 
+  it("names the wind direction in Dutch and leaves it out when unknown", async () => {
+    const dutch = await load({ language: "nl" });
+    expect(dutch.$("#wind").textContent).toBe("3 Bft ZW");
+    expect(dutch.$("#rain").textContent).toBe("0,2 mm");
+    const calm = { ...STATION.station, windDirectionDegrees: null };
+    const unknown = await load({ api: vi.fn().mockResolvedValue({ ...STATION, station: calm }) });
+    expect(unknown.$("#wind").textContent).toBe("3 Bft");
+  });
+
+  it("leaves out the distance of a station chosen by id and a missing feels-like", async () => {
+    const station = { ...STATION.station, distanceKm: null, feelTemperature: null };
+    const { $ } = await load({ api: vi.fn().mockResolvedValue({ ...STATION, station }) });
+    expect($("#name").textContent).toBe("De Bilt");
+    expect($("#feels").textContent).toBe("");
+  });
+
+  it("shows the measurement time as a tooltip and marks old data offline", async () => {
+    const api = vi.fn().mockResolvedValueOnce(STATION).mockRejectedValue(new Error("UPSTREAM"));
+    const { $ } = await load({ api });
+    expect($("#status").title).toBe("Measured 23:10");
+    await vi.advanceTimersByTimeAsync(10 * 60 * 1000);
+    expect($("#status").textContent).toBe("Offline · 23:10");
+    expect($("#temperature").textContent).toBe("9.4°");
+  });
+
+  it("explains a missing or invalid location and other errors", async () => {
+    const missing = await load({ api: vi.fn().mockRejectedValue(new Error("LOCATION_REQUIRED")) });
+    expect(missing.$("#message").textContent).toBe("Set a location in the widget settings");
+    expect(missing.$("#name").textContent).toBe("");
+    expect(missing.$("#current").hidden).toBe(true);
+    const invalid = await load({ api: vi.fn().mockRejectedValue(new Error("INVALID_LOCATION")) });
+    expect(invalid.$("#message").textContent).toContain("not valid");
+    const other = await load({ api: vi.fn().mockRejectedValue(new Error("UPSTREAM")) });
+    expect(other.$("#message").textContent).toBe(
+      "Could not load weather data. Retrying automatically.",
+    );
+    expect(other.$("#status").textContent).toBe("");
+  });
+
+  it("shows the loading text and the default layout before the data arrives", () => {
+    const { $ } = loadWidget(import.meta.dirname, {
+      api: () => new Promise(() => {}),
+      settings: { horizontalAlignment: "bogus", style: "bogus" },
+    });
+    expect($("#name").textContent).toBe("Loading…");
+    expect($("#app").className).toBe("widget align-left style-default");
+    expect($("#wind-label").textContent).toBe("Wind");
+  });
+
+  it("refetches after a location or station change", async () => {
+    const { Homey, setSetting } = await load();
+    setSetting("stationId", "6240");
+    await vi.advanceTimersByTimeAsync(599);
+    expect(Homey.api).toHaveBeenCalledTimes(1);
+    await vi.advanceTimersByTimeAsync(1);
+    expect(Homey.api).toHaveBeenLastCalledWith("GET", "/?latitude=&longitude=&stationId=6240");
+  });
+
+  it("hides an icon that fails to load", async () => {
+    const { $, window } = await load();
+    $("#icon").dispatchEvent(new window.Event("error"));
+    expect($("#icon").hidden).toBe(true);
+  });
+
+  it("refreshes when shown after the interval, not before", async () => {
+    const { document, window, Homey } = await load();
+    const setVisibility = (state) => {
+      Object.defineProperty(window.document, "visibilityState", {
+        configurable: true,
+        get: () => state,
+      });
+      document.dispatchEvent(new window.Event("visibilitychange"));
+    };
+    setVisibility("hidden");
+    await vi.advanceTimersByTimeAsync(5 * 60 * 1000);
+    setVisibility("visible");
+    expect(Homey.api).toHaveBeenCalledTimes(1);
+    setVisibility("hidden");
+    await vi.advanceTimersByTimeAsync(5 * 60 * 1000);
+    setVisibility("visible");
+    expect(Homey.api).toHaveBeenCalledTimes(2);
+  });
+
   it("calls ready exactly once", async () => {
     const { Homey } = await load();
     await vi.advanceTimersByTimeAsync(10 * 60 * 1000);
