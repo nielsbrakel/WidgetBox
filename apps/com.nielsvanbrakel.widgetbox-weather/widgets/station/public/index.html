@@ -41,38 +41,29 @@
     <script>
     const REFRESH_MS = 10 * 60 * 1000;
     const SETTINGS_DEBOUNCE_MS = 600;
-    const ERROR_KEYS = {
-      LOCATION_REQUIRED: "common.locationRequired",
-      INVALID_LOCATION: "common.invalidLocation",
-      INVALID_STATION: "widgets.station.invalidStation",
-    };
 
     const $ = (id) => document.getElementById(id);
 
     function onHomeyReady(Homey) {
       const settings = { ...Homey.getSettings() };
       const state = { data: null, debounce: null };
-      const translated = Homey.__("language");
-      const language = /^[a-z]{2}$/.test(translated) ? translated : navigator.language;
+      let config = Station.readConfig(settings);
+      const language = WidgetKit.readLanguage(Homey);
+      const t = WidgetKit.createTranslator(Homey);
+      const say = (label) => (label === null ? "" : (label.text ?? t(label.key, label.tokens)));
       const updateHeight = WidgetKit.createHeightReporter(Homey);
 
-      function t(key, tokens = {}) {
-        const text = Homey.__(key) ?? key;
-        return text.replace(/\{(\w+)\}/g, (_, name) => tokens[name] ?? "");
-      }
-
       function applyLayout() {
-        $("app").className = Station.layoutClass(settings);
+        $("app").className = config.layoutClass;
       }
 
       function render() {
         const station = state.data?.station;
         if (!station) return;
-        const text = Station.readings(station, language, t("widgets.station.compass").split(","));
+        const text = Station.readings(station, language, t("widgets.station.compass"));
         $("name").textContent = text.name;
         $("temperature").textContent = text.temperature;
-        $("feels").textContent =
-          text.feels === null ? "" : t("widgets.station.feelsLike", { value: text.feels });
+        $("feels").textContent = say(text.feels);
         $("wind").textContent = text.wind;
         $("rain").textContent = text.rain;
         $("humidity").textContent = text.humidity;
@@ -94,21 +85,13 @@
       }
 
       function renderStatus(failed) {
-        const time = Station.statusTime(state.data?.station?.observedAt);
-        const status = $("status");
-        status.textContent = time && failed ? t("widgets.station.offline", { time }) : time;
-        status.title = time ? t("widgets.station.observedAt", { time }) : "";
+        const status = Station.status(state.data?.station, failed);
+        $("status").textContent = say(status.text);
+        $("status").title = say(status.title);
       }
 
       const poller = WidgetKit.createPoller({
-        load: () => {
-          const query = new URLSearchParams({
-            latitude: settings.latitude ?? "",
-            longitude: settings.longitude ?? "",
-            stationId: (settings.stationId ?? "").trim(),
-          });
-          return Homey.api("GET", `/?${query}`);
-        },
+        load: () => Homey.api("GET", `/?${config.query}`),
         onData(data) {
           state.data = data;
           render();
@@ -116,14 +99,12 @@
           updateHeight();
         },
         onError(error) {
-          if (state.data) {
+          const failure = Station.failure(error, state.data);
+          if (failure.kind === "stale") {
             renderStatus(true);
           } else {
-            const key = WidgetKit.errorKey(error, ERROR_KEYS);
             $("name").textContent = "";
-            $("message").textContent = key
-              ? t(key)
-              : `${t("common.errorTitle")}. ${t("common.errorRetry")}.`;
+            $("message").textContent = t(failure.key);
             showContent(false);
           }
           updateHeight();
@@ -133,7 +114,8 @@
 
       function onSettingChanged(key, value) {
         settings[key] = value;
-        if (!Station.isDataSetting(key)) {
+        config = Station.readConfig(settings);
+        if (Station.settingEffect(key) === "layout") {
           applyLayout();
           updateHeight();
           return;
