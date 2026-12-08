@@ -59,3 +59,22 @@ describe("refreshDelay", () => {
     expect(RainRadar.refreshDelay(lastAttempt, now)).toBe(delay);
   });
 });
+
+describe("failure", () => {
+  it("keeps the last image and says it is stale once one loaded", () => {
+    expect(RainRadar.failure(Date.UTC(2026, 9, 2, 8, 9))).toEqual({ kind: "stale" });
+  });
+
+  it("shows the error before any image loaded", () => {
+    expect(RainRadar.failure(0)).toEqual({ kind: "error", key: "common.error" });
+  });
+});
+
+describe("offlineStatus", () => {
+  it("says since when the image is the last good one, in the device's time zone", () => {
+    expect(RainRadar.offlineStatus(Date.UTC(2026, 9, 2, 8, 9), "nl")).toEqual({
+      key: "common.offline",
+      tokens: { time: "10:09" },
+    });
+  });
+});

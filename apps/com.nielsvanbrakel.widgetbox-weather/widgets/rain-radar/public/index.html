@@ -14,6 +14,7 @@
       <button class="chip credit" id="credit" type="button">Buienradar.nl</button>
     </div>
 
+    <script src="vendor/widget-kit.js"></script>
     <script src="rain-radar.js"></script>
 
     <script>
@@ -23,29 +24,18 @@
 
     function onHomeyReady(Homey) {
       const state = { lastLoad: 0, lastAttempt: 0, timer: null, loadTimer: null };
-      const translated = Homey.__("language");
-      const language = /^[a-z]{2}$/.test(translated) ? translated : navigator.language;
-
-      function t(key, tokens = {}) {
-        const text = Homey.__(key) ?? key;
-        return text.replace(/\{(\w+)\}/g, (_, name) => tokens[name] ?? "");
-      }
-
-      function formatClock(time) {
-        return new Date(time).toLocaleTimeString(language, {
-          hour: "2-digit",
-          minute: "2-digit",
-          hourCycle: "h23",
-        });
-      }
+      const language = WidgetKit.readLanguage(Homey);
+      const t = WidgetKit.createTranslator(Homey);
 
       /** Shows the offline badge (or the error) and keeps the last good image. */
       function showFailure() {
-        if (state.lastLoad) {
-          $("offline").textContent = t("common.offline", { time: formatClock(state.lastLoad) });
+        const failure = RainRadar.failure(state.lastLoad);
+        if (failure.kind === "stale") {
+          const status = RainRadar.offlineStatus(state.lastLoad, language);
+          $("offline").textContent = t(status.key, status.tokens);
           $("offline").hidden = false;
         } else {
-          $("message").textContent = `${t("common.errorTitle")}. ${t("common.errorRetry")}.`;
+          $("message").textContent = t(failure.key);
         }
       }
 

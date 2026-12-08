@@ -6,6 +6,7 @@
     "offline": "Offline · bijgewerkt {time}",
     "errorTitle": "Weergegevens konden niet worden geladen",
     "errorRetry": "Er wordt automatisch opnieuw geprobeerd",
+    "error": "Weergegevens konden niet worden geladen. Er wordt automatisch opnieuw geprobeerd.",
     "locationRequired": "Stel een locatie in bij de widgetinstellingen",
     "invalidLocation": "De locatie in de widgetinstellingen is niet geldig"
   },
