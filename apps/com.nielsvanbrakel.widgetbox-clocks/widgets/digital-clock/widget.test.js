@@ -1,0 +1,63 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { loadWidget } from "../../../../tests/helpers/loadWidget.js";
+
+describe("digital clock widget", () => {
+  beforeEach(() => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date(2026, 9, 2, 21, 59, 58));
+  });
+  afterEach(() => vi.useRealTimers());
+
+  const load = (options) => loadWidget(import.meta.dirname, options);
+  const text = (widget, id) => widget.$(`#${id}`).textContent;
+
+  it("shows the time on a 24-hour clock without seconds or date", () => {
+    const widget = load();
+    expect(text(widget, "hours-minutes")).toBe("21:59");
+    expect(text(widget, "seconds")).toBe("");
+    expect(text(widget, "period")).toBe("");
+    expect(widget.$("#date").hidden).toBe(true);
+    expect(widget.$("#app").className).toBe("size-medium weight-normal color-default align-center");
+    expect(widget.Homey.ready).toHaveBeenCalledOnce();
+  });
+
+  it("shows seconds, the period and the date when asked", () => {
+    const widget = load({
+      settings: { showSeconds: true, clockFormat: "12", showDate: true, dateFormat: "long" },
+    });
+    expect(text(widget, "hours-minutes")).toBe("9:59");
+    expect(text(widget, "seconds")).toBe(":58");
+    expect(text(widget, "period")).toBe("PM");
+    expect(text(widget, "date")).toBe("October 2, 2026");
+
+    vi.advanceTimersByTime(2020);
+    expect(text(widget, "hours-minutes")).toBe("10:00");
+    expect(text(widget, "seconds")).toBe(":00");
+  });
+
+  it("turns the date over at midnight", () => {
+    const widget = load({ settings: { showDate: true, dateFormat: "ymd" } });
+    vi.setSystemTime(new Date(2026, 9, 2, 23, 59, 58));
+    widget.document.dispatchEvent(new widget.window.Event("visibilitychange"));
+    expect(text(widget, "date")).toBe("2026-10-02");
+    vi.advanceTimersByTime(60000);
+    expect(text(widget, "date")).toBe("2026-10-03");
+  });
+
+  it("writes the date in Dutch", () => {
+    const widget = load({
+      language: "nl",
+      settings: { showDate: true, dateFormat: "weekday-long" },
+    });
+    expect(text(widget, "date")).toBe("Vrijdag 2 oktober");
+    expect(widget.document.documentElement.lang).toBe("nl");
+  });
+
+  it("follows a changed setting", () => {
+    const widget = load();
+    widget.setSetting("fontWeight", "bold");
+    expect(widget.$("#app").classList.contains("weight-bold")).toBe(true);
+    widget.setSetting("showSeconds", true);
+    expect(text(widget, "seconds")).toBe(":58");
+  });
+});
