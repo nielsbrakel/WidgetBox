@@ -38,6 +38,81 @@ describe("rain-radar-5day widget", () => {
     expect(document.querySelectorAll("iframe")).toHaveLength(1);
   });
 
+  const loaded = (iframe) =>
+    iframe.dispatchEvent(new iframe.ownerDocument.defaultView.Event("load"));
+
+  it("loads the gadget with a period stamp and names it", () => {
+    const { $ } = load();
+    const url = new URL($("iframe").src);
+    expect(`${url.origin}${url.pathname}`).toBe(
+      "https://gadgets.buienradar.nl/gadget/radarfivedays",
+    );
+    expect(url.searchParams.get("t")).toBe(String(Math.floor(Date.now() / (15 * 60 * 1000))));
+    expect($("iframe").title).toBe("5-day rain radar");
+    expect($("#frame").getAttribute("aria-label")).toBe("5-day rain radar");
+    expect($("#message").textContent).toBe("Loading…");
+  });
+
+  it("shows when it was updated, and an error when the first load hangs", async () => {
+    const first = load();
+    loaded(first.$("iframe"));
+    expect(first.$("#status").textContent).toMatch(/^Updated \d\d:\d\d$/);
+    expect(first.$("#message").hidden).toBe(true);
+
+    const hanging = load();
+    await vi.advanceTimersByTimeAsync(20 * 1000);
+    expect(hanging.$("iframe")).toBeNull();
+    expect(hanging.$("#message").textContent).toBe(
+      "Could not load weather data. Retrying automatically.",
+    );
+    // Never loaded: it tries again 5 minutes later instead of after the full 15.
+    await vi.advanceTimersByTimeAsync(5 * 60 * 1000 - 1);
+    expect(hanging.$("iframe")).toBeNull();
+    await vi.advanceTimersByTimeAsync(1);
+    expect(hanging.$("iframe")).not.toBeNull();
+  });
+
+  it("keeps the last gadget and marks it offline when a reload hangs", async () => {
+    const { $, $$ } = load();
+    loaded($("iframe"));
+    await vi.advanceTimersByTimeAsync(15 * 60 * 1000);
+    expect($$("iframe")).toHaveLength(2);
+    await vi.advanceTimersByTimeAsync(20 * 1000);
+    expect($$("iframe")).toHaveLength(1);
+    expect($("#status").textContent).toMatch(/^Offline · updated \d\d:\d\d$/);
+  });
+
+  it("rescales the gadget and reports the new height when the width changes", () => {
+    const observers = [];
+    const { $, Homey, window } = loadWidget(import.meta.dirname, {
+      beforeReady(window) {
+        Object.defineProperty(window.document.body, "clientWidth", {
+          configurable: true,
+          value: 256,
+        });
+        window.ResizeObserver = class {
+          constructor(callback) {
+            observers.push(callback);
+          }
+          observe() {}
+        };
+      },
+    });
+    Object.defineProperty(window.document.body, "clientWidth", { configurable: true, value: 128 });
+    observers[0]();
+    expect($("#app").style.width).toBe("128px");
+    expect($("#frame").style.height).toBe("203px");
+    expect($("iframe").style.transform).toBe("scale(0.5)");
+    expect(Homey.setHeight).toHaveBeenCalledWith(203 + 22);
+    observers[0]();
+    expect(Homey.setHeight).toHaveBeenCalledTimes(1);
+  });
+
+  it("waits for a width before it reports a height", () => {
+    const { Homey } = load(0);
+    expect(Homey.ready).not.toHaveBeenCalled();
+  });
+
   it("opens Buienradar in a popup when tapped", () => {
     const { $, Homey } = load();
     $("#frame").click();
