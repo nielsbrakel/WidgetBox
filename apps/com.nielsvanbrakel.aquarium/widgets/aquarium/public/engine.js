@@ -49,7 +49,7 @@
   }
 
   function clamp(v, lo, hi) {
-    return v < lo ? lo : v > hi ? hi : v;
+    return Math.min(Math.max(v, lo), hi);
   }
 
   function round2(v) {
