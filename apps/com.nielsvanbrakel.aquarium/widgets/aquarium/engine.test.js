@@ -146,6 +146,12 @@ describe("aquarium engine", () => {
       [{ type: "buyDecor", tank: "pond", d: "vallisneria", x: 0.2, row: "front" }, "fit"],
       [{ type: "eat", tank: "pond", fish: save.tanks.pond.fish[0].id, food: "flakes" }, "noBits"],
       [{ type: "buyEgg", tank: "pond", kind: "golden" }, "level"],
+      [{ type: "buyEgg", tank: "pond", kind: "nope" }, "invalid"],
+      // Actions on a locked tank.
+      [{ type: "drop", tank: "reef", food: "flakes" }, "invalid"],
+      [{ type: "eat", tank: "reef", fish: save.tanks.pond.fish[0].id, food: "flakes" }, "invalid"],
+      [{ type: "buyEgg", tank: "reef", kind: "mystery" }, "invalid"],
+      [{ type: "upgrade", tank: "reef", kind: "size" }, "invalid"],
     ];
     for (const [action, error] of cases) {
       const before = JSON.stringify(save);
@@ -718,5 +724,133 @@ describe("aquarium save repair", () => {
     expect(out.ach).toEqual([C.ACHIEVEMENTS[0].id]);
     expect(out.daily.goals.map((g) => g.k)).toEqual(["collect"]);
     expect(out.tanks.pond.eggs.map((e) => e.id)).toEqual(["e1"]);
+  });
+});
+
+describe("aquarium daily goals", () => {
+  // A save whose goals for today are one coin pickup, with a coin ready to collect.
+  const oneGoalLeft = (streak, lastFull) => {
+    const save = richSave();
+    E.simulate(save, T0 + H);
+    const today = E.localDay(save, save.t);
+    Object.assign(save.daily, {
+      day: today,
+      bonus: false,
+      streak,
+      lastFull: today - lastFull,
+      goals: [{ k: "collect", n: 1, p: 0, done: false }],
+    });
+    save.tanks.pond.drops = [{ id: "c1", x: 0.5, v: 3 }];
+    return save;
+  };
+  const collect = (save) => E.apply(save, { type: "collect", tank: "pond" }, save.t);
+
+  it("adds streak pearls on every seventh day in a row with all goals done", () => {
+    const save = oneGoalLeft(6, 1);
+    const pearls = save.pearls;
+    const r = collect(save);
+    const bonus = C.RULES.goalsBonusPearls + C.RULES.streakPearls;
+    expect(r.ev).toContainEqual({ t: "allgoals", pearls: bonus, streak: 7 });
+    expect(save.pearls).toBe(pearls + bonus);
+  });
+
+  it("starts the streak over after a day without all goals done", () => {
+    const save = oneGoalLeft(6, 2);
+    expect(collect(save).ev).toContainEqual({
+      t: "allgoals",
+      pearls: C.RULES.goalsBonusPearls,
+      streak: 1,
+    });
+  });
+
+  it("hands out new goals on a new day and resets a broken streak", () => {
+    const save = oneGoalLeft(4, 3);
+    save.daily.day -= 1;
+    const r = collect(save);
+    expect(r.ev).toContainEqual({ t: "daily", day: save.daily.day });
+    expect(save.daily.streak).toBe(0);
+    expect(save.daily.goals).toHaveLength(C.RULES.goalsPerDay);
+    expect(save.daily.visited).toEqual([save.active]);
+  });
+
+  it("keeps the streak into a new day when yesterday's goals were all done", () => {
+    const save = oneGoalLeft(3, 1);
+    save.daily.day -= 1;
+    save.daily.lastFull = save.daily.day;
+    collect(save);
+    expect(save.daily.streak).toBe(3);
+  });
+
+  it("never reopens an earlier day after a time zone change", () => {
+    const save = oneGoalLeft(2, 1);
+    save.daily.day += 1;
+    const goals = clone(save.daily.goals);
+    const r = collect(save);
+    expect(r.ev.some((e) => e.t === "daily")).toBe(false);
+    expect(save.daily.goals.map((g) => g.k)).toEqual(goals.map((g) => g.k));
+  });
+
+  it("asks for at most one visit per other unlocked tank", () => {
+    const save = richSave(C.GOALS.visit.min);
+    for (const id of E.TANK_IDS) save.tanks[id].unlocked = id === "pond" || id === "amazon";
+    let visit;
+    for (let day = 1; day < 60 && !visit; day++) {
+      E.simulate(save, T0 + day * E.DAY);
+      visit = save.daily.goals.find((g) => g.k === "visit");
+    }
+    expect(visit).toMatchObject({ n: 1 });
+  });
+});
+
+describe("aquarium tank summary", () => {
+  it("counts hungry fish and reads an empty tank as content", () => {
+    const save = richSave();
+    const pond = save.tanks.pond;
+    pond.fish[0].fed = 10;
+    pond.fish[1].fed = 80;
+    expect(E.tankInfo(save, "pond", T0).hungry).toBe(1);
+    expect(E.tankInfo(save, "reef", T0)).toMatchObject({ hungry: 0, happiness: 100 });
+  });
+});
+
+describe("aquarium save repair: decor", () => {
+  it("places slot-based decor, drops what has no slot or does not fit, and fills in ids", () => {
+    const save = E.createSave(T0, 7);
+    const legacy = (d, id) => ({ d, ...(id ? { id } : {}) });
+    // Slot 0 is in the back row; slot 4 is in the front row, which only takes small items.
+    save.tanks.pond.decor = [
+      legacy("vallisneria", "keep"),
+      legacy("anubias"),
+      legacy("pebbles"),
+      legacy("pebbles"),
+      legacy("vallisneria"),
+    ];
+    const out = E.migrate(clone(save), T0);
+    const decor = out.tanks.pond.decor;
+    expect(decor.map((d) => [d.d, d.row, d.x])).toEqual([
+      ["vallisneria", "back", C.LEGACY_SLOTS[0].x],
+      ["anubias", "back", C.LEGACY_SLOTS[1].x],
+      ["pebbles", "back", C.LEGACY_SLOTS[2].x],
+      ["pebbles", "back", C.LEGACY_SLOTS[3].x],
+    ]);
+    expect(decor[0].id).toBe("keep");
+    expect(new Set(decor.map((d) => d.id)).size).toBe(4);
+    expect(decor.every((d) => typeof d.id === "string")).toBe(true);
+
+    save.tanks.pond.decor = Array.from({ length: C.LEGACY_SLOTS.length + 1 }, () =>
+      legacy("pebbles"),
+    );
+    const many = E.migrate(clone(save), T0).tanks.pond.decor;
+    expect(many).toHaveLength(Math.min(C.LEGACY_SLOTS.length, C.RULES.maxDecor));
+  });
+
+  it("grows coral more slowly than plants and never lets it flower", () => {
+    const coral = { id: "d9", d: "brain_coral", at: T0 };
+    expect(E.decorGrowth(coral, T0).g).toBeCloseTo(C.GROWTH.coral.start);
+    expect(E.decorGrowth(coral, T0 + 3 * E.DAY).g).toBeLessThan(1);
+    for (let h = 0; h < 96; h++)
+      expect(E.decorGrowth(coral, T0 + 7 * E.DAY + h * H)).toMatchObject({ g: 1, bloom: 0 });
+    expect(E.decorGrowth({ id: "x", d: "nope" }, T0)).toBeNull();
+    expect(E.decorGrowth(null, T0)).toBeNull();
   });
 });
