@@ -93,6 +93,10 @@
     {
       "includes": ["apps/*/widgets/station/public/index.html"],
       "javascript": { "globals": ["WidgetKit", "Station"] }
+    },
+    {
+      "includes": ["apps/*/widgets/rain-radar/public/index.html"],
+      "javascript": { "globals": ["WidgetKit", "RainRadar"] }
     }
   ],
   "markdown": { "formatter": { "enabled": false } },

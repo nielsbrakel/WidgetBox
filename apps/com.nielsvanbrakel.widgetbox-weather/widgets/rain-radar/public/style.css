@@ -1,0 +1,73 @@
+html,
+body {
+  height: 100%;
+}
+
+body {
+  --text: var(--homey-text-color, #333);
+  margin: 0;
+  overflow: hidden;
+  background: transparent;
+  color: var(--text);
+  font-family: var(--homey-font-family, system-ui, sans-serif);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.widget {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+.radar {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.chip {
+  position: absolute;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.55);
+  color: #fff;
+  font-size: 11px;
+  line-height: 16px;
+}
+
+.credit {
+  right: 6px;
+  bottom: 6px;
+  border: 0;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.credit::after {
+  content: "";
+  position: absolute;
+  inset: -12px -6px -6px -12px;
+}
+
+.offline {
+  top: 6px;
+  right: 6px;
+}
+
+.message {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  text-align: center;
+  font-size: var(--homey-font-size-small, 14px);
+  opacity: 0.8;
+}
+
+[hidden] {
+  display: none;
+}
