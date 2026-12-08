@@ -56,9 +56,11 @@ export class AquariumPage extends SandboxPage {
   }
 
   async open(scenario = "default") {
+    // Straight to the widget: a widget loaded first and then selected again could already
+    // have stored a save, and a fresh tank would then skip its welcome card.
     // The sandbox shell loads web fonts; the widget itself needs nothing external.
-    await this.page.goto("/", { waitUntil: "domcontentloaded" });
-    await this.selectWidget("Aquarium");
+    await this.page.goto("/?widget=aquarium", { waitUntil: "domcontentloaded" });
+    await expect(this.page.locator(".preview-toolbar")).toContainText("Aquarium");
     await this.ready();
     if (scenario !== "default") {
       // Picking a scenario reloads the widget frame.
