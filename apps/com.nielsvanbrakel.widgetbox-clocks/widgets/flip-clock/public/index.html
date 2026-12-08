@@ -3,230 +3,7 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <style>
-    html,
-    body {
-      margin: 0;
-      background: transparent;
-      overflow: hidden;
-    }
-
-    body {
-      font-family: var(--homey-font-family, system-ui, sans-serif);
-      color: var(--homey-text-color, #333);
-    }
-
-    :where(#app) {
-      box-sizing: border-box;
-      padding: var(--homey-su-3, 12px) var(--homey-su-4, 16px);
-      --unit: 38px;
-      --fit: 1;
-      --card-bg: #e9e9e9;
-      --card-text: var(--homey-text-color, #333);
-      --split: var(--homey-background-color, #fff);
-      display: flex;
-      justify-content: center;
-    }
-
-    @supports not (color: color-mix(in srgb, red, blue)) {
-      .homey-dark-mode :where(#app) {
-        --card-bg: #444;
-      }
-    }
-
-    @supports (color: color-mix(in srgb, red, blue)) {
-      :where(#app) {
-        --card-bg: color-mix(
-          in srgb,
-          var(--homey-text-color, #333) 10%,
-          var(--homey-background-color, #fff)
-        );
-      }
-    }
-
-    .align-left {
-      justify-content: flex-start;
-    }
-
-    .align-right {
-      justify-content: flex-end;
-    }
-
-    .size-xsmall {
-      --unit: 20px;
-    }
-
-    .size-small {
-      --unit: 28px;
-    }
-
-    .size-large {
-      --unit: 50px;
-    }
-
-    .size-xlarge {
-      --unit: 64px;
-    }
-
-    .color-blue {
-      --card-bg: var(--homey-color-blue-500, #0099ff);
-    }
-
-    .color-green {
-      --card-bg: var(--homey-color-green-500, #26c281);
-    }
-
-    .color-orange {
-      --card-bg: var(--homey-color-orange-500, #ff9500);
-    }
-
-    .color-red {
-      --card-bg: var(--homey-color-red-500, #ff3b30);
-    }
-
-    .color-purple {
-      --card-bg: var(--homey-color-purple-500, #a855f7);
-    }
-
-    #app:not(.color-default) {
-      --card-text: var(--homey-color-white, #fff);
-    }
-
-    .flip-clock {
-      display: flex;
-      align-items: center;
-      gap: 0.2em;
-      font-size: calc(var(--unit) * var(--fit));
-      font-weight: 700;
-      line-height: 1;
-      font-variant-numeric: tabular-nums;
-      perspective: 6em;
-    }
-
-    .flip-group {
-      display: flex;
-      gap: 0.08em;
-    }
-
-    .colon {
-      font-size: 0.8em;
-      opacity: 0.6;
-    }
-
-    .hide-colons .colon {
-      visibility: hidden;
-      width: 0.1em;
-    }
-
-    .card {
-      position: relative;
-      width: 1.1em;
-      height: 1.5em;
-      border-radius: 0.14em;
-      color: var(--card-text);
-    }
-
-    .card.period {
-      width: auto;
-      min-width: 1.5em;
-      margin-left: 0.15em;
-      font-size: 0.55em;
-      height: 2.73em;
-      border-radius: 0.25em;
-    }
-
-    .card::after {
-      content: "";
-      position: absolute;
-      left: 0;
-      right: 0;
-      top: 50%;
-      height: max(1px, 0.04em);
-      margin-top: max(-0.5px, -0.02em);
-      background: var(--split);
-      z-index: 3;
-    }
-
-    .half {
-      position: absolute;
-      left: 0;
-      right: 0;
-      height: 50%;
-      overflow: hidden;
-      background: var(--card-bg);
-    }
-
-    .half.top {
-      top: 0;
-      border-radius: inherit;
-      border-bottom-left-radius: 0;
-      border-bottom-right-radius: 0;
-      transform-origin: bottom;
-    }
-
-    .half.bottom {
-      bottom: 0;
-      border-radius: inherit;
-      border-top-left-radius: 0;
-      border-top-right-radius: 0;
-      transform-origin: top;
-    }
-
-    .half span {
-      position: absolute;
-      left: 0;
-      right: 0;
-      height: 200%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .half.top span {
-      top: 0;
-    }
-
-    .half.bottom span {
-      bottom: 0;
-    }
-
-    .card.period .half span {
-      padding: 0 0.3em;
-    }
-
-    .period-sizer {
-      visibility: hidden;
-      display: block;
-      padding: 0 0.3em;
-      line-height: 2.73;
-    }
-
-    .flap {
-      z-index: 2;
-      backface-visibility: hidden;
-    }
-
-    .flap.top {
-      animation: fold 0.3s ease-in forwards;
-    }
-
-    .flap.bottom {
-      transform: rotateX(90deg);
-      animation: unfold 0.3s ease-out 0.3s forwards;
-    }
-
-    @keyframes fold {
-      to {
-        transform: rotateX(-90deg);
-      }
-    }
-
-    @keyframes unfold {
-      to {
-        transform: rotateX(0deg);
-      }
-    }
-    </style>
+    <link rel="stylesheet" href="style.css">
   </head>
 
   <body class="homey-widget-full">
@@ -235,9 +12,11 @@
     </div>
 
     <script src="vendor/widget-kit.js"></script>
+    <script src="flip-clock.js"></script>
 
     <script>
-    const { contentWidth, createHeightReporter, createTicker, createTranslator } = WidgetKit;
+    const { contentWidth, createHeightReporter, createTicker, createTranslator, readClock } =
+      WidgetKit;
     const WIDGET_ID = "flip-clock";
     const SECOND = 1000;
     const MINUTE = 60 * SECOND;
@@ -251,8 +30,6 @@
     let periodLabels = { am: "AM", pm: "PM" };
     let cards = {};
     let renderedMinute = -1;
-
-    const pad = (value) => String(value).padStart(2, "0");
 
     function createHalf(position, value) {
       const half = document.createElement("div");
@@ -273,8 +50,7 @@
         const sizer = document.createElement("span");
         sizer.className = "period-sizer";
         sizer.setAttribute("aria-hidden", "true");
-        sizer.textContent =
-          periodLabels.am.length >= periodLabels.pm.length ? periodLabels.am : periodLabels.pm;
+        sizer.textContent = FlipClock.periodSizer(periodLabels);
         element.appendChild(sizer);
       }
       return { element, top, bottom, value, flaps: [] };
@@ -329,19 +105,12 @@
       return group;
     }
 
-    function getDisplay(now) {
-      const hours = now.getHours();
-      const is12Hour = settings.clockFormat === "12";
-      return {
-        hours: pad(is12Hour ? hours % 12 || 12 : hours),
-        minutes: pad(now.getMinutes()),
-        seconds: pad(now.getSeconds()),
-        period: is12Hour ? periodLabels[hours < 12 ? "am" : "pm"] : null,
-      };
+    function getDisplay(reading) {
+      return FlipClock.cards(reading, settings.clockFormat === "12", periodLabels);
     }
 
     function buildClock() {
-      const display = getDisplay(new Date());
+      const display = getDisplay(readClock(new Date(), settings.clockFormat === "12"));
       cards = {};
       const parts = [
         createGroup(["h1", "h2"], display.hours),
@@ -363,7 +132,8 @@
 
     function render() {
       const now = new Date();
-      const display = getDisplay(now);
+      const reading = readClock(now, settings.clockFormat === "12");
+      const display = getDisplay(reading);
       flipTo(cards.h1, display.hours[0]);
       flipTo(cards.h2, display.hours[1]);
       flipTo(cards.m1, display.minutes[0]);
@@ -374,8 +144,8 @@
       }
       if (cards.period) flipTo(cards.period, display.period);
 
-      if (now.getMinutes() === renderedMinute) return;
-      renderedMinute = now.getMinutes();
+      if (reading.minutes === renderedMinute) return;
+      renderedMinute = reading.minutes;
       clock.setAttribute(
         "aria-label",
         now.toLocaleTimeString(locale, {
@@ -389,19 +159,12 @@
     /** Shrinks the clock (never grows it) so it fits the widget width. */
     function fitToWidth() {
       app.style.setProperty("--fit", "1");
-      const available = contentWidth(app);
-      const natural = clock.scrollWidth;
-      const fit = natural > available ? available / natural : 1;
+      const fit = FlipClock.fitScale(clock.scrollWidth, contentWidth(app));
       app.style.setProperty("--fit", fit.toFixed(3));
     }
 
     function applySettings() {
-      app.className = [
-        `size-${settings.size || "medium"}`,
-        `color-${settings.color || "default"}`,
-        `align-${settings.horizontalAlignment || "center"}`,
-        settings.showColons === false ? "hide-colons" : "",
-      ].join(" ");
+      app.className = FlipClock.appClasses(settings);
       buildClock();
       fitToWidth();
     }
