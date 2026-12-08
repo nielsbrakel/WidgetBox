@@ -219,7 +219,6 @@
     getActiveWords,
     readConfig,
     resolveLanguage,
-    roundToFiveMinutes,
     spokenWords,
   };
 });

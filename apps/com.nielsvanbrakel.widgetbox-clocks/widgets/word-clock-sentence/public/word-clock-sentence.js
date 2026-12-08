@@ -138,5 +138,5 @@
     ].join(" ");
   }
 
-  return { LANGUAGES, appClasses, getSentence, readConfig, resolveLanguage, roundToFiveMinutes };
+  return { appClasses, getSentence, readConfig, resolveLanguage };
 });
