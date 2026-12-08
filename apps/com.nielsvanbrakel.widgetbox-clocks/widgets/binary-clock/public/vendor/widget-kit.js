@@ -94,6 +94,9 @@
     };
   };
 
+  /** A number with at least two digits, as clocks show hours, minutes and seconds: 7 → "07". */
+  const pad = (/** @type {number} */ n) => String(n).padStart(2, "0");
+
   /** The width available for content: clientWidth minus horizontal padding. */
   const contentWidth = (element) => {
     const style = getComputedStyle(element);
@@ -241,6 +244,7 @@
     createTicker,
     createTranslator,
     errorKey,
+    pad,
     readClock,
   };
 });

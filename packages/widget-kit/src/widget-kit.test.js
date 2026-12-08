@@ -362,6 +362,17 @@ describe("readClock", () => {
   });
 });
 
+describe("pad", () => {
+  it.each([
+    [0, "00"],
+    [7, "07"],
+    [42, "42"],
+    [123, "123"],
+  ])("writes %i with at least two digits as %s", (value, text) => {
+    expect(WidgetKit.pad(value)).toBe(text);
+  });
+});
+
 describe("createPoller", () => {
   const MINUTE = 60 * 1000;
 
