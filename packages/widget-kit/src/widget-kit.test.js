@@ -51,11 +51,13 @@ describe("createTicker", () => {
   });
   afterEach(() => {
     vi.useRealTimers();
-    Object.defineProperty(document, "hidden", { configurable: true, value: false });
+    Object.defineProperty(document, "visibilityState", { configurable: true, value: "visible" });
   });
 
+  // Reads document.visibilityState, as createPoller does.
   const setHidden = (hidden) => {
-    Object.defineProperty(document, "hidden", { configurable: true, value: hidden });
+    const state = hidden ? "hidden" : "visible";
+    Object.defineProperty(document, "visibilityState", { configurable: true, value: state });
     document.dispatchEvent(new Event("visibilitychange"));
   };
 
@@ -529,6 +531,34 @@ describe("createPoller", () => {
     expect(load).toHaveBeenCalledTimes(1);
     await vi.advanceTimersByTimeAsync(1);
     expect(load).toHaveBeenCalledTimes(2);
+  });
+
+  it("drops an older load that answers after a newer one", async () => {
+    const answers = [];
+    const load = vi.fn(
+      () =>
+        new Promise((resolve, reject) => {
+          answers.push({ resolve, reject });
+        }),
+    );
+    const { poller, onData, onError } = setup({ load });
+    const first = poller.refresh();
+    const second = poller.refresh();
+    answers[1].resolve("new");
+    await second;
+    answers[0].resolve("old");
+    await first;
+    expect(onData).toHaveBeenCalledExactlyOnceWith("new");
+
+    const third = poller.refresh();
+    const fourth = poller.refresh();
+    answers[3].resolve("newest");
+    await fourth;
+    answers[2].reject(new Error("UPSTREAM"));
+    await third;
+    expect(onData).toHaveBeenLastCalledWith("newest");
+    expect(onError).not.toHaveBeenCalled();
+    expect(vi.getTimerCount()).toBe(1);
   });
 
   it("works without onShow", async () => {

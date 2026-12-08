@@ -11,6 +11,9 @@
   if (typeof module === "object" && module.exports) module.exports = kit;
   else root.WidgetKit = kit;
 })(globalThis, () => {
+  /** Whether the page is hidden (the dashboard is closed or the screen is off). */
+  const isHidden = () => document.visibilityState === "hidden";
+
   /**
    * Reports the widget's height to Homey: the first call is `Homey.ready({ height })`, later calls
    * use `Homey.setHeight()` and only when the height changed (so a ResizeObserver can call it
@@ -53,7 +56,7 @@
       run();
     };
     document.addEventListener("visibilitychange", () => {
-      if (document.hidden) stop();
+      if (isHidden()) stop();
       else start();
     });
     return { start, stop };
@@ -184,13 +187,15 @@
    * page is visible. `load()` resolves to the data; `onData(data)` shows it, and `onError(error)`
    * runs when the load, or showing its data, failed. A hidden page waits; shown again, it loads at
    * once when the interval has passed, and otherwise calls `onShow()` and waits for the rest.
-   * `schedule()` reads `intervalMs()` again, for a setting that changed it.
+   * `schedule()` reads `intervalMs()` again, for a setting that changed it. A load that answers
+   * after a newer one started (a setting changed while it was slow) is dropped, so older data
+   * never replaces newer.
    */
   const createPoller = ({ load, onData, onError, intervalMs, onShow = () => {} }) => {
     /** @type {ReturnType<typeof setTimeout> | null} */
     let timer = null;
     let lastLoad = 0;
-    const isHidden = () => document.visibilityState === "hidden";
+    let loads = 0;
     const stop = () => {
       if (timer !== null) clearTimeout(timer);
       timer = null;
@@ -203,9 +208,13 @@
     const refresh = async () => {
       stop();
       lastLoad = Date.now();
+      const current = ++loads;
       try {
-        onData(await load());
+        const data = await load();
+        if (current !== loads) return;
+        onData(data);
       } catch (error) {
+        if (current !== loads) return;
         onError(error);
       }
       schedule();
