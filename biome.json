@@ -51,6 +51,10 @@
       "javascript": { "globals": ["WidgetKit"] }
     },
     {
+      "includes": ["apps/*/widgets/stopwatch/public/index.html"],
+      "javascript": { "globals": ["WidgetKit", "Stopwatch"] }
+    },
+    {
       "includes": ["apps/*/widgets/timer/public/index.html"],
       "javascript": { "globals": ["WidgetKit", "Timer"] }
     },

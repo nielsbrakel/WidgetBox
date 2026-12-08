@@ -1,0 +1,224 @@
+/* Defined on body: Homey sets its theme variables on body, so they resolve per theme there. */
+body {
+  --accent: var(--homey-color-blue-700, #0066ad);
+  --on-accent: var(--homey-color-white, #fff);
+  --surface: var(--homey-color-mono-050, #f2f2f2);
+  --text: var(--homey-text-color, #333);
+  /* 75% of the text colour keeps muted text at 4.5:1 or more on light and dark cards. */
+  --text-light: color-mix(in srgb, var(--text) 75%, transparent);
+  --success: var(--homey-text-color-success, var(--homey-color-green-600, #20a36c));
+  --danger: var(--homey-text-color-danger, var(--homey-color-red-600, #d93229));
+  --line: var(--homey-line-light, 1px solid rgba(0, 0, 0, 0.05));
+}
+
+.homey-dark-mode {
+  --surface: rgba(255, 255, 255, 0.08);
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  background: transparent;
+}
+
+body {
+  font-family: var(
+    --homey-font-family,
+    -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    Roboto,
+    sans-serif
+  );
+  color: var(--text);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.item {
+  position: relative;
+  padding: var(--homey-su-3, 12px) var(--homey-su-4, 16px);
+  border-bottom: var(--line);
+}
+
+.item:last-child {
+  border-bottom: none;
+}
+
+.list:not(:last-child) .item:last-child {
+  border-bottom: var(--line);
+}
+
+.item.is-new {
+  animation: fade-in 0.25s ease-out;
+}
+
+.item.running::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--accent);
+  opacity: 0.07;
+  pointer-events: none;
+}
+
+.row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--homey-su-3, 12px);
+}
+
+.time {
+  flex: 1;
+  min-width: 0;
+  font-size: clamp(30px, 9vw, 56px);
+  font-weight: 300;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.time-fraction {
+  font-size: 0.55em;
+  color: var(--text-light);
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: var(--homey-su-2, 8px);
+  flex-shrink: 0;
+}
+
+.narrow .row {
+  flex-direction: column;
+  gap: var(--homey-su-2, 8px);
+}
+
+.narrow .time {
+  text-align: center;
+  font-size: clamp(28px, 17vw, 56px);
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: var(--surface);
+}
+
+.btn-primary {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.btn-ghost {
+  width: 44px;
+  height: 44px;
+  background: transparent;
+  color: var(--text-light);
+}
+
+.icon {
+  width: 24px;
+  height: 24px;
+  fill: currentColor;
+  pointer-events: none;
+}
+
+.btn-ghost .icon {
+  width: 20px;
+  height: 20px;
+}
+
+.laps {
+  list-style: none;
+  margin: var(--homey-su-2, 8px) 0 0;
+  padding: 0;
+  font-size: var(--homey-font-size-small, 14px);
+  font-variant-numeric: tabular-nums;
+}
+
+.lap {
+  display: flex;
+  gap: var(--homey-su-2, 8px);
+  padding: 2px 0;
+  color: var(--text-light);
+}
+
+.lap-number {
+  flex: 1;
+  font-weight: var(--homey-font-weight-medium, 500);
+}
+
+.lap-split {
+  color: var(--text);
+}
+
+.lap.fastest .lap-split {
+  color: var(--success);
+}
+
+.lap.slowest .lap-split {
+  color: var(--danger);
+}
+
+.narrow .lap-total {
+  display: none;
+}
+
+.add {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--homey-su-1, 4px);
+  min-height: 44px;
+  margin: var(--homey-su-2, 8px) auto;
+  padding: 0 var(--homey-su-4, 16px);
+  border-radius: 22px;
+  background: transparent;
+  color: var(--accent);
+  font-weight: var(--homey-font-weight-bold, 700);
+  font-size: var(--homey-font-size-small, 14px);
+}
+
+.homey-dark-mode .add {
+  color: var(--homey-color-blue-400, #1a9eff);
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .item.is-new {
+    animation: none;
+  }
+}
