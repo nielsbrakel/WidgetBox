@@ -562,6 +562,10 @@ refresh();
 setInterval(refresh, 5 * 60 * 1000);
 ```
 
+In WidgetBox, use `WidgetKit.createPoller` instead: it waits while the page is hidden, loads at
+once when shown after the interval, and hands failures to `onError` so the page can keep its last
+data.
+
 ### Listen for Setting Changes
 
 ```javascript
