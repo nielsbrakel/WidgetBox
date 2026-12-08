@@ -1,6 +1,7 @@
 // Loads a widget page in jsdom with a mocked Homey SDK, for the `widget.test.js` file next to a
 // widget (apps/*/widgets/<id>/widget.test.js). Shared by every app; the page itself stays as it
-// ships.
+// ships. Only scripts are loaded: `style.css` is not, and jsdom does no layout, so a page test
+// cannot assert what CSS shows or hides (the e2e tests do).
 import fs from "node:fs";
 import path from "node:path";
 import { JSDOM } from "jsdom";
@@ -8,6 +9,8 @@ import { vi } from "vitest";
 
 /** `<script src="…">` with a path inside the widget's public/ folder, which jsdom does not fetch. */
 const LOCAL_SCRIPT = /<script\s+src="(?![a-z]+:|\/)([^"]+)"\s*><\/script>/g;
+/** Any other script tag with a local `src`: it would silently not run, so loading fails. */
+const OTHER_LOCAL_SCRIPT = /<script\b[^>]*\ssrc\s*=\s*(?!["']?(?:[a-z]+:|\/))[^>]*>/i;
 
 const readLocale = (appDir, language) =>
   JSON.parse(fs.readFileSync(path.join(appDir, "locales", `${language}.json`), "utf8"));
@@ -44,6 +47,12 @@ export function loadWidget(
       LOCAL_SCRIPT,
       (_, src) => `<script>${fs.readFileSync(path.join(publicDir, src), "utf8")}</script>`,
     );
+  const skipped = html.match(OTHER_LOCAL_SCRIPT);
+  if (skipped) {
+    throw new Error(
+      `loadWidget cannot inline ${skipped[0]}: write it as <script src="…"></script>`,
+    );
+  }
 
   const dom = new JSDOM(html, {
     runScripts: "dangerously",

@@ -11,6 +11,7 @@ export default defineConfig({
       "apps/*/lib/**/*.test.js",
       "packages/*/**/*.test.js",
       "scripts/**/*.test.js",
+      "tests/helpers/**/*.test.js",
       "tests/repo/**/*.test.js",
     ],
     exclude: ["**/node_modules/**", "**/.homeybuild/**"],
