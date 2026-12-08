@@ -94,3 +94,38 @@ describe("word clock grid", () => {
     expect(WordClockGrid.getActiveWords("de", 9, 0)).toEqual(["IT", "IS", "NINE", "OCLOCK"]);
   });
 });
+
+describe("resolveLanguage", () => {
+  it.each([
+    ["nl", "en", "en-US", "nl"],
+    ["en", "nl", "nl-NL", "en"],
+    ["auto", "nl", "en-US", "nl"],
+    [undefined, "en", "nl-BE", "en"],
+    ["auto", "de", "nl-BE", "nl"],
+    ["auto", null, "NL", "nl"],
+    ["fr", "de", "de-DE", "en"],
+    [undefined, undefined, undefined, "en"],
+  ])("setting %s, Homey %s, device %s: %s", (setting, homey, device, language) => {
+    expect(WordClockGrid.resolveLanguage(setting, homey, device)).toBe(language);
+  });
+});
+
+describe("spokenWords", () => {
+  it("reads the lit words as lower-case text without the minute markers", () => {
+    expect(WordClockGrid.spokenWords(["IT", "IS", "TEN_MIN", "PAST", "TWO"])).toBe(
+      "it is ten past two",
+    );
+  });
+});
+
+describe("appClasses", () => {
+  it("uses medium, the theme colour and centred by default", () => {
+    expect(WordClockGrid.appClasses({})).toBe("size-medium color-default align-center");
+  });
+
+  it("follows the settings", () => {
+    expect(
+      WordClockGrid.appClasses({ size: "small", color: "red", horizontalAlignment: "left" }),
+    ).toBe("size-small color-red align-left");
+  });
+});

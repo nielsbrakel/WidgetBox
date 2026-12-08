@@ -50,3 +50,35 @@ describe("word clock sentence", () => {
     }
   });
 });
+
+describe("resolveLanguage", () => {
+  it.each([
+    ["nl", "en", "en-US", "nl"],
+    ["en", "nl", "nl-NL", "en"],
+    ["auto", "nl", "en-US", "nl"],
+    ["auto", "de", "nl-BE", "nl"],
+    ["fr", "de", "de-DE", "en"],
+    [undefined, undefined, undefined, "en"],
+  ])("setting %s, Homey %s, device %s: %s", (setting, homey, device, language) => {
+    expect(WordClockSentence.resolveLanguage(setting, homey, device)).toBe(language);
+  });
+});
+
+describe("appClasses", () => {
+  it("uses medium, normal weight, the theme colour and centred by default", () => {
+    expect(WordClockSentence.appClasses({})).toBe(
+      "size-medium weight-normal color-default align-center",
+    );
+  });
+
+  it("follows the settings", () => {
+    expect(
+      WordClockSentence.appClasses({
+        size: "large",
+        fontWeight: "light",
+        color: "purple",
+        horizontalAlignment: "right",
+      }),
+    ).toBe("size-large weight-light color-purple align-right");
+  });
+});

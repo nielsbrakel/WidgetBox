@@ -102,5 +102,30 @@
     ];
   }
 
-  return { LANGUAGES, roundToFiveMinutes, getSentence };
+  const SUPPORTED_LANGUAGES = ["en", "nl"];
+
+  /**
+   * The language of the clock: the widget setting, else the Homey's language, else the
+   * device's, else English.
+   * @param {string | undefined} setting
+   * @param {string | null | undefined} homeyLanguage
+   * @param {string | undefined} deviceLanguage
+   */
+  function resolveLanguage(setting, homeyLanguage, deviceLanguage) {
+    if (setting && SUPPORTED_LANGUAGES.includes(setting)) return setting;
+    if (homeyLanguage && SUPPORTED_LANGUAGES.includes(homeyLanguage)) return homeyLanguage;
+    return deviceLanguage?.toLowerCase().startsWith("nl") ? "nl" : "en";
+  }
+
+  /** Classes for #app from the settings, with their defaults. */
+  function appClasses(settings) {
+    return [
+      `size-${settings.size || "medium"}`,
+      `weight-${settings.fontWeight || "normal"}`,
+      `color-${settings.color || "default"}`,
+      `align-${settings.horizontalAlignment || "center"}`,
+    ].join(" ");
+  }
+
+  return { LANGUAGES, appClasses, getSentence, resolveLanguage, roundToFiveMinutes };
 });

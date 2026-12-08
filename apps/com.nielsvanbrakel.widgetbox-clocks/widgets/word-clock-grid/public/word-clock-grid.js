@@ -177,5 +177,42 @@
     return cells;
   }
 
-  return { GRIDS, roundToFiveMinutes, getActiveWords, getActiveCells };
+  const SUPPORTED_LANGUAGES = ["en", "nl"];
+
+  /**
+   * The language of the clock: the widget setting, else the Homey's language, else the
+   * device's, else English.
+   * @param {string | undefined} setting
+   * @param {string | null | undefined} homeyLanguage
+   * @param {string | undefined} deviceLanguage
+   */
+  function resolveLanguage(setting, homeyLanguage, deviceLanguage) {
+    if (setting && SUPPORTED_LANGUAGES.includes(setting)) return setting;
+    if (homeyLanguage && SUPPORTED_LANGUAGES.includes(homeyLanguage)) return homeyLanguage;
+    return deviceLanguage?.toLowerCase().startsWith("nl") ? "nl" : "en";
+  }
+
+  /** The lit words as text for screen readers: "it is ten past two". */
+  function spokenWords(/** @type {string[]} */ wordIds) {
+    return wordIds.map((id) => id.split("_")[0].toLowerCase()).join(" ");
+  }
+
+  /** Classes for #app from the settings, with their defaults. */
+  function appClasses(settings) {
+    return [
+      `size-${settings.size || "medium"}`,
+      `color-${settings.color || "default"}`,
+      `align-${settings.horizontalAlignment || "center"}`,
+    ].join(" ");
+  }
+
+  return {
+    GRIDS,
+    appClasses,
+    getActiveCells,
+    getActiveWords,
+    resolveLanguage,
+    roundToFiveMinutes,
+    spokenWords,
+  };
 });
