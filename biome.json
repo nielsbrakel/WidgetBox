@@ -40,12 +40,25 @@
     "lineWidth": 100
   },
   "javascript": {
-    "globals": ["WidgetKit", "WordClockGrid", "WordClockSentence"],
     "formatter": {
       "quoteStyle": "double",
       "semicolons": "always"
     }
   },
+  "overrides": [
+    {
+      "includes": ["apps/*/widgets/*/public/index.html"],
+      "javascript": { "globals": ["WidgetKit"] }
+    },
+    {
+      "includes": ["apps/*/widgets/word-clock-grid/public/index.html"],
+      "javascript": { "globals": ["WidgetKit", "WordClockGrid"] }
+    },
+    {
+      "includes": ["apps/*/widgets/word-clock-sentence/public/index.html"],
+      "javascript": { "globals": ["WidgetKit", "WordClockSentence"] }
+    }
+  ],
   "markdown": { "formatter": { "enabled": false } },
   "yaml": { "formatter": { "enabled": false } }
 }
