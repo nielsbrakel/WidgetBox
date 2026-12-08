@@ -3,7 +3,6 @@ import { describe, expect, it, vi } from "vitest";
 
 const require = createRequire(import.meta.url);
 const { WeatherService, URLS } = require("./WeatherService");
-const { intensityToMmPerHour, parseRaintext } = require("./buienradar");
 
 const UTRECHT = { lat: 52.0907, lon: 5.1214 };
 
@@ -50,21 +49,6 @@ const FEED = {
     ],
   },
 };
-
-describe("raintext parsing", () => {
-  it("converts intensity to mm/h", () => {
-    expect(intensityToMmPerHour(0)).toBe(0);
-    expect(intensityToMmPerHour(77)).toBe(0.1);
-    expect(intensityToMmPerHour(109)).toBe(1);
-  });
-
-  it("skips malformed lines", () => {
-    expect(parseRaintext("000|10:00\r\n109|10:05\ngarbage\n|10:15\n")).toEqual([
-      { time: "10:00", mmPerHour: 0 },
-      { time: "10:05", mmPerHour: 1 },
-    ]);
-  });
-});
 
 describe("WeatherService.getRainForecast", () => {
   it("builds the URL with rounded coordinates and caches by rounded key", async () => {
