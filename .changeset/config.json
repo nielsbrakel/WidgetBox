@@ -7,6 +7,6 @@
   "access": "restricted",
   "baseBranch": "main",
   "updateInternalDependencies": "patch",
-  "ignore": ["sandbox", "com.nielsvanbrakel.aquarium"],
+  "ignore": ["sandbox"],
   "privatePackages": { "version": true, "tag": true }
 }

@@ -20,4 +20,4 @@ nl: De timer piept als hij afloopt.
 ```
 
 Each app is versioned on its own. See [docs/releasing.md](../docs/releasing.md) for what happens
-after merge. The Games app is in `ignore` in `config.json` until the aquarium rebuild is ready.
+after merge.

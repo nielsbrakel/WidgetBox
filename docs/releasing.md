@@ -24,9 +24,6 @@ versioned and tagged but never uploaded automatically. To upload one anyway, or 
 upload, run the **Release** workflow by hand: pick the app and untick **dry run**. A manual run
 with **dry run** ticked only validates.
 
-The Pocket Aquarium app (`com.nielsvanbrakel.aquarium`) is excluded from changesets until it is
-ready for release (`ignore` in `.changeset/config.json`).
-
 ## One-time setup (owner)
 
 1. **Homey token.** Create a personal access token at
