@@ -51,6 +51,14 @@ requests (SECURITY.md).
 The sandbox reproduces this: it reads every `widget.compose.json`, renders the settings form and
 loads the widget page in an iframe with a fake `Homey` (`apps/sandbox/src/lib/MockHomey.js`).
 
+Inside a widget page the boundary is D-030. The logic module `public/<id>.js` gives values, labels
+(translation keys), classes, enabled state and the settings with their defaults: every module has
+`readConfig(settings)`, and the page passes its result on, never the raw settings. Lists of items
+come as a view (`Timer.view`, `Stopwatch.view`): one entry per item with everything the page
+shows. The inline script in `index.html` is the view and the wiring: which elements exist, HTML
+templates, translating keys, DOM diffing (write only what changed, rebuild when an item's layout
+changed), `Homey`, events, ticks and the state sync.
+
 ## Quality gates
 
 | Gate              | Where                                               | What it catches                                                                          |
