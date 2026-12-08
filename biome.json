@@ -85,6 +85,10 @@
     {
       "includes": ["apps/*/widgets/rain-graph/public/index.html"],
       "javascript": { "globals": ["WidgetKit", "RainGraph"] }
+    },
+    {
+      "includes": ["apps/*/widgets/daily-forecast/public/index.html"],
+      "javascript": { "globals": ["WidgetKit", "DailyForecast"] }
     }
   ],
   "markdown": { "formatter": { "enabled": false } },
