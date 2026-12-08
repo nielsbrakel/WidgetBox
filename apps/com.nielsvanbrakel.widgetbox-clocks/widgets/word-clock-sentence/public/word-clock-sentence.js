@@ -1,9 +1,13 @@
 /**
  * Time-to-sentence logic for the word clock.
- * Loaded by index.html as a plain script and imported by the unit tests.
- * Exposes `globalThis.WordClockSentence`.
+ * Loaded by index.html as a plain script (global `WordClockSentence`) and by the unit tests with
+ * require().
  */
-(() => {
+((root, factory) => {
+  const api = factory();
+  if (typeof module === "object" && module.exports) module.exports = api;
+  else root.WordClockSentence = api;
+})(globalThis, () => {
   // In a phrase, "*" marks a highlighted word and "{hour}" is replaced by the hour name.
   const LANGUAGES = {
     en: {
@@ -98,5 +102,5 @@
     ];
   }
 
-  globalThis.WordClockSentence = { LANGUAGES, roundToFiveMinutes, getSentence };
-})();
+  return { LANGUAGES, roundToFiveMinutes, getSentence };
+});

@@ -1,9 +1,13 @@
 /**
  * Word clock grid data and time-to-words logic.
- * Loaded by index.html as a plain script and imported by the unit tests.
- * Exposes `globalThis.WordClockGrid`.
+ * Loaded by index.html as a plain script (global `WordClockGrid`) and by the unit tests with
+ * require().
  */
-(() => {
+((root, factory) => {
+  const api = factory();
+  if (typeof module === "object" && module.exports) module.exports = api;
+  else root.WordClockGrid = api;
+})(globalThis, () => {
   // Each word is [row, firstColumn, lastColumn] in the 10x10 letter grid.
   const GRIDS = {
     en: {
@@ -173,5 +177,5 @@
     return cells;
   }
 
-  globalThis.WordClockGrid = { GRIDS, roundToFiveMinutes, getActiveWords, getActiveCells };
-})();
+  return { GRIDS, roundToFiveMinutes, getActiveWords, getActiveCells };
+});

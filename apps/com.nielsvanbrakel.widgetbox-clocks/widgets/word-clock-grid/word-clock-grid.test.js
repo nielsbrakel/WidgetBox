@@ -1,11 +1,8 @@
-import { beforeAll, describe, expect, it } from "vitest";
+import { createRequire } from "node:module";
+import { describe, expect, it } from "vitest";
 
-let WordClockGrid;
-
-beforeAll(async () => {
-  await import("./public/word-clock.js");
-  WordClockGrid = globalThis.WordClockGrid;
-});
+const require = createRequire(import.meta.url);
+const WordClockGrid = require("./public/word-clock-grid.js");
 
 function spell(lang, wordIds) {
   const { rows } = WordClockGrid.GRIDS[lang];

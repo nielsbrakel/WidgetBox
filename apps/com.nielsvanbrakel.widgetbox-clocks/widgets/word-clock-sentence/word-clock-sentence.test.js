@@ -1,11 +1,8 @@
-import { beforeAll, describe, expect, it } from "vitest";
+import { createRequire } from "node:module";
+import { describe, expect, it } from "vitest";
 
-let WordClockSentence;
-
-beforeAll(async () => {
-  await import("./public/word-clock.js");
-  WordClockSentence = globalThis.WordClockSentence;
-});
+const require = createRequire(import.meta.url);
+const WordClockSentence = require("./public/word-clock-sentence.js");
 
 const text = (lang, hours, minutes) =>
   WordClockSentence.getSentence(lang, hours, minutes)
