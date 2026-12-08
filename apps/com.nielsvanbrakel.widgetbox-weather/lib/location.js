@@ -29,6 +29,17 @@ function parseLocation(latitude, longitude) {
   return { lat, lon };
 }
 
+/**
+ * The location the Homey reports, or null when it has none: an unset location reads as 0, 0.
+ * @returns {{ lat: number, lon: number } | null}
+ */
+function homeyLocation(latitude, longitude) {
+  const lat = parseCoordinate(latitude, 90);
+  const lon = parseCoordinate(longitude, 180);
+  if (lat === null || lon === null || (lat === 0 && lon === 0)) return null;
+  return { lat, lon };
+}
+
 /** Rounds to 2 decimals (about 1 km), which matches the resolution of the Buienradar data. */
 function roundCoordinate(value) {
   return Math.round(value * 100) / 100;
@@ -55,6 +66,7 @@ function isValidStationId(value) {
 
 module.exports = {
   distanceKm,
+  homeyLocation,
   isBlank,
   isValidStationId,
   parseCoordinate,

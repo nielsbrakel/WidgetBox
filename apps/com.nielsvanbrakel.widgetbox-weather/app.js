@@ -1,6 +1,6 @@
 const Homey = require("homey");
-const { WeatherError, WeatherService } = require("./lib/WeatherService");
-const { isBlank, parseCoordinate, parseLocation } = require("./lib/location");
+const { WeatherError, WeatherService, widgetError } = require("./lib/WeatherService");
+const { homeyLocation, isBlank, parseLocation } = require("./lib/location");
 
 class WidgetBoxWeather extends Homey.App {
   async onInit() {
@@ -12,10 +12,8 @@ class WidgetBoxWeather extends Homey.App {
   /** The location configured on the Homey itself, or null when it is unknown. */
   getHomeyLocation() {
     try {
-      const lat = parseCoordinate(this.homey.geolocation.getLatitude(), 90);
-      const lon = parseCoordinate(this.homey.geolocation.getLongitude(), 180);
-      if (lat === null || lon === null || (lat === 0 && lon === 0)) return null;
-      return { lat, lon };
+      const { geolocation } = this.homey;
+      return homeyLocation(geolocation.getLatitude(), geolocation.getLongitude());
     } catch (error) {
       this.error("Could not read the Homey location", error);
       return null;
@@ -58,12 +56,14 @@ class WidgetBoxWeather extends Homey.App {
     try {
       return await task();
     } catch (error) {
-      if (error instanceof WeatherError || error.code === "INVALID_LOCATION") {
-        if (error.code === "UPSTREAM_UNAVAILABLE") this.error("Buienradar request failed", error);
-        throw new Error(error.code);
+      const { code, log } = widgetError(error);
+      if (log) {
+        this.error(
+          code === "UNKNOWN" ? "Unexpected weather error" : "Buienradar request failed",
+          error,
+        );
       }
-      this.error("Unexpected weather error", error);
-      throw new Error("UNKNOWN");
+      throw new Error(code);
     }
   }
 }

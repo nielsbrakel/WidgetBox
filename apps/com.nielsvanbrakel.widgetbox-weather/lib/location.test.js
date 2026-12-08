@@ -2,8 +2,14 @@ import { createRequire } from "node:module";
 import { describe, expect, it } from "vitest";
 
 const require = createRequire(import.meta.url);
-const { distanceKm, isValidStationId, parseCoordinate, parseLocation, roundLocation } =
-  require("./location");
+const {
+  distanceKm,
+  homeyLocation,
+  isValidStationId,
+  parseCoordinate,
+  parseLocation,
+  roundLocation,
+} = require("./location");
 
 describe("location helpers", () => {
   it("parses coordinates with a dot or a comma", () => {
@@ -43,5 +49,27 @@ describe("location helpers", () => {
     expect(isValidStationId("626")).toBe(false);
     expect(isValidStationId("../6260")).toBe(false);
     expect(isValidStationId(6260)).toBe(false);
+  });
+});
+
+describe("homeyLocation", () => {
+  it.each([
+    [52.09, 5.12, { lat: 52.09, lon: 5.12 }],
+    [0, 5.12, { lat: 0, lon: 5.12 }],
+    [52.09, 0, { lat: 52.09, lon: 0 }],
+    [-33.87, 151.21, { lat: -33.87, lon: 151.21 }],
+  ])("reads the Homey's %d, %d", (latitude, longitude, location) => {
+    expect(homeyLocation(latitude, longitude)).toEqual(location);
+  });
+
+  it.each([
+    [0, 0], // a Homey without a location reports 0, 0
+    [undefined, 5],
+    [52, null],
+    [Number.NaN, 5],
+    [95, 5],
+    [52, 200],
+  ])("has no location for %j, %j", (latitude, longitude) => {
+    expect(homeyLocation(latitude, longitude)).toBeNull();
   });
 });
