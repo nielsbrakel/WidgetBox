@@ -17,6 +17,7 @@
       </div>
     </div>
 
+    <script src="vendor/widget-kit.js"></script>
     <script src="rain-radar-5day.js"></script>
 
     <script>
@@ -25,21 +26,14 @@
     const $ = (id) => document.getElementById(id);
 
     function onHomeyReady(Homey) {
-      const state = { width: 0, scale: 0, height: null, lastLoad: 0, timer: null, loadTimer: null };
-      const translated = Homey.__("language");
-      const language = /^[a-z]{2}$/.test(translated) ? translated : navigator.language;
+      const state = { width: 0, scale: 0, height: 0, lastLoad: 0, timer: null, loadTimer: null };
+      const language = WidgetKit.readLanguage(Homey);
+      const t = WidgetKit.createTranslator(Homey);
+      const reportHeight = WidgetKit.createHeightReporter(Homey, () => state.height);
 
-      function t(key, tokens = {}) {
-        const text = Homey.__(key) ?? key;
-        return text.replace(/\{(\w+)\}/g, (_, name) => tokens[name] ?? "");
-      }
-
-      function formatClock(time) {
-        return new Date(time).toLocaleTimeString(language, {
-          hour: "2-digit",
-          minute: "2-digit",
-          hourCycle: "h23",
-        });
+      function showStatus(failed) {
+        const status = RainRadar5day.status(state.lastLoad, failed, language);
+        $("status").textContent = t(status.key, status.tokens);
       }
 
       /** Scales the fixed-size gadget to the widget width. */
@@ -56,10 +50,8 @@
         for (const iframe of $("frame").querySelectorAll("iframe")) {
           iframe.style.transform = `scale(${fitted.scale})`;
         }
-        if (fitted.height === state.height) return;
-        if (state.height === null) Homey.ready({ height: fitted.height });
-        else Homey.setHeight(fitted.height);
         state.height = fitted.height;
+        reportHeight();
       }
 
       function createIframe() {
@@ -89,16 +81,14 @@
           next.classList.remove("is-loading");
           $("message").hidden = true;
           state.lastLoad = Date.now();
-          $("status").textContent = t("common.updated", { time: formatClock(state.lastLoad) });
+          showStatus(false);
           schedule();
         });
         state.loadTimer = setTimeout(() => {
           next.remove();
-          if (state.lastLoad) {
-            $("status").textContent = t("common.offline", { time: formatClock(state.lastLoad) });
-          } else {
-            $("message").textContent = `${t("common.errorTitle")}. ${t("common.errorRetry")}.`;
-          }
+          const failure = RainRadar5day.failure(state.lastLoad);
+          if (failure.kind === "stale") showStatus(true);
+          else $("message").textContent = t(failure.key);
           schedule();
         }, LOAD_TIMEOUT_MS);
         next.src = RainRadar5day.gadgetUrl(Date.now());

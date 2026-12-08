@@ -1,13 +1,14 @@
 /**
- * 5-day radar logic: how to scale Buienradar's fixed-size gadget and when to reload it
- * (docs/decisions.md D-030). Pure functions; the current time is passed in. In the widget page
- * this defines the global `RainRadar5day`; in Node (tests) it is a CommonJS module.
+ * 5-day radar logic: how to scale Buienradar's fixed-size gadget, when to reload it and what the
+ * status says (docs/decisions.md D-030). Pure functions; the current time is passed in. Loaded by
+ * index.html after vendor/widget-kit.js (global `RainRadar5day`) and by the unit tests with
+ * require().
  */
 ((root, factory) => {
-  const api = factory();
-  if (typeof module === "object" && module.exports) module.exports = api;
-  else root.RainRadar5day = api;
-})(globalThis, () => {
+  if (typeof module === "object" && module.exports) {
+    module.exports = factory(require("./vendor/widget-kit.js"));
+  } else root.RainRadar5day = factory(root.WidgetKit);
+})(globalThis, (/** @type {typeof import("./vendor/widget-kit.js")} */ kit) => {
   const GADGET_URL = "https://gadgets.buienradar.nl/gadget/radarfivedays";
   const GADGET_WIDTH = 256;
   const GADGET_HEIGHT = 406;
@@ -37,5 +38,23 @@
   const refreshDelay = (lastLoad, now) =>
     lastLoad ? Math.max(lastLoad + REFRESH_MS - now, 0) : REFRESH_MS / 3;
 
-  return { GADGET_HEIGHT, GADGET_WIDTH, fit, gadgetUrl, refreshDelay };
+  /**
+   * A failed load keeps the last gadget with an offline status; before any gadget loaded
+   * (`lastLoad` is 0) it shows the error.
+   * @param {number} lastLoad
+   */
+  const failure = (lastLoad) => kit.failureView(null, lastLoad > 0, {}, "common.error");
+
+  /**
+   * The footer status: when the gadget last loaded, and whether the latest reload failed.
+   * @param {number} lastLoad
+   * @param {boolean} failed
+   * @param {string} language
+   */
+  const status = (lastLoad, failed, language) => ({
+    key: failed ? "common.offline" : "common.updated",
+    tokens: { time: kit.formatClock(lastLoad, language) },
+  });
+
+  return { GADGET_HEIGHT, GADGET_WIDTH, failure, fit, gadgetUrl, refreshDelay, status };
 });

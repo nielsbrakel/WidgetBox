@@ -71,3 +71,27 @@ describe("refreshDelay", () => {
     expect(RainRadar5day.refreshDelay(0, 123456789)).toBe(5 * MINUTE);
   });
 });
+
+describe("failure", () => {
+  it("keeps the last gadget and says it is stale once one loaded", () => {
+    expect(RainRadar5day.failure(Date.UTC(2026, 9, 2, 8, 9))).toEqual({ kind: "stale" });
+  });
+
+  it("shows the error before any gadget loaded", () => {
+    expect(RainRadar5day.failure(0)).toEqual({ kind: "error", key: "common.error" });
+  });
+});
+
+describe("status", () => {
+  const lastLoad = Date.UTC(2026, 9, 2, 8, 9);
+
+  it.each([
+    [false, "common.updated"],
+    [true, "common.offline"],
+  ])("failed %j: %s with the last load's time", (failed, key) => {
+    expect(RainRadar5day.status(lastLoad, failed, "en")).toEqual({
+      key,
+      tokens: { time: "10:09" },
+    });
+  });
+});
