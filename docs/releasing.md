@@ -41,8 +41,9 @@ with **dry run** ticked only validates.
    job in CI needs it), and **Private vulnerability reporting** (SECURITY.md).
 6. **Branch protection.** A ruleset for `main` (CI does not run for `dev`, D-029): require pull requests and the status
    checks **ci-ok** and **security-ok** (`security.yml`: CodeQL and gitleaks), and **Require code
-   scanning results** so a CodeQL alert blocks the merge too. A tag ruleset for `com.nielsvanbrakel.widgetbox-*` that only allows
-   creation by GitHub Actions.
+   scanning results** so a CodeQL alert blocks the merge too. A tag ruleset for `com.nielsvanbrakel.*` (the tags are
+   `<package name>@<version>`, so this covers the `widgetbox-*` apps and the aquarium) that only
+   allows creation by GitHub Actions.
 
 Pull requests opened by the workflow's own token don't start CI. Close and reopen the version
 pull request to run CI on it, or add a GitHub App token later if that gets annoying.
