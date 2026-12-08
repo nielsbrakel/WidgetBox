@@ -35,7 +35,7 @@ export class TimersPage extends SandboxPage {
 
   /** Sets an idle timer to the given duration with the stepper buttons. */
   async setTimerDuration({ minutes = 0, seconds = 0 }, index = 0) {
-    const current = Number(await this.unitValue("minutes", index).innerText());
+    const current = Number(await this.unitValue("minutes", index).textContent());
     await this.press(this.stepper("minutes", -1, index), current);
     await this.press(this.stepper("seconds", 1, index), seconds);
     await this.press(this.stepper("minutes", 1, index), minutes);

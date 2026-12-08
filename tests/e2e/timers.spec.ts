@@ -32,7 +32,7 @@ test.describe("Clocks & Timers: stopwatch and timer", () => {
       await page.clock.fastForward(1100);
       await ui.action("toggle").click();
 
-      const paused = await ui.time().innerText();
+      const paused = (await ui.time().textContent()) ?? "";
       expect(paused).toMatch(/^00:01\.\d\d$/);
       await page.clock.fastForward(300);
       await expect(ui.time()).toHaveText(paused);
