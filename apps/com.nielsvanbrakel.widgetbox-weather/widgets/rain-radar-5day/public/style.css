@@ -1,0 +1,93 @@
+body {
+  --text: var(--homey-text-color, #333);
+  margin: 0;
+  overflow: hidden;
+  background: transparent;
+  color: var(--text);
+  font-family: var(--homey-font-family, system-ui, sans-serif);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.widget {
+  margin: 0 auto;
+}
+
+.frame {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  border: 0;
+  padding: 0;
+  width: 100%;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  border-radius: var(--homey-border-radius-default, 12px);
+  cursor: pointer;
+}
+
+.frame iframe {
+  position: absolute;
+  top: 0;
+  left: 0;
+  border: 0;
+  transform-origin: top left;
+  pointer-events: none;
+}
+
+.frame iframe.is-loading {
+  visibility: hidden;
+}
+
+.message {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  text-align: center;
+  font-size: var(--homey-font-size-small, 14px);
+  opacity: 0.8;
+}
+
+.footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  height: 22px;
+  padding: 0 8px;
+  font-size: 11px;
+}
+
+.status {
+  opacity: 0.7;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.credit {
+  position: relative;
+  flex: none;
+  /* A 24px target (WCAG 2.5.8) without changing the layout. */
+  padding: 6px 0;
+  margin: -6px 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  opacity: 0.7;
+  cursor: pointer;
+}
+
+.credit::after {
+  content: "";
+  position: absolute;
+  inset: -12px -8px -6px;
+}
+
+[hidden] {
+  display: none;
+}

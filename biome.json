@@ -97,6 +97,10 @@
     {
       "includes": ["apps/*/widgets/rain-radar/public/index.html"],
       "javascript": { "globals": ["WidgetKit", "RainRadar"] }
+    },
+    {
+      "includes": ["apps/*/widgets/rain-radar-5day/public/index.html"],
+      "javascript": { "globals": ["WidgetKit", "RainRadar5day"] }
     }
   ],
   "markdown": { "formatter": { "enabled": false } },
