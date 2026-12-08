@@ -461,7 +461,7 @@ const SCENARIOS = {
 
 function read() {
   try {
-    return JSON.parse(localStorage.getItem(STORE_KEY)) || null;
+    return JSON.parse(localStorage.getItem(STORE_KEY) ?? "null") || null;
   } catch {
     return null;
   }

@@ -4,6 +4,7 @@ const { isBlank, parseCoordinate, parseLocation } = require("./lib/location");
 
 class WidgetBoxWeather extends Homey.App {
   async onInit() {
+    /** @type {InstanceType<typeof WeatherService>} */
     this.weather = new WeatherService();
     this.log("WidgetBox Weather has been initialized");
   }

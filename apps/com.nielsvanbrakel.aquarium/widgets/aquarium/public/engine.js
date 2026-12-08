@@ -537,6 +537,7 @@
     avg /= tank.fish.length;
     if (avg >= C.RULES.autoFeedBelow) return;
     // Pick the food in stock that the most fish accept.
+    /** @type {string | null} */
     let best = null;
     let bestCount = 0;
     for (const foodId of Object.keys(C.FOODS)) {
@@ -1269,11 +1270,14 @@
     return Object.keys(C.DECOR)
       .filter((d) => C.DECOR[d].tank === tankId)
       .sort(
-        (a, b) => !!C.DECOR[a].pearls - !!C.DECOR[b].pearls || C.DECOR[a].level - C.DECOR[b].level,
+        (a, b) =>
+          Number(!!C.DECOR[a].pearls) - Number(!!C.DECOR[b].pearls) ||
+          C.DECOR[a].level - C.DECOR[b].level,
       );
   }
 
   function nextUnlock(save) {
+    /** @type {{ kind: string, id: string, level: number } | null} */
     let best = null;
     const consider = (kind, id, level) => {
       if (level > save.level && (!best || level < best.level)) best = { kind, id, level };

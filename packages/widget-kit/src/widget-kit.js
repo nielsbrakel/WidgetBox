@@ -19,6 +19,7 @@
     Homey,
     measure = () => document.body.getBoundingClientRect().height,
   ) => {
+    /** @type {number | null} */
     let reported = null;
     return () => {
       const height = Math.ceil(measure());
@@ -35,9 +36,10 @@
    * and ticks again as soon as it is shown. `getInterval` is read on every tick.
    */
   const createTicker = (tick, getInterval, { slackMs = 20 } = {}) => {
+    /** @type {ReturnType<typeof setTimeout> | null} */
     let timer = null;
     const stop = () => {
-      clearTimeout(timer);
+      if (timer !== null) clearTimeout(timer);
       timer = null;
     };
     const run = () => {
@@ -99,6 +101,7 @@
     onError = console.error,
   }) => {
     let clockOffsetMs = 0;
+    /** @type {ReturnType<typeof setTimeout> | null} */
     let saveTimer = null;
     let writesInFlight = 0;
     let lastSyncedJson = "";
@@ -147,7 +150,7 @@
     };
 
     const saveSoon = () => {
-      clearTimeout(saveTimer);
+      if (saveTimer !== null) clearTimeout(saveTimer);
       saveTimer = setTimeout(flush, delayMs);
     };
 

@@ -24,10 +24,13 @@ const widgetPublicDirs = (root) => {
     .filter((dir) => existsSync(path.join(root, dir, "index.html")));
 };
 
-/** @returns {{ file: string, status: "ok" | "written" | "removed" | "missing" | "stale" | "unused" }[]} */
+/** @typedef {{ file: string, status: "ok" | "written" | "removed" | "missing" | "stale" | "unused" }} KitResult */
+
+/** @returns {KitResult[]} */
 export const syncKit = (root, { check = false } = {}) => {
   const expected = HEADER + readFileSync(path.join(root, SOURCE), "utf8");
-  return widgetPublicDirs(root).flatMap((dir) => {
+  /** @type {(dir: string) => KitResult[]} */
+  const syncWidget = (dir) => {
     const file = path.join(dir, "vendor", "widget-kit.js");
     const full = path.join(root, file);
     const usesKit = LOADS_KIT.test(readFileSync(path.join(root, dir, "index.html"), "utf8"));
@@ -43,7 +46,8 @@ export const syncKit = (root, { check = false } = {}) => {
     mkdirSync(path.dirname(full), { recursive: true });
     writeFileSync(full, expected);
     return [{ file, status: "written" }];
-  });
+  };
+  return widgetPublicDirs(root).flatMap(syncWidget);
 };
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {

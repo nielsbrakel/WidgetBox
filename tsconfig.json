@@ -1,0 +1,17 @@
+{
+  // Strict TypeScript for the Playwright specs, page objects and config. The JavaScript that
+  // carries logic is checked from its JSDoc by tsconfig.js.json; `pnpm typecheck` runs both.
+  "compilerOptions": {
+    "strict": true,
+    "noEmit": true,
+    "skipLibCheck": true,
+    "target": "es2024",
+    "module": "preserve",
+    "moduleResolution": "bundler",
+    "lib": ["es2024", "dom", "dom.iterable"],
+    "types": ["node"],
+    "noImplicitReturns": true,
+    "noUncheckedIndexedAccess": true
+  },
+  "include": ["tests/**/*.ts", "playwright.config.ts"]
+}

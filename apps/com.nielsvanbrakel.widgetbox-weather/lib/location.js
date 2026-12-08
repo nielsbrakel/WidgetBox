@@ -24,9 +24,7 @@ function parseLocation(latitude, longitude) {
   const lat = parseCoordinate(latitude, 90);
   const lon = parseCoordinate(longitude, 180);
   if (lat === null || lon === null) {
-    const error = new Error("INVALID_LOCATION");
-    error.code = "INVALID_LOCATION";
-    throw error;
+    throw Object.assign(new Error("INVALID_LOCATION"), { code: "INVALID_LOCATION" });
   }
   return { lat, lon };
 }

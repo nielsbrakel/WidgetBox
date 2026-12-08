@@ -50,7 +50,11 @@ test.describe("Aquarium widget", () => {
     // Small pieces start in the foreground; a tap on the sand places it there.
     await aq.tapThing("layer", { row: "front", x: 0.2 });
     await expect
-      .poll(() => aq.state((g) => g.save.tanks.pond.decor.map((d) => `${d.d}:${d.row}`)))
+      .poll(() =>
+        aq.state((g) =>
+          g.save.tanks.pond.decor.map((d: { d: string; row: string }) => `${d.d}:${d.row}`),
+        ),
+      )
       .toContain("anubias:front");
 
     await aq.dock("shop").click();

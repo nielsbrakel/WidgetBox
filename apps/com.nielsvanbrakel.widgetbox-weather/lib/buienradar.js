@@ -56,7 +56,7 @@ function normalizeStation(raw, origin) {
     windDirectionDegrees: toNumber(raw.winddirectiondegrees),
     rainLastHour: toNumber(raw.rainFallLastHour),
     iconUrl: safeIconUrl(raw.fullIconUrl) ?? iconUrlFromCode(raw.iconcode),
-    distanceKm: null,
+    distanceKm: /** @type {number | null} */ (null),
   };
   if (origin && Number.isFinite(raw.lat) && Number.isFinite(raw.lon)) {
     station.distanceKm = Math.round(distanceKm(origin, { lat: raw.lat, lon: raw.lon }));

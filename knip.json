@@ -29,6 +29,6 @@
       "project": ["src/**/*.js"]
     }
   },
-  "ignoreDependencies": ["@commitlint/types"],
+  "ignoreDependencies": ["@commitlint/types", "homey-apps-sdk-v3-types"],
   "ignoreExportsUsedInFile": true
 }

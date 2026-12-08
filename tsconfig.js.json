@@ -1,0 +1,39 @@
+{
+  // JavaScript checked from its JSDoc (`pnpm typecheck`). One program for Node and the browser:
+  // the aquarium's game modules run in both.
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "allowJs": true,
+    "checkJs": true,
+    // Strict null and call checks; parameters and catch variables without a JSDoc type stay
+    // `any` instead of each needing one.
+    "noImplicitAny": false,
+    "useUnknownInCatchVariables": false,
+    "noUncheckedIndexedAccess": false,
+    "paths": {
+      // `require("homey")` resolves on the Homey itself; Athom's SDK types stand in for it.
+      "homey": ["./node_modules/homey-apps-sdk-v3-types"],
+      // The sandbox imports widget modules by Vite's root-relative path.
+      "/apps/*": ["./apps/*"]
+    }
+  },
+  "include": [
+    "packages/widget-kit/src/**/*.js",
+    "scripts/**/*.mjs",
+    "apps/com.*/app.js",
+    "apps/com.*/lib/**/*.js",
+    "apps/com.*/widgets/*/api.js",
+    "apps/com.*/widgets/*/public/*.js",
+    "apps/sandbox/src/lib/**/*.js",
+    "apps/sandbox/scripts/**/*.js"
+  ],
+  "exclude": [
+    "**/*.test.*",
+    // Aquarium canvas drawing and DOM wiring, also outside unit coverage (vitest.config.js):
+    // ~270 errors, all unchecked canvas contexts and element lookups, no real findings.
+    "apps/com.nielsvanbrakel.aquarium/widgets/aquarium/public/art.js",
+    "apps/com.nielsvanbrakel.aquarium/widgets/aquarium/public/scene.js",
+    "apps/com.nielsvanbrakel.aquarium/widgets/aquarium/public/ui.js",
+    "apps/com.nielsvanbrakel.aquarium/widgets/aquarium/public/main.js"
+  ]
+}
