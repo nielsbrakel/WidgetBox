@@ -11,11 +11,12 @@ const OUTPUT_FILE = path.resolve(__dirname, "../src/registry.json"); // src/regi
 // Static mode (build-static.js): relative URLs to copies inside dist/ instead of Vite /@fs/ URLs
 const STATIC = process.env.SANDBOX_STATIC === "1";
 
-async function generateRegistry() {
+function generateRegistry() {
   console.log("Scanning for widgets...");
 
   // Find all widget.compose.json files in apps/*/widgets/*/
-  const widgetFiles = fs.globSync("*/widgets/*/widget.compose.json", { cwd: APPS_DIR });
+  // Sorted: globSync gives no order guarantee, and the registry should be the same on every run.
+  const widgetFiles = fs.globSync("*/widgets/*/widget.compose.json", { cwd: APPS_DIR }).sort();
 
   const widgets = widgetFiles.map((file) => {
     const fullPath = path.join(APPS_DIR, file);
@@ -69,4 +70,4 @@ async function generateRegistry() {
   console.log(`Registry generated with ${widgets.length} widgets at ${OUTPUT_FILE}`);
 }
 
-generateRegistry().catch(console.error);
+generateRegistry();
