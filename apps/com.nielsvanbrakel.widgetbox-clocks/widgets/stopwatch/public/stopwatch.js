@@ -24,9 +24,9 @@
    * @typedef {{ now: number, config: Config, createId: () => string }} Context
    */
 
-  /** A count from 1 to 10, rounded; anything that is not a number gives the fallback. */
-  const count = (value, fallback) =>
-    Math.min(10, Math.max(1, Number.isFinite(Number(value)) ? Math.round(value) : fallback));
+  /** A whole number from min to max; anything that is not a number gives the fallback. */
+  const clampInt = (value, min, max, fallback) =>
+    Math.min(max, Math.max(min, Number.isFinite(Number(value)) ? Math.round(value) : fallback));
 
   // --- Settings ---
 
@@ -35,8 +35,8 @@
     showMilliseconds: settings.showMilliseconds !== false,
     showLaps: settings.showLaps === true,
     allowAdding: settings.allowAddingStopwatches !== false,
-    initialCount: count(settings.initialStopwatches, 1),
-    maxCount: count(settings.maxStopwatches, 3),
+    initialCount: clampInt(settings.initialStopwatches, 1, 10, 1),
+    maxCount: clampInt(settings.maxStopwatches, 1, 10, 3),
   });
 
   /** @returns {StopwatchState} */
