@@ -60,7 +60,7 @@ loads the widget page in an iframe with a fake `Homey` (`apps/sandbox/src/lib/Mo
 | Kit drift         | `pnpm kit:check`                                    | edited or stale vendored copies                                                          |
 | Playwright        | `pnpm test:e2e`                                     | widgets in the sandbox, light and dark, accessibility                                    |
 | Workflow lint     | CI                                                  | actionlint, zizmor                                                                       |
-| Stryker           | `pnpm mutation`, nightly                            | tests that run code without checking it; fails below a 60 % score (D-025)                |
+| Stryker           | `pnpm mutation`, `mutation.yml` on `main`           | tests that run code without checking it; fails below a 60 % score (D-025)                |
 | Dependency audit  | nightly                                             | known advisories in every dependency, development tools included (D-026)                 |
 | CodeQL, gitleaks  | `security.yml` (`security-ok`)                      | JavaScript and workflow security flaws, secrets in the git history (D-026)               |
 | OpenSSF Scorecard | `scorecard.yml`, weekly                             | supply-chain practices of the repository (D-026)                                         |

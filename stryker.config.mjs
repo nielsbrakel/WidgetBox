@@ -1,5 +1,6 @@
-// Mutation testing of the logic modules (docs/decisions.md D-025). Runs nightly
-// (.github/workflows/nightly.yml) and locally with `pnpm mutation`; narrow a local run with
+// Mutation testing of the logic modules (docs/decisions.md D-025). Runs on pushes to `main` that
+// change what it measures (.github/workflows/mutation.yml, whose `paths` mirror `mutate` below)
+// and locally with `pnpm mutation`; narrow a local run with
 // `pnpm mutation --mutate scripts/sync-kit.mjs`. Below a 60 % mutation score the run fails.
 
 export default {
@@ -29,10 +30,12 @@ export default {
     "!scripts/{check-bundles,install-hooks}.mjs",
   ],
   // Mutants in module-level data (word clock grids, constant tables) can't be traced to a test, so
-  // each one reruns the whole suite: they took half the run time, spent on table entries.
+  // each one reruns the whole suite: they took half the run time, spent on table entries. This
+  // leaves module-level constants and regexes in the logic modules unmeasured.
   ignoreStatic: true,
   thresholds: { high: 80, low: 60, break: 60 },
-  // Reuses earlier results for unchanged code and tests; git-ignored, like the reports.
+  // Reuses earlier results for unchanged code and tests; git-ignored, like the reports, and
+  // cached between CI runs by mutation.yml.
   incremental: true,
   incrementalFile: "reports/mutation/stryker-incremental.json",
   reporters: ["html", "json", "clear-text", "progress"],

@@ -1,0 +1,65 @@
+name: Mutation
+
+# Stryker over the logic modules (docs/decisions.md D-025). About 45 minutes from scratch, so it
+# runs only when something it measures changes on `main` (D-029), or by hand. The incremental file
+# is cached between runs, so unchanged code and tests are not mutated again.
+on:
+  push:
+    branches: [main]
+    # The `mutate` globs of stryker.config.mjs, the unit tests next to them and in tests/repo, and
+    # the configs that decide how they run.
+    paths:
+      - "apps/*/lib/**"
+      - "apps/*/widgets/*/api.js"
+      - "apps/*/widgets/*/public/*.js"
+      - "apps/*/widgets/*/*.test.js"
+      - "packages/*/src/**"
+      - "scripts/*.mjs"
+      - "tests/repo/**"
+      - "stryker.config.mjs"
+      - "vitest.config.js"
+      - "vitest.mutation.config.js"
+      - "pnpm-lock.yaml"
+      - ".github/workflows/mutation.yml"
+  workflow_dispatch:
+
+# Every job declares its own minimal permissions (docs/decisions.md D-011).
+permissions: {}
+
+concurrency:
+  group: mutation-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  mutation:
+    name: mutation (Stryker, logic modules)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      # Results of the latest run; Stryker reuses them for code and tests that did not change.
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: reports/mutation/stryker-incremental.json
+          key: stryker-incremental-${{ github.sha }}
+          restore-keys: stryker-incremental-
+      # Fails below a 60 % mutation score (stryker.config.mjs).
+      - run: pnpm mutation
+      # Saved also when the score fails, so the next run after a fix starts from these results.
+      - if: ${{ !cancelled() && hashFiles('reports/mutation/stryker-incremental.json') != '' }}
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: reports/mutation/stryker-incremental.json
+          key: stryker-incremental-${{ github.sha }}
+      - if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: mutation-report
+          path: reports/mutation/
+          retention-days: 14
+          if-no-files-found: ignore

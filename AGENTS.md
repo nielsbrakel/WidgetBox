@@ -34,7 +34,7 @@ skills in `.agents/skills/` (homey, widgetbox, widget-settings-conventions) hold
 
 `pnpm check` (typecheck, Biome, Prettier, knip, unit tests with coverage, Homey validation) ·
 `pnpm test` · `pnpm typecheck` · `pnpm test:e2e` (set `PW_CHROMIUM_PATH` to use a preinstalled
-Chromium) · `pnpm test:bundle` · `pnpm mutation` (Stryker, slow; runs nightly) · `pnpm validate` ·
+Chromium) · `pnpm test:bundle` · `pnpm mutation` (Stryker, slow; CI runs it when logic changes on `main`) · `pnpm validate` ·
 `pnpm sandbox` · `pnpm kit:sync` · `pnpm changeset` · `pnpm lint:fix` · `pnpm format`
 
 Commit messages follow Conventional Commits with the app as scope (`fix(clocks): …`); the

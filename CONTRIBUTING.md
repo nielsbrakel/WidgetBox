@@ -35,7 +35,7 @@ To try an app on a real Homey: `cd apps/com.nielsvanbrakel.widgetbox-clocks && p
    [docs/releasing.md](docs/releasing.md)). Its text becomes the App Store changelog.
 5. Run `pnpm check` (typecheck, lint, format, unit tests, Homey validation), and `pnpm test:e2e`
    if a widget or the sandbox changed. `pnpm format` fixes Markdown and YAML, `pnpm lint:fix` the
-   rest. Mutation tests (`pnpm mutation`) run nightly; run them locally when you change tests or
+   rest. Mutation tests (`pnpm mutation`) run in CI when logic changes on `main`; run them locally when you change tests or
    logic, narrowed with `--mutate <file>`.
 6. Merge into `dev` once step 5 passes; CI does not run for `dev`. `dev` goes to `main` through a
    pull request, where the full pipeline must pass (D-029).
