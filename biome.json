@@ -27,7 +27,10 @@
   "linter": {
     "enabled": true,
     "rules": {
-      "preset": "recommended"
+      "preset": "recommended",
+      "correctness": {
+        "noUndeclaredVariables": "error"
+      }
     }
   },
   "formatter": {
@@ -37,6 +40,7 @@
     "lineWidth": 100
   },
   "javascript": {
+    "globals": ["WidgetKit", "WordClockGrid", "WordClockSentence"],
     "formatter": {
       "quoteStyle": "double",
       "semicolons": "always"
