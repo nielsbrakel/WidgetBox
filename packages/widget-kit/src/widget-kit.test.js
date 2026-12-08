@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { createRequire } from "node:module";
-import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const require = createRequire(import.meta.url);
 const WidgetKit = require("./widget-kit.js");
@@ -284,8 +284,9 @@ describe("createStateSync", () => {
 describe("readClock", () => {
   // Explicit instants in the Netherlands, where most Homeys are: DST starts on 29 March 2026
   // (02:00 becomes 03:00) and ends on 25 October 2026 (03:00 becomes 02:00 again).
-  beforeAll(() => vi.stubEnv("TZ", "Europe/Amsterdam"));
-  afterAll(() => vi.unstubAllEnvs());
+  it("runs in the Netherlands' time zone (vitest.config.js)", () => {
+    expect(Intl.DateTimeFormat().resolvedOptions().timeZone).toBe("Europe/Amsterdam");
+  });
 
   const at = (iso) => new Date(iso);
 

@@ -1,5 +1,9 @@
 import { defineConfig } from "vitest/config";
 
+// One time zone for every run, with summer time, so clock tests read the same wall clock on
+// every machine. Set here, before the test workers start: a worker thread cannot change it.
+process.env.TZ = "Europe/Amsterdam";
+
 export default defineConfig({
   test: {
     include: [
