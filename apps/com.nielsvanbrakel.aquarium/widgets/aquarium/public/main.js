@@ -395,8 +395,12 @@
       await game.init();
     } catch (err) {
       const loading = document.getElementById("loading");
-      if (loading)
-        loading.innerHTML = `<div style="padding:16px;text-align:center;font-weight:700">${game.ui?.t("err.load") || "Could not load the aquarium."}</div>`;
+      if (loading) {
+        const message = document.createElement("div");
+        message.style.cssText = "padding:16px;text-align:center;font-weight:700";
+        message.textContent = game.ui?.t("err.load") || "Could not load the aquarium.";
+        loading.replaceChildren(message);
+      }
       console.error(err);
     }
   }
