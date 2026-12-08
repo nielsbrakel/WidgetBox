@@ -412,11 +412,10 @@ describe("buttons", () => {
   });
 
   it("shows restart and done once time is up", () => {
-    expect(actions(running("a"), T0 + HOUR)).toEqual(["restart", "done"]);
-    expect(Timer.buttons(running("a"), T0 + HOUR, false)[1]).toMatchObject({
-      icon: "done",
-      variant: "btn-primary",
-    });
+    expect(Timer.buttons(running("a"), T0 + HOUR, false)).toEqual([
+      { action: "restart", icon: "reset", label: "restart", variant: "", disabled: false },
+      { action: "done", icon: "done", label: "done", variant: "btn-primary", disabled: false },
+    ]);
   });
 
   it("adds a remove button last when the list can be edited", () => {

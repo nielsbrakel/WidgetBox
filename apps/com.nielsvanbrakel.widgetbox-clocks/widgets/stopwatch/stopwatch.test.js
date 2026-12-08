@@ -280,9 +280,9 @@ describe("buttons", () => {
   });
 
   it("shows reset and pause while running without laps", () => {
-    expect(Stopwatch.buttons(running("a"), cfg, false).map((b) => [b.action, b.icon])).toEqual([
-      ["reset", "reset"],
-      ["toggle", "pause"],
+    expect(Stopwatch.buttons(running("a"), cfg, false)).toEqual([
+      { action: "reset", icon: "reset", label: "reset", variant: "", disabled: false },
+      { action: "toggle", icon: "pause", label: "pause", variant: "btn-primary", disabled: false },
     ]);
   });
 

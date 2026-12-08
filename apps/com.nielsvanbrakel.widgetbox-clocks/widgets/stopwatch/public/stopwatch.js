@@ -169,7 +169,7 @@
    * @param {boolean} removable
    */
   const buttons = (sw, config, removable) => {
-    const button = (action, icon, label, variant = "", disabled = false) => ({
+    const button = (action, icon, label, variant, disabled = false) => ({
       action,
       icon,
       label,

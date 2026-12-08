@@ -57,11 +57,14 @@
 
   // --- Time ---
 
-  /** Remaining ms; negative once a running timer has passed zero (overtime). */
+  /**
+   * Remaining ms; negative once a running timer has passed zero (overtime). `startedAt` is set
+   * exactly while running (api.js rejects anything else).
+   */
   const remainingMs = (/** @type {TimerState} */ timer, /** @type {number} */ now) =>
-    timer.status === "running" && timer.startedAt !== null
-      ? timer.remainingMs - Math.max(0, now - timer.startedAt)
-      : timer.remainingMs;
+    timer.startedAt === null
+      ? timer.remainingMs
+      : timer.remainingMs - Math.max(0, now - timer.startedAt);
 
   const isFinished = (/** @type {TimerState} */ timer, /** @type {number} */ now) =>
     timer.status === "running" && remainingMs(timer, now) <= 0;
@@ -124,7 +127,9 @@
     const next = [...timers];
     while (next.length < target) next.push(newTimer());
     if (!config.allowAdding) {
-      while (next.length > target && next.at(-1)?.status === "idle") next.pop();
+      while (next.length > target && /** @type {TimerState} */ (next.at(-1)).status === "idle") {
+        next.pop();
+      }
     }
     return next.length === timers.length ? timers : next;
   };
