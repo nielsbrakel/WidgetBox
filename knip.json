@@ -22,7 +22,7 @@
     },
     "apps/com.*": {
       "entry": ["widgets/*/api.js", "widgets/*/public/*.js"],
-      "project": ["**/*.js", "!widgets/aquarium/**", "!widgets/*/public/vendor/**"]
+      "project": ["**/*.js", "!widgets/*/public/vendor/**"]
     },
     "packages/*": {
       "entry": ["src/*.js"],
