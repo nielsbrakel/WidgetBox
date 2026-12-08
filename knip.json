@@ -6,7 +6,8 @@
         "scripts/*.mjs",
         "design/widget-previews/render.mjs",
         "design/store-images/render.mjs",
-        "tests/e2e/**/*.spec.ts"
+        "tests/e2e/**/*.spec.ts",
+        "vitest.mutation.config.js"
       ],
       "project": [
         "scripts/**/*.mjs",
