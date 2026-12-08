@@ -119,6 +119,11 @@ describe("axisLabels", () => {
     ]);
   });
 
+  it("stops before the end when the points are a multiple of six", () => {
+    const labels = RainGraph.axisLabels(points(Array(24).fill(0)));
+    expect(labels.map((label) => label.text)).toEqual(["10:00", "10:30", "11:00", "11:30"]);
+  });
+
   it("keeps the times of a forecast that passes midnight", () => {
     const labels = RainGraph.axisLabels(points(Array(13).fill(0), "23:50"));
     expect(labels.map((label) => label.text)).toEqual(["23:50", "00:20", "00:50"]);
@@ -205,6 +210,10 @@ describe("toTimeline", () => {
     expect(RainGraph.toTimeline(points([0, 0], "10:00"))).toEqual([600, 605]);
   });
 
+  it("starts a forecast at midnight at 0", () => {
+    expect(RainGraph.toTimeline(points([0, 0], "00:00"))).toEqual([0, 5]);
+  });
+
   it("keeps equal times equal", () => {
     expect(
       RainGraph.toTimeline([
@@ -234,10 +243,13 @@ describe("nowPosition", () => {
 
   it.each([
     ["2026-10-02T08:00:00Z", 0],
+    ["2026-10-02T08:05:00Z", (1 / 23) * 100],
     ["2026-10-02T08:12:00Z", (2.4 / 23) * 100],
     ["2026-10-02T09:55:00Z", 100],
   ])("puts %s at %d %% of the width", (iso, left) => {
-    expect(RainGraph.nowPosition(forecast, new Date(iso))).toBeCloseTo(left, 10);
+    const position = RainGraph.nowPosition(forecast, new Date(iso));
+    expect(position).not.toBeNull();
+    expect(position).toBeCloseTo(left, 10);
   });
 
   it("is null before or after the forecast", () => {
@@ -265,6 +277,20 @@ describe("nowPosition", () => {
     expect(RainGraph.nowPosition(morning, new Date("2026-10-01T21:30:00Z"))).toBeNull();
     // 22:59 is just under 12 hours before 11:00; read as the next day it is after the forecast.
     expect(RainGraph.nowPosition(morning, new Date("2026-10-01T20:59:00Z"))).toBeNull();
+  });
+
+  it("reads a time exactly 12 hours before the first point as the same day", () => {
+    // An (unusually long) hourly forecast from 12:00 to 01:00: midnight is not "tomorrow".
+    const hourly = Array.from({ length: 14 }, (_, i) => ({
+      time: `${String((12 + i) % 24).padStart(2, "0")}:00`,
+      mmPerHour: 0,
+    }));
+    expect(RainGraph.nowPosition(hourly, new Date("2026-10-02T22:00:00Z"))).toBeNull();
+    expect(RainGraph.nowPosition(hourly, new Date("2026-10-02T22:01:00Z"))).toBeNull();
+    expect(RainGraph.nowPosition(hourly, new Date("2026-10-02T21:59:00Z"))).toBeCloseTo(
+      ((11 + 59 / 60) / 13) * 100,
+      10,
+    );
   });
 
   it("interpolates between points that are not evenly spaced", () => {

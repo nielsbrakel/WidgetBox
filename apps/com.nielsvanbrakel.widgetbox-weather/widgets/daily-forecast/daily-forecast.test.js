@@ -125,6 +125,14 @@ describe("dayNames", () => {
     ]);
   });
 
+  it("drops the dot of abbreviated weekdays", () => {
+    // Some locales abbreviate with a dot ("sam."), as older browsers do for Dutch ("za.").
+    expect(DailyForecast.dayNames("2026-10-04", "2026-10-02", "fr", LABELS)).toEqual([
+      "Dimanche",
+      "Dim",
+    ]);
+  });
+
   it("counts calendar days across a change of summer time", () => {
     // 25 October has 25 hours; the 26th is still the day after tomorrow, not tomorrow.
     expect(DailyForecast.dayNames("2026-10-26", "2026-10-24", "en", LABELS)).toEqual([
