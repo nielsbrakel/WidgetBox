@@ -1,7 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { glob } from "glob";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -16,10 +15,7 @@ async function generateRegistry() {
   console.log("Scanning for widgets...");
 
   // Find all widget.compose.json files in apps/*/widgets/*/
-  const widgetFiles = await glob("**/widgets/*/widget.compose.json", {
-    cwd: APPS_DIR,
-    ignore: ["**/node_modules/**", "**/sandbox/**"],
-  });
+  const widgetFiles = fs.globSync("*/widgets/*/widget.compose.json", { cwd: APPS_DIR });
 
   const widgets = widgetFiles.map((file) => {
     const fullPath = path.join(APPS_DIR, file);

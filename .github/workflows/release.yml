@@ -158,7 +158,7 @@ jobs:
           APP_VERSION: ${{ matrix.app.version }}
         run: |
           export HOMEY_HOME="$RUNNER_TEMP/homey"
-          npx --yes homey@4.5.3 app publish
+          npx --yes homey@4.6.4 app publish
           {
             echo "### $APP_ID $APP_VERSION uploaded"
             echo
