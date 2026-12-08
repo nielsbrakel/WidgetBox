@@ -1,4 +1,5 @@
 # Supply-chain policy (docs/decisions.md D-011): grouped minor/patch updates after a cooldown.
+# Toolchain majors are bumped by hand.
 version: 2
 updates:
   - package-ecosystem: npm
@@ -11,14 +12,30 @@ updates:
     commit-message:
       prefix: chore(deps)
     groups:
+      # Core and runner must share a version; CI doesn't run mutation tests, so a split bump
+      # would only fail at night.
+      stryker:
+        patterns: ["@stryker-mutator/*"]
       dev-dependencies:
         dependency-type: development
         update-types: [minor, patch]
         exclude-patterns: ["@biomejs/biome", "@playwright/test", "homey"]
+      production-dependencies:
+        dependency-type: production
+        update-types: [minor, patch]
     ignore:
       # Biome is bumped in its own PR with `biome migrate`; @playwright/test moves together with the
-      # CI container image; the Homey CLI is bumped on its own because it validates every app.
+      # CI container image (tests/repo/apps.test.js checks they match); the Homey CLI is bumped on
+      # its own because it validates every app. @types/node follows the Node major in .nvmrc.
       - dependency-name: "@biomejs/biome"
+        update-types: [version-update:semver-major]
+      - dependency-name: "@types/node"
+        update-types: [version-update:semver-major]
+      - dependency-name: typescript
+        update-types: [version-update:semver-major]
+      - dependency-name: vitest
+        update-types: [version-update:semver-major]
+      - dependency-name: "@vitest/*"
         update-types: [version-update:semver-major]
 
   - package-ecosystem: github-actions
