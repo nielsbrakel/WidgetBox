@@ -38,7 +38,7 @@ is not migrated; first-version players get a fresh tank plus a welcome gift (+25
 ```
 widgets/aquarium/
   api.js              Homey widget API, a thin wrapper around public/server.js
-  widget.compose.json GET / (getState) and POST / (doAction), settings day_night and motion
+  widget.compose.json GET / (getState) and POST / (doAction), settings dayNight and motion
   public/
     catalog.js        content and balance (UMD: AquaCatalog)
     engine.js         pure rules: createSave, migrate, simulate, apply, read models (UMD: AquaEngine)
@@ -59,7 +59,7 @@ widgets/aquarium/
 5. **Untrusted input.** Every action field is checked against the catalog with own-key lookups before a handler runs, and `migrate` repairs wrong types. A save that still can't be read is kept under `aquarium2bad_<id>` and play starts over.
 6. GET runs on load, every 5 minutes, and when the page becomes visible. It writes the save back only when the save was just created, when it was caught up by 30 minutes or more, or when the catch-up raised events. A 5-minute refresh therefore costs no flash writes.
 
-**Settings.** `day_night`: auto (follows the Homey clock), day or night. `motion`: smooth or battery. Resetting the game is in the in-game Help pages (two taps to confirm), not in widget settings.
+**Settings.** `dayNight`: auto (follows the Homey clock), day or night. `motion`: smooth or battery. Resetting the game is in the in-game Help pages (two taps to confirm), not in widget settings.
 
 **Debugging.** `window.__aquarium` is the running `Game`. The sandbox runs the real engine against `localStorage` with named scenarios (`apps/sandbox/src/lib/mocks/aquariumMocks.js`).
 

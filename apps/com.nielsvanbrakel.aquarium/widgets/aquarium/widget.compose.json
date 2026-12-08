@@ -11,7 +11,7 @@
   "transparent": false,
   "settings": [
     {
-      "id": "day_night",
+      "id": "dayNight",
       "type": "dropdown",
       "label": {
         "en": "Lighting",

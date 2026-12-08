@@ -9,8 +9,6 @@ import { allWidgets, flatten, homeyApps, imageSize, ROOT, readJson } from "./wor
 
 const require = createRequire(import.meta.url);
 const LANGUAGES = ["en", "nl"];
-// Setting ids never change once chosen (docs/decisions.md D-008), so this one keeps its snake_case.
-const SETTING_ID_CASE_EXEMPT = new Set(["aquarium.day_night"]);
 
 const apps = homeyApps();
 const widgets = allWidgets();
@@ -137,9 +135,7 @@ describe("Widgets: settings", () => {
 
     for (const setting of settings) {
       const where = `${widget.id}.${setting.id}`;
-      if (!SETTING_ID_CASE_EXEMPT.has(where)) {
-        expect(setting.id, `${where} is camelCase`).toMatch(/^[a-z][a-zA-Z0-9]*$/);
-      }
+      expect(setting.id, `${where} is camelCase`).toMatch(/^[a-z][a-zA-Z0-9]*$/);
       expect(isTranslated(setting.label), `${where} label`).toBe(true);
       if (setting.hint) expect(isTranslated(setting.hint), `${where} hint`).toBe(true);
 

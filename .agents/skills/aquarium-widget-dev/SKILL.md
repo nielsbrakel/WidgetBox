@@ -12,7 +12,7 @@ The full design lives in `apps/com.nielsvanbrakel.aquarium/AQUARIUM_SPEC.md`. Re
 ```
 apps/com.nielsvanbrakel.aquarium/widgets/aquarium/
   api.js                 load → migrate → simulate → apply actions → persist (aquarium2_<widgetId>)
-  widget.compose.json    GET / and POST /, settings day_night and motion
+  widget.compose.json    GET / and POST /, settings dayNight and motion
   public/catalog.js      all content and balance numbers (AquaCatalog, UMD)
   public/engine.js       pure, deterministic rules (AquaEngine, UMD)
   public/art.js          procedural Canvas 2D drawings keyed by catalog ids (AquaArt)

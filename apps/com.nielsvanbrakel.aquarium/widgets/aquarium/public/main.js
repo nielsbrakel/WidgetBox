@@ -74,7 +74,7 @@
           if (r.ok) this.ui.renderTray();
         },
       });
-      this.scene.lightMode = this.settings.day_night || "auto";
+      this.scene.lightMode = this.settings.dayNight || "auto";
       this.scene.fps = this.settings.motion === "battery" ? 30 : 60;
       this.ui = new root.AquaUI.UI(this);
 
