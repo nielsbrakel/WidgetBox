@@ -370,3 +370,326 @@ describe("living decor", () => {
     expect(E.decorGrowth(save.tanks.pond.decor.at(-1), T0).g).toBeLessThan(0.5);
   });
 });
+
+// A save past the tutorial with plenty to spend, so single actions can be checked in isolation.
+function richSave(level = 30) {
+  const save = E.createSave(T0, 7);
+  E.simulate(save, T0);
+  Object.assign(save, { tut: C.TUTORIAL.length, level, coins: 1e7, pearls: 1000 });
+  for (const id of E.TANK_IDS) save.tanks[id].unlocked = true;
+  return save;
+}
+
+// Locks the last tank again and names it: actions on a locked tank are refused.
+function lock(save) {
+  save.tanks.abyss.unlocked = false;
+  return "abyss";
+}
+
+describe("aquarium actions", () => {
+  const now = T0 + 10 * 60000;
+
+  it("sells a fish for half its value and reports a fish that is gone", () => {
+    const save = richSave();
+    const fish = save.tanks.pond.fish[0];
+    const price = E.fishSellPrice(fish);
+    const coins = save.coins;
+    expect(E.apply(save, { type: "sellFish", tank: "pond", fish: fish.id }, now)).toMatchObject({
+      ok: true,
+      result: { coins: price },
+    });
+    expect(save.coins).toBe(coins + price);
+    expect(E.apply(save, { type: "sellFish", tank: "pond", fish: fish.id }, now).error).toBe(
+      "gone",
+    );
+    expect(E.apply(save, { type: "sellFish", tank: lock(save), fish: "f1" }, now).error).toBe(
+      "invalid",
+    );
+  });
+
+  it("buys decor with coins or pearls and refuses what does not fit or cannot be paid", () => {
+    const save = richSave();
+    const buy = (d, extra = {}) =>
+      E.apply(save, { type: "buyDecor", tank: "pond", d, x: 0.5, row: "front", ...extra }, now);
+    const pearls = save.pearls;
+    const bought = buy("golden_chest");
+    expect(bought.ok).toBe(true);
+    const rewards = bought.ev.reduce((sum, e) => sum + (e.pearls || 0), 0);
+    expect(save.pearls).toBe(pearls - C.DECOR.golden_chest.pearls + rewards);
+    expect(buy("idol").error).toBe("invalid");
+    expect(buy("anubias", { x: "left" }).error).toBe("invalid");
+    save.pearls = 0;
+    expect(buy("golden_chest").error).toBe("pearls");
+    save.coins = 0;
+    expect(buy("anubias").error).toBe("coins");
+    save.coins = 1e7;
+    while (save.tanks.pond.decor.length < C.RULES.maxDecor) expect(buy("anubias").ok).toBe(true);
+    expect(buy("anubias").error).toBe("slot");
+  });
+
+  it("moves and sells decor, returning part of the price", () => {
+    const save = richSave();
+    const pond = save.tanks.pond;
+    const [first] = pond.decor;
+    expect(E.apply(save, { type: "moveDecor", tank: "pond", id: "nope", x: 0.5 }, now).error).toBe(
+      "invalid",
+    );
+    expect(
+      E.apply(save, { type: "moveDecor", tank: lock(save), id: first.id, x: 0.5 }, now).error,
+    ).toBe("invalid");
+    E.apply(save, { type: "buyDecor", tank: "pond", d: "golden_chest", x: 0.5, row: "front" }, now);
+    const chest = pond.decor.at(-1);
+    const pearls = save.pearls;
+    expect(E.apply(save, { type: "sellDecor", tank: "pond", id: chest.id }, now).result).toEqual({
+      pearls: Math.floor(C.DECOR.golden_chest.pearls * C.RULES.decorSellReturn),
+    });
+    expect(save.pearls).toBeGreaterThan(pearls);
+    expect(E.apply(save, { type: "sellDecor", tank: "pond", id: chest.id }, now).error).toBe(
+      "gone",
+    );
+    expect(E.apply(save, { type: "sellDecor", tank: lock(save), id: chest.id }, now).error).toBe(
+      "invalid",
+    );
+  });
+
+  it("buys food packs and upgrades until the last level", () => {
+    const save = richSave(1);
+    expect(E.apply(save, { type: "buyFood", food: "krill" }, now).error).toBe("level");
+    save.coins = 0;
+    expect(E.apply(save, { type: "buyFood", food: "flakes" }, now).error).toBe("coins");
+    expect(E.apply(save, { type: "upgrade", tank: "pond", kind: "size" }, now).error).toBe("coins");
+    save.coins = 1e7;
+    expect(E.apply(save, { type: "upgrade", tank: "pond", kind: "magic" }, now).error).toBe(
+      "invalid",
+    );
+    for (let i = 0; i < C.UPGRADES.size.cost.length; i++)
+      expect(E.apply(save, { type: "upgrade", tank: "pond", kind: "size" }, now).ok).toBe(true);
+    expect(E.apply(save, { type: "upgrade", tank: "pond", kind: "size" }, now).error).toBe("max");
+  });
+
+  it("unlocks a tank once, when the level and coins allow it", () => {
+    const save = E.createSave(T0, 7);
+    save.level = C.TANKS.amazon.unlockLevel;
+    expect(E.apply(save, { type: "unlockTank", tank: "amazon" }, now).error).toBe("coins");
+    save.coins = C.TANKS.amazon.unlockCost;
+    const r = E.apply(save, { type: "unlockTank", tank: "amazon" }, now);
+    expect(r.ok).toBe(true);
+    expect(r.ev).toContainEqual({ t: "tank", id: "amazon" });
+    expect(save.active).toBe("amazon");
+    expect(E.apply(save, { type: "unlockTank", tank: "amazon" }, now).error).toBe("invalid");
+    expect(E.apply(save, { type: "unlockTank", tank: "lake" }, now).error).toBe("invalid");
+  });
+
+  it("switches tanks, counting the first visit of the day towards a visit goal", () => {
+    const save = richSave();
+    E.simulate(save, now);
+    save.daily.goals = [{ k: "visit", n: 1, p: 0, done: false }];
+    save.daily.visited = ["pond"];
+    expect(E.apply(save, { type: "setTank", tank: lock(save) }, now).error).toBe("invalid");
+    expect(E.apply(save, { type: "setTank", tank: "reef" }, now).ok).toBe(true);
+    expect(save.active).toBe("reef");
+    expect(save.daily.visited).toContain("reef");
+    expect(save.daily.goals[0].done).toBe(true);
+    E.apply(save, { type: "setTank", tank: "reef" }, now);
+    expect(save.daily.visited.filter((t) => t === "reef")).toHaveLength(1);
+  });
+
+  it("stores the time zone offset in whole minutes within a day", () => {
+    const save = richSave();
+    expect(E.apply(save, { type: "setTz", tz: -120.4 }, now).ok).toBe(true);
+    expect(save.tz).toBe(-120);
+    expect(E.apply(save, { type: "setTz", tz: 2000 }, now).error).toBe("invalid");
+    expect(save.tz).toBe(-120);
+  });
+
+  it("hatches a clutch into the free space and sells the rest only when asked", () => {
+    const save = richSave();
+    const pond = save.tanks.pond;
+    pond.eggs.push({ id: "e1", s: "guppy", at: now - 3 * H, x: 0.3 });
+    pond.eggs.push({ id: "e2", s: "guppy", at: now, x: 0.4 });
+    expect(E.apply(save, { type: "hatch", tank: "pond", id: "e2" }, now).error).toBe("notReady");
+    expect(E.apply(save, { type: "hatch", tank: "pond", id: "nope" }, now).error).toBe("gone");
+    expect(E.apply(save, { type: "hatch", tank: lock(save), id: "e1" }, now).error).toBe("invalid");
+    while (E.usedSpace(pond) < E.capacity(pond))
+      E.apply(save, { type: "buyFish", tank: "pond", s: "guppy" }, now);
+    expect(E.apply(save, { type: "hatch", tank: "pond", id: "e1" }, now).error).toBe("full");
+    const sold = E.apply(save, { type: "hatch", tank: "pond", id: "e1", sell: true }, now);
+    expect(sold.ok).toBe(true);
+    expect(sold.result.born).toEqual([]);
+    expect(sold.result.soldFor).toBeGreaterThan(0);
+  });
+
+  it("refuses eggs and fish the tank has no room or level for", () => {
+    const save = richSave(1);
+    const pond = save.tanks.pond;
+    expect(E.apply(save, { type: "buyEgg", tank: "pond", kind: "mystery" }, now).error).toBe(
+      "level",
+    );
+    save.level = 30;
+    save.coins = 0;
+    expect(E.apply(save, { type: "buyEgg", tank: "pond", kind: "mystery" }, now).error).toBe(
+      "coins",
+    );
+    save.pearls = 0;
+    expect(E.apply(save, { type: "buyEgg", tank: "pond", kind: "golden" }, now).error).toBe(
+      "pearls",
+    );
+    expect(E.apply(save, { type: "buyFish", tank: "pond", s: "guppy" }, now).error).toBe("coins");
+    save.coins = 1e7;
+    for (let i = 0; i < C.RULES.maxEggClutches; i++)
+      expect(E.apply(save, { type: "buyEgg", tank: "pond", kind: "mystery" }, now).ok).toBe(true);
+    expect(E.apply(save, { type: "buyEgg", tank: "pond", kind: "mystery" }, now).error).toBe(
+      "eggsFull",
+    );
+    while (E.usedSpace(pond) < E.capacity(pond))
+      E.apply(save, { type: "buyFish", tank: "pond", s: "guppy" }, now);
+    expect(E.apply(save, { type: "buyFish", tank: "pond", s: "guppy" }, now).error).toBe("space");
+    save.tanks.reef.up.size = 5;
+    E.apply(save, { type: "buyFish", tank: "reef", s: "moray" }, now);
+    expect(E.apply(save, { type: "buyFish", tank: "reef", s: "moray" }, now).error).toBe("max");
+  });
+
+  it("feeds, plays and cleans with clear errors for missing things", () => {
+    const save = richSave();
+    const pond = save.tanks.pond;
+    const fish = pond.fish[0];
+    save.food.flakes = 0;
+    expect(E.apply(save, { type: "drop", tank: "pond", food: "flakes" }, now).error).toBe("noFood");
+    expect(E.apply(save, { type: "drop", tank: "pond", food: "cake" }, now).error).toBe("invalid");
+    expect(
+      E.apply(save, { type: "eat", tank: "pond", fish: "nope", food: "flakes" }, now).error,
+    ).toBe("invalid");
+    expect(
+      E.apply(save, { type: "eat", tank: "pond", fish: fish.id, food: "krill" }, now).error,
+    ).toBe("invalid");
+    expect(E.apply(save, { type: "play", tank: "pond", fish: "nope" }, now).error).toBe("invalid");
+    expect(E.apply(save, { type: "play", tank: "pond", fish: fish.id }, now).ok).toBe(true);
+    expect(E.apply(save, { type: "play", tank: "pond", fish: fish.id }, now).error).toBe("tired");
+    expect(E.apply(save, { type: "vacuum", tank: "pond", id: "nope" }, now).error).toBe("gone");
+    expect(E.apply(save, { type: "collect", tank: lock(save) }, now).error).toBe("tank");
+    for (const type of ["waste", "scrub", "vacuum", "play"])
+      expect(E.apply(save, { type, tank: lock(save), id: "x", fish: "x" }, now).error).toBe(
+        "invalid",
+      );
+  });
+
+  it("collects every coin at once when no id is given", () => {
+    const save = richSave();
+    const pond = save.tanks.pond;
+    pond.drops = [
+      { id: "c1", x: 0.2, v: 4 },
+      { id: "c2", x: 0.4, v: 6 },
+    ];
+    expect(E.apply(save, { type: "collect", tank: "pond" }, now).result).toEqual({ coins: 10 });
+    expect(pond.drops).toEqual([]);
+    expect(E.apply(save, { type: "collect", tank: "pond" }, now).error).toBe("gone");
+  });
+});
+
+describe("aquarium cleanup crew", () => {
+  it("lets algae eaters graze and debris eaters tidy up, feeding the hungriest one", () => {
+    const save = richSave();
+    const pond = save.tanks.pond;
+    E.apply(save, { type: "buyFish", tank: "pond", s: "snail" }, T0);
+    const snail = pond.fish.find((f) => f.s === "snail");
+    snail.fed = 10;
+    pond.algae = [{ id: "a1", x: 0.3, y: 0.3, hp: 1, max: 1, at: T0 }];
+    E.simulate(save, T0 + 12 * H);
+    expect(pond.algae.find((a) => a.id === "a1")).toBeUndefined();
+
+    const amazon = save.tanks.amazon;
+    amazon.up.size = 5;
+    E.apply(save, { type: "buyFish", tank: "amazon", s: "cory" }, T0 + 12 * H);
+    amazon.debris = [{ id: "w1", x: 0.3, at: T0 }];
+    E.simulate(save, T0 + 24 * H);
+    expect(amazon.debris.find((d) => d.id === "w1")).toBeUndefined();
+  });
+});
+
+describe("aquarium read models", () => {
+  it("describes a fish for its card", () => {
+    const save = richSave();
+    const fish = save.tanks.pond.fish[0];
+    const info = E.fishInfo(save, "pond", fish.id, T0);
+    expect(info).toMatchObject({ fish, stage: "juvenile", playful: false });
+    expect(info.happiness).toBeGreaterThanOrEqual(0);
+    expect(info.growPct).toBeGreaterThanOrEqual(0);
+    expect(E.fishInfo(save, "pond", "nope", T0)).toBeNull();
+    expect(E.fishInfo(save, "lake", fish.id, T0)).toBeNull();
+    fish.stage = E.STAGE.ADULT;
+    expect(E.fishInfo(save, "pond", fish.id, T0)).toMatchObject({ stage: "adult", growPct: 1 });
+  });
+
+  it("explains why a fish or decor cannot be bought yet", () => {
+    const save = richSave(1);
+    const pond = save.tanks.pond;
+    const reef = save.tanks.reef;
+    expect(E.speciesBlock(save, pond, "goldfish")).toBe("level");
+    expect(E.decorBlock(save, pond, "castle")).toBe("level");
+    save.level = 30;
+    expect(E.speciesBlock(save, pond, "guppy")).toBeNull();
+    expect(E.decorBlock(save, pond, "castle")).toBeNull();
+    save.coins = 0;
+    save.pearls = 0;
+    expect(E.speciesBlock(save, pond, "guppy")).toBe("coins");
+    expect(E.decorBlock(save, pond, "castle")).toBe("coins");
+    expect(E.decorBlock(save, pond, "golden_chest")).toBe("pearls");
+    reef.fish.push({
+      id: "m1",
+      s: "moray",
+      v: 0,
+      stage: 2,
+      fed: 80,
+      growth: 0,
+      played: 0,
+      buff: 0,
+    });
+    expect(E.speciesBlock(save, reef, "moray")).toBe("max");
+    pond.fish = Array.from({ length: E.capacity(pond) }, (_, i) => ({
+      ...pond.fish[0],
+      id: `x${i}`,
+    }));
+    expect(E.speciesBlock(save, pond, "guppy")).toBe("space");
+    pond.decor = Array.from({ length: C.RULES.maxDecor }, (_, i) => ({
+      ...pond.decor[0],
+      id: `y${i}`,
+    }));
+    expect(E.decorBlock(save, pond, "anubias")).toBe("slot");
+  });
+
+  it("lists a tank's fish and decor in shop order", () => {
+    const fish = E.speciesFor("pond");
+    expect(fish.every((s) => C.SPECIES[s].tank === "pond")).toBe(true);
+    const levels = fish.map((s) => C.SPECIES[s].level);
+    expect(levels).toEqual([...levels].sort((a, b) => a - b));
+    const decor = E.decorFor("pond");
+    expect(decor.every((d) => C.DECOR[d].tank === "pond")).toBe(true);
+    // Pearl decor comes last.
+    expect(C.DECOR[decor.at(-1)].pearls).toBeGreaterThan(0);
+  });
+
+  it("names the next thing a level unlocks, and nothing at the top level", () => {
+    const save = E.createSave(T0, 7);
+    const next = E.nextUnlock(save);
+    expect(next.level).toBeGreaterThan(save.level);
+    save.level = C.RULES.maxLevel;
+    expect(E.nextUnlock(save)).toBeNull();
+  });
+});
+
+describe("aquarium save repair", () => {
+  it("drops unknown food, species, trophies and goals from a stored save", () => {
+    const save = E.createSave(T0, 7);
+    save.food = { flakes: 3, cake: 9 };
+    save.dex = { guppy: 1, dodo: 1 };
+    save.ach = [C.ACHIEVEMENTS[0].id, "nope"];
+    save.daily.goals = [{ k: "collect", n: 5, p: 0 }, { k: "nope" }, null];
+    save.tanks.pond.eggs = [{ id: "e1", s: "guppy", at: T0 }, { id: "e2", s: "dodo" }, null];
+    const out = E.migrate(clone(save), T0);
+    expect(out.food).toEqual({ flakes: 3 });
+    expect(Object.keys(out.dex)).toEqual(["guppy"]);
+    expect(out.ach).toEqual([C.ACHIEVEMENTS[0].id]);
+    expect(out.daily.goals.map((g) => g.k)).toEqual(["collect"]);
+    expect(out.tanks.pond.eggs.map((e) => e.id)).toEqual(["e1"]);
+  });
+});
