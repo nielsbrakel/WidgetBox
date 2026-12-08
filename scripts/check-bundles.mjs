@@ -1,6 +1,7 @@
 // Builds every Homey app with `homey app build` and checks what would be uploaded to the store:
 // no development files, and each app within its size budget (scripts/bundle-budgets.json).
-// Usage: node scripts/check-bundles.mjs [app-short-name ...]
+// Usage: node scripts/check-bundles.mjs [app-id or short name ...], e.g. "clocks" or
+// "com.nielsvanbrakel.aquarium"; no arguments checks every app.
 import { execFileSync } from "node:child_process";
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
@@ -25,10 +26,14 @@ const walk = (dir, base = dir) =>
     return entry.isDirectory() ? walk(full, base) : [path.relative(base, full)];
   });
 
+const shortName = (id) => id.replace(/^com\.nielsvanbrakel\.(widgetbox-)?/, "");
 const only = process.argv.slice(2);
-const apps = readdirSync(APPS)
-  .filter((name) => name.startsWith("com."))
-  .filter((name) => only.length === 0 || only.some((short) => name.endsWith(`-${short}`)));
+const all = readdirSync(APPS).filter((name) => name.startsWith("com."));
+const unknown = only.filter((arg) => !all.some((id) => arg === id || arg === shortName(id)));
+if (unknown.length) throw new Error(`Unknown app: ${unknown.join(", ")}`);
+const apps = all.filter(
+  (id) => only.length === 0 || only.some((arg) => arg === id || arg === shortName(id)),
+);
 
 let failed = false;
 for (const app of apps) {

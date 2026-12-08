@@ -4,7 +4,7 @@ name: Release
 #
 # 1. On every push to main, changesets/action opens or updates a "Release: version apps" pull
 #    request that bumps each changed app and writes its en/nl store changelog.
-# 2. Merging that pull request tags each bumped app (com.nielsvanbrakel.widgetbox-<app>@x.y.z).
+# 2. Merging that pull request tags each bumped app (<app id>@x.y.z).
 # 3. Each tagged app is validated and uploaded with the Homey CLI from the protected
 #    `homey-app-store` environment, which waits for the owner's approval and holds HOMEY_PAT.
 #    The upload creates a Test build; moving it to Live stays a manual step in Homey's
@@ -115,11 +115,11 @@ jobs:
       - run: pnpm exec vitest run tests/repo
       - name: Validate and check the bundle
         env:
-          APP: ${{ matrix.app.short }}
+          APP_ID: ${{ matrix.app.id }}
           HOMEY_SKIP_STARTUP_NOTIFIERS: '1'
         run: |
-          pnpm --filter "./apps/com.nielsvanbrakel.widgetbox-$APP" run homey:validate
-          node scripts/check-bundles.mjs "$APP"
+          pnpm --filter "./apps/$APP_ID" run homey:validate
+          node scripts/check-bundles.mjs "$APP_ID"
 
   publish:
     name: publish (${{ matrix.app.short }} ${{ matrix.app.version }})
@@ -148,7 +148,7 @@ jobs:
       # with pnpm-lock.yaml). HOMEY_HEADLESS skips every prompt and refuses to publish a version
       # without a changelog entry.
       - name: Upload to the Homey App Store (Test)
-        working-directory: apps/com.nielsvanbrakel.widgetbox-${{ matrix.app.short }}
+        working-directory: apps/${{ matrix.app.id }}
         env:
           npm_config_ignore_scripts: 'true'
           HOMEY_PAT: ${{ secrets.HOMEY_PAT }}

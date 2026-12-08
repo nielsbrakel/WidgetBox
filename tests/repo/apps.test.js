@@ -4,6 +4,7 @@ import { existsSync, readFileSync, statSync } from "node:fs";
 import { createRequire } from "node:module";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
+import { planRelease } from "../../scripts/release-plan.mjs";
 import { allWidgets, flatten, homeyApps, imageSize, ROOT, readJson } from "./workspace.js";
 
 const require = createRequire(import.meta.url);
@@ -190,5 +191,25 @@ describe("Repository", () => {
     const pinned = [...release.matchAll(/homey@(\d[\w.-]*)/g)].map((m) => m[1]);
     expect(pinned.length).toBeGreaterThan(0);
     for (const version of pinned) expect(version).toBe(pkg.devDependencies.homey);
+  });
+
+  it("the release workflow finds the folder of every app the release plan can emit", () => {
+    const release = readFileSync(path.join(ROOT, ".github/workflows/release.yml"), "utf8");
+    // Not every app id starts with "widgetbox-" (the aquarium), so paths come from the id.
+    expect(release).not.toMatch(/widgetbox-\$/);
+    expect(release).toMatch(/working-directory: apps\/\$\{\{ matrix\.app\.id \}\}/);
+    expect(release).toContain('pnpm --filter "./apps/$APP_ID"');
+    expect(release).toContain('node scripts/check-bundles.mjs "$APP_ID"');
+
+    const options = release
+      .match(/options: \[([^\]]*)\]/)[1]
+      .split(",")
+      .map((o) => o.trim());
+    expect(options.sort()).toEqual(apps.map((app) => app.short).sort());
+    const all = apps.map((app) => ({ id: app.pkg.name, version: app.pkg.version }));
+    for (const option of options) {
+      const [entry] = planRelease({ apps: all, dispatchApp: option });
+      expect(existsSync(path.join(ROOT, "apps", entry.id, "app.json")), entry.id).toBe(true);
+    }
   });
 });
