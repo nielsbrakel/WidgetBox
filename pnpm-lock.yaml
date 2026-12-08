@@ -188,8 +188,8 @@ importers:
         specifier: 5.0.3
         version: 5.0.3(vitest@5.0.3)
       homey:
-        specifier: 4.5.3
-        version: 4.5.3(supports-color@7.2.0)(ws@8.21.3)
+        specifier: 4.6.4
+        version: 4.6.4(supports-color@7.2.0)(ws@8.21.3)
       jsdom:
         specifier: 30.1.1
         version: 30.1.1
@@ -2001,12 +2001,12 @@ packages:
     resolution: {integrity: sha512-T2UbfbBEF32wiepXIsMlTW9+dDYC6wMh/t/vYA4tuOMKqWz/n3vr1NFSxQiyP+zk2mXsoMA/i/7qV6LKut1t1A==}
     engines: {node: '>= 0.4'}
 
-  homey-api@3.20.0:
-    resolution: {integrity: sha512-sR7SKe0Xy9j5QltBdvp0ySMmxW//ihRJg9UGEI6go5YJ2i9NSON4uQ/w/V/bB8CBcsor3w1jQzhCe/1+Ef3kjw==}
+  homey-api@3.21.3:
+    resolution: {integrity: sha512-Bpi8xvsKz3q+CSDn3mRf5LF308y0od3pUhxEA5fa5wFdk4PV3ujPBddQIRfjIhxbeuWOvc6nfL6Pq++qFh00Vw==}
     engines: {node: '>=22'}
 
-  homey-lib@2.52.3:
-    resolution: {integrity: sha512-U+ilFPnqz30JzpAe9ihJjRQ+YJ5wgNKjNkKemO1d7j3ksxjezSEpRoSOZl397ueBwh6OCR5vzobjbzBnU8L7YA==}
+  homey-lib@2.54.0:
+    resolution: {integrity: sha512-y7Sd/JMHFyC7sjWeau2j0S3RAVZzFTbjMH4BtJgtbdWDurlFDOaD32lwr26UJX4aGHdt+9NU61O1/jDiR8wJeQ==}
     engines: {node: '>=12.13.0'}
     peerDependencies:
       '@anthropic-ai/sdk': '>=0.91.0'
@@ -2017,8 +2017,8 @@ packages:
       openai:
         optional: true
 
-  homey@4.5.3:
-    resolution: {integrity: sha512-sV8PL54oTxRiNJvYoTVd2DtPT7TWetggFp/5otJ/Sw56cClD5U0XkpGWqhhkBifo64RryxeofABRIp5vOJHoKg==}
+  homey@4.6.4:
+    resolution: {integrity: sha512-J7uB67hTKwE6XCJhsGmVdv+Olp2uCPsHIVBBQ7qgTL5rL3m2nqTmzA/WkPgI6bT91CGYSxUsSD80nyl0znMYVA==}
     engines: {node: '>=24'}
     hasBin: true
 
@@ -2053,6 +2053,7 @@ packages:
   image-size@0.6.3:
     resolution: {integrity: sha512-47xSUiQioGaB96nqtp5/q55m0aBQSQdyIloMOc/x+QVTDZLNmXE892IIDrJ0hM1A5vcNUDD5tDffkSP5lCaIIA==}
     engines: {node: '>=4.0'}
+    deprecated: Please migrate to image-size@2.x
     hasBin: true
 
   import-fresh@3.3.1:
@@ -4855,7 +4856,7 @@ snapshots:
     dependencies:
       function-bind: 1.1.2
 
-  homey-api@3.20.0(supports-color@7.2.0):
+  homey-api@3.21.3(supports-color@7.2.0):
     dependencies:
       engine.io-client: 3.5.6(supports-color@7.2.0)
       form-data: 4.0.6
@@ -4868,7 +4869,7 @@ snapshots:
       - supports-color
       - utf-8-validate
 
-  homey-lib@2.52.3(@anthropic-ai/sdk@0.91.1)(openai@4.104.0(ws@8.21.3))(supports-color@7.2.0):
+  homey-lib@2.54.0(@anthropic-ai/sdk@0.91.1)(openai@4.104.0(ws@8.21.3))(supports-color@7.2.0):
     dependencies:
       ajv: 6.15.0
       buffer: 6.0.3
@@ -4882,7 +4883,7 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  homey@4.5.3(supports-color@7.2.0)(ws@8.21.3):
+  homey@4.6.4(supports-color@7.2.0)(ws@8.21.3):
     dependencies:
       '@anthropic-ai/sdk': 0.91.1
       cli-table: 0.3.11
@@ -4894,8 +4895,8 @@ snapshots:
       filesize: 6.4.0
       fs-extra: 10.1.0
       get-port: 7.2.0
-      homey-api: 3.20.0(supports-color@7.2.0)
-      homey-lib: 2.52.3(@anthropic-ai/sdk@0.91.1)(openai@4.104.0(ws@8.21.3))(supports-color@7.2.0)
+      homey-api: 3.21.3(supports-color@7.2.0)
+      homey-lib: 2.54.0(@anthropic-ai/sdk@0.91.1)(openai@4.104.0(ws@8.21.3))(supports-color@7.2.0)
       ignore-walk: 3.0.4
       inquirer: 8.1.2
       object-path: 0.11.8
