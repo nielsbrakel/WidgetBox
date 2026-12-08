@@ -22,45 +22,33 @@
     <script>
     const REFRESH_MS = 30 * 60 * 1000;
     const SETTINGS_DEBOUNCE_MS = 600;
-    const ERROR_KEYS = {
-      LOCATION_REQUIRED: "common.locationRequired",
-      INVALID_LOCATION: "common.invalidLocation",
-    };
 
     const $ = (id) => document.getElementById(id);
 
     function onHomeyReady(Homey) {
       const settings = { ...Homey.getSettings() };
       const state = { data: null, debounce: null };
-      const translated = Homey.__("language");
-      const language = /^[a-z]{2}$/.test(translated) ? translated : navigator.language;
+      let config = DailyForecast.readConfig(settings);
+      const language = WidgetKit.readLanguage(Homey);
+      const t = WidgetKit.createTranslator(Homey);
       const updateHeight = WidgetKit.createHeightReporter(Homey);
+      const labels = {
+        today: t("widgets.daily-forecast.today"),
+        tomorrow: t("widgets.daily-forecast.tomorrow"),
+      };
 
-      function t(key, tokens = {}) {
-        const text = Homey.__(key) ?? key;
-        return text.replace(/\{(\w+)\}/g, (_, name) => tokens[name] ?? "");
-      }
-
-      const today = () => DailyForecast.amsterdamDate(new Date());
-
-      function createRow(day, bounds) {
+      function createRow(view) {
         const row = document.createElement("li");
         row.className = "day";
 
         const name = document.createElement("span");
         name.className = "name";
-        const [longName, shortName] = day
-          ? DailyForecast.dayNames(day.date, today(), language, {
-              today: t("widgets.daily-forecast.today"),
-              tomorrow: t("widgets.daily-forecast.tomorrow"),
-            })
-          : ["—", "—"];
         const long = document.createElement("span");
         long.className = "long";
-        long.textContent = longName;
+        long.textContent = view.long;
         const short = document.createElement("span");
         short.className = "short";
-        short.textContent = shortName;
+        short.textContent = view.short;
         name.append(long, short);
 
         const icon = document.createElement("img");
@@ -68,7 +56,7 @@
         icon.alt = "";
         icon.width = 32;
         icon.height = 32;
-        if (DailyForecast.isIconUrl(day?.iconUrl)) icon.src = day.iconUrl;
+        if (view.iconUrl) icon.src = view.iconUrl;
         else icon.style.visibility = "hidden";
         icon.addEventListener("error", () => {
           icon.style.visibility = "hidden";
@@ -76,68 +64,49 @@
 
         const rain = document.createElement("span");
         rain.className = "rain";
-        const chance = DailyForecast.rainChance(day?.rainChance, language);
-        if (chance) {
-          rain.textContent = chance;
-          rain.title = t("widgets.daily-forecast.rainChance");
-        }
+        rain.textContent = view.rain;
+        if (view.rainTitle) rain.title = t(view.rainTitle);
 
         const temps = document.createElement("span");
         temps.className = "temps";
         const min = document.createElement("span");
         min.className = "min";
-        min.textContent = DailyForecast.temperature(day?.min, language);
+        min.textContent = view.min;
         const range = document.createElement("span");
         range.className = "range";
-        const fill = day && DailyForecast.rangeFill(day, bounds);
-        if (fill) {
+        if (view.fill) {
           const bar = document.createElement("span");
-          bar.style.left = `${fill.left}%`;
-          bar.style.right = `${fill.right}%`;
+          bar.style.left = `${view.fill.left}%`;
+          bar.style.right = `${view.fill.right}%`;
           range.append(bar);
         }
         const max = document.createElement("span");
-        max.textContent = DailyForecast.temperature(day?.max, language);
+        max.textContent = view.max;
         temps.append(min, range, max);
 
         row.append(name, icon, rain, temps);
         return row;
       }
 
-      function renderSkeleton() {
-        const count = DailyForecast.dayCount(settings.days);
-        const rows = Array.from({ length: count }, () => createRow(null, null));
-        $("days").replaceChildren(...rows);
-        $("days").classList.add("skeleton");
+      function showRows(rows, skeleton) {
+        $("days").replaceChildren(...rows.map(createRow));
+        $("days").classList.toggle("skeleton", skeleton);
         $("days").hidden = false;
         $("message").hidden = true;
+      }
+
+      function renderSkeleton() {
+        showRows(DailyForecast.skeleton(config), true);
       }
 
       function render() {
-        const days = DailyForecast.visibleDays(
-          state.data?.days,
-          today(),
-          DailyForecast.dayCount(settings.days),
-        );
-        const bounds = DailyForecast.temperatureBounds(days);
-        $("days").replaceChildren(...days.map((day) => createRow(day, bounds)));
-        $("days").classList.remove("skeleton");
-        $("days").hidden = false;
-        $("message").hidden = true;
+        showRows(DailyForecast.view(state.data, new Date(), config, language, labels), false);
       }
 
       function renderStatus(failed) {
-        if (!state.data) {
-          $("status").textContent = "";
-          return;
-        }
-        const time = new Date(state.data.updatedAt).toLocaleTimeString(language, {
-          hour: "2-digit",
-          minute: "2-digit",
-          hourCycle: "h23",
-        });
-        const place = state.data.place ? `${state.data.place} · ` : "";
-        $("status").textContent = failed ? t("common.offline", { time }) : `${place}${time}`;
+        const status = DailyForecast.status(state.data, failed, language);
+        $("status").textContent =
+          status === null ? "" : (status.text ?? t(status.key, status.tokens));
       }
 
       function showMessage(text) {
@@ -147,26 +116,16 @@
       }
 
       const poller = WidgetKit.createPoller({
-        load: () => {
-          const query = new URLSearchParams({
-            latitude: settings.latitude ?? "",
-            longitude: settings.longitude ?? "",
-            days: String(DailyForecast.dayCount(settings.days)),
-          });
-          return Homey.api("GET", `/?${query}`);
-        },
+        load: () => Homey.api("GET", `/?${config.query}`),
         onData(data) {
           state.data = data;
           render();
           renderStatus(false);
         },
         onError(error) {
-          if (state.data) {
-            renderStatus(true);
-          } else {
-            const key = WidgetKit.errorKey(error, ERROR_KEYS);
-            showMessage(key ? t(key) : `${t("common.errorTitle")}. ${t("common.errorRetry")}.`);
-          }
+          const failure = DailyForecast.failure(error, state.data);
+          if (failure.kind === "stale") renderStatus(true);
+          else showMessage(t(failure.key));
         },
         intervalMs: () => REFRESH_MS,
         onShow() {
@@ -176,6 +135,7 @@
 
       function onSettingChanged(key, value) {
         settings[key] = value;
+        config = DailyForecast.readConfig(settings);
         clearTimeout(state.debounce);
         state.debounce = setTimeout(() => {
           state.data = null;

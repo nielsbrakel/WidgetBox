@@ -1,20 +1,37 @@
 /**
- * Daily forecast logic: which days to show, their names and the temperature ranges
- * (docs/decisions.md D-030). Buienradar's dates are "YYYY-MM-DD" in Europe/Amsterdam. Pure
- * functions; the current time is passed in. In the widget page this defines the global
- * `DailyForecast`; in Node (tests) it is a CommonJS module.
+ * Daily forecast logic: the settings, which days to show with their names, icons and temperature
+ * ranges, and what the status and a failed load show (docs/decisions.md D-030). Buienradar's
+ * dates are "YYYY-MM-DD" in Europe/Amsterdam. Pure functions; the current time is passed in.
+ * Loaded by index.html after vendor/widget-kit.js (global `DailyForecast`) and by the unit tests
+ * with require().
  */
 ((root, factory) => {
-  const api = factory();
-  if (typeof module === "object" && module.exports) module.exports = api;
-  else root.DailyForecast = api;
-})(globalThis, () => {
+  if (typeof module === "object" && module.exports) {
+    module.exports = factory(require("./vendor/widget-kit.js"));
+  } else root.DailyForecast = factory(root.WidgetKit);
+})(globalThis, (/** @type {typeof import("./vendor/widget-kit.js")} */ kit) => {
   /** @typedef {{ date: string | null, min: number | null, max: number | null, rainChance?: number | null, iconUrl?: string | null }} Day */
+  /**
+   * @typedef {object} Row One day as the widget shows it.
+   * @property {string} long
+   * @property {string} short
+   * @property {string | null} iconUrl
+   * @property {string} rain the chance of rain, "" when there is none
+   * @property {string | null} rainTitle
+   * @property {string} min
+   * @property {string} max
+   * @property {{ left: number, right: number } | null} fill
+   */
 
   const DAY_OPTIONS = [3, 5, 7];
   const DEFAULT_DAYS = 5;
   const DAY_MS = 86400000;
+  // Same rule as lib/buienradar.js and the station: keep the three in step.
   const ICON_HOST = "https://cdn.buienradar.nl/";
+  const ERROR_KEYS = {
+    LOCATION_REQUIRED: "common.locationRequired",
+    INVALID_LOCATION: "common.invalidLocation",
+  };
 
   const AMSTERDAM_DATE = new Intl.DateTimeFormat("en-CA", {
     timeZone: "Europe/Amsterdam",
@@ -23,10 +40,19 @@
     day: "2-digit",
   });
 
-  /** The days setting as 3, 5 or 7; 5 for anything else. */
-  const dayCount = (setting) => {
-    const count = Number(setting);
-    return DAY_OPTIONS.includes(count) ? count : DEFAULT_DAYS;
+  /**
+   * The settings as the page uses them: the number of days (3, 5 or 7; 5 for anything else) and
+   * the API query for them.
+   */
+  const readConfig = (settings) => {
+    const count = Number(settings.days);
+    const days = DAY_OPTIONS.includes(count) ? count : DEFAULT_DAYS;
+    const query = new URLSearchParams({
+      latitude: settings.latitude ?? "",
+      longitude: settings.longitude ?? "",
+      days: String(days),
+    });
+    return { days, query: String(query) };
   };
 
   /**
@@ -114,15 +140,77 @@
   /** Icons only load from Buienradar's CDN. */
   const isIconUrl = (url) => typeof url === "string" && url.startsWith(ICON_HOST);
 
-  return {
-    amsterdamDate,
-    dayCount,
-    dayNames,
-    isIconUrl,
-    rainChance,
-    rangeFill,
-    temperature,
-    temperatureBounds,
-    visibleDays,
+  /** @type {Row} */
+  const PLACEHOLDER = {
+    long: "—",
+    short: "—",
+    iconUrl: null,
+    rain: "",
+    rainTitle: null,
+    min: "—",
+    max: "—",
+    fill: null,
   };
+
+  /**
+   * The rows shown before the first answer: one placeholder per day the setting asks for.
+   * @param {{ days: number }} config
+   * @returns {Row[]}
+   */
+  const skeleton = (config) => Array.from({ length: config.days }, () => ({ ...PLACEHOLDER }));
+
+  /**
+   * The days of `data` from today (in Amsterdam, at `now`) on, as rows: names (the translated
+   * `labels` for today and tomorrow), icon, chance of rain and temperatures with their range on
+   * the scale of all days shown.
+   * @param {{ days?: Day[] } | null} data
+   * @param {Date} now
+   * @param {{ days: number }} config
+   * @param {string} language
+   * @param {{ today: string, tomorrow: string }} labels
+   * @returns {Row[]}
+   */
+  const view = (data, now, config, language, labels) => {
+    const today = amsterdamDate(now);
+    const days = visibleDays(data?.days, today, config.days);
+    const bounds = temperatureBounds(days);
+    return days.map((day) => {
+      const [long, short] = dayNames(/** @type {string} */ (day.date), today, language, labels);
+      const rain = rainChance(day.rainChance, language);
+      return {
+        long,
+        short,
+        iconUrl: isIconUrl(day.iconUrl) ? /** @type {string} */ (day.iconUrl) : null,
+        rain: rain ?? "",
+        rainTitle: rain ? "widgets.daily-forecast.rainChance" : null,
+        min: temperature(day.min, language),
+        max: temperature(day.max, language),
+        fill: rangeFill(day, bounds),
+      };
+    });
+  };
+
+  /**
+   * The footer: the place and time of the forecast, or offline since then when the latest load
+   * failed. Null before the first answer.
+   * @param {{ place?: string, updatedAt: string } | null} data
+   * @param {boolean} failed
+   * @param {string} language
+   */
+  const status = (data, failed, language) => {
+    if (!data) return null;
+    const time = kit.formatClock(data.updatedAt, language);
+    if (failed) return { key: "common.offline", tokens: { time } };
+    return { text: data.place ? `${data.place} · ${time}` : time };
+  };
+
+  /**
+   * What a failed load shows: the last forecast marked offline, or the error.
+   * @param {unknown} error
+   * @param {unknown} data the last good answer, or null
+   */
+  const failure = (error, data) =>
+    kit.failureView(error, Boolean(data), ERROR_KEYS, "common.error");
+
+  return { failure, readConfig, skeleton, status, view };
 });
