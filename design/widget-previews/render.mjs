@@ -39,6 +39,7 @@ const APPS = {
   ],
   "com.nielsvanbrakel.widgetbox-layout": ["header", "separator", "spacer"],
   "com.nielsvanbrakel.widgetbox-video": ["video"],
+  "com.nielsvanbrakel.aquarium": ["aquarium"],
 };
 
 const only = new Set(process.argv.slice(2));

@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<?xml-stylesheet href="theme.css" type="text/css" ?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <title>Aquarium widget preview</title>
+  <!-- 4:3 card: a tank with water, sand, plants, a few fish and bubbles, and a coin counter -->
+  <defs>
+    <clipPath id="tank"><rect x="132" y="232" width="760" height="560" rx="44" /></clipPath>
+  </defs>
+  <rect class="card" x="112" y="212" width="800" height="600" rx="64" />
+  <g clip-path="url(#tank)">
+    <rect class="ph" x="132" y="232" width="760" height="560" />
+    <rect class="accent-soft" x="132" y="232" width="760" height="560" />
+    <path
+      class="land"
+      d="M132 792 L132 712 C240 690 330 700 420 716 C520 732 620 700 720 704 C800 708 850 720 892 714 L892 792 Z"
+    />
+    <g class="s-mid" stroke-width="16">
+      <path d="M212 716 C200 650 230 600 214 540" />
+      <path d="M244 716 C252 640 228 590 250 500" />
+      <path d="M276 716 C270 660 292 620 282 570" />
+      <path d="M780 712 C770 640 800 600 786 530" />
+      <path d="M812 712 C822 650 800 610 816 560" />
+    </g>
+    <rect class="mid" x="560" y="672" width="120" height="48" rx="24" />
+  </g>
+  <g class="warm">
+    <ellipse cx="440" cy="430" rx="62" ry="36" />
+    <path d="M500 430 L548 398 L548 462 Z" />
+  </g>
+  <circle class="ink" cx="414" cy="422" r="7" />
+  <g class="accent">
+    <ellipse cx="640" cy="560" rx="44" ry="26" />
+    <path d="M598 560 L564 536 L564 584 Z" />
+    <ellipse cx="350" cy="610" rx="34" ry="20" />
+    <path d="M382 610 L410 592 L410 628 Z" />
+  </g>
+  <g class="on-accent">
+    <circle cx="660" cy="554" r="6" />
+    <circle cx="334" cy="606" r="5" />
+  </g>
+  <g class="s-card" stroke-width="6">
+    <circle cx="396" cy="356" r="12" />
+    <circle cx="380" cy="314" r="9" />
+    <circle cx="392" cy="278" r="7" />
+  </g>
+  <rect class="card-fill" x="172" y="262" width="172" height="56" rx="28" />
+  <circle class="warm" cx="204" cy="290" r="18" />
+  <rect class="ink" x="234" y="282" width="86" height="16" rx="8" />
+</svg>
