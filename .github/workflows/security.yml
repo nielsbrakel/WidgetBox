@@ -5,8 +5,9 @@ name: Security
 # Homey dashboard (docs/decisions.md D-026). `security-ok` aggregates every job.
 on:
   push:
-    branches: [main, dev]
+    branches: [main]
   pull_request:
+    branches: [main]
   schedule:
     # Mondays 04:41 UTC, off the top of the hour.
     - cron: "41 4 * * 1"

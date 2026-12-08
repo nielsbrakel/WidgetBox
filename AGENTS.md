@@ -38,4 +38,5 @@ Chromium) · `pnpm test:bundle` · `pnpm mutation` (Stryker, slow; runs nightly)
 `pnpm sandbox` · `pnpm kit:sync` · `pnpm changeset` · `pnpm lint:fix` · `pnpm format`
 
 Commit messages follow Conventional Commits with the app as scope (`fix(clocks): …`); the
-commit-msg hook checks them. Pull requests target `dev`.
+commit-msg hook checks them. Work is merged into `dev` after `pnpm check` and
+`pnpm test:e2e` pass locally; CI runs only for `main` (D-029).

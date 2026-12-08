@@ -1,9 +1,13 @@
 name: CI
 
+# CI runs for `main` only (D-029): work is merged into `dev` after the same checks pass locally
+# (`pnpm check`, `pnpm test:e2e`), and promoting `dev` to `main` goes through a pull request
+# with the full pipeline.
 on:
   pull_request:
+    branches: [main]
   push:
-    branches: [main, dev]
+    branches: [main]
 
 # Every job declares its own minimal permissions (docs/decisions.md D-011).
 permissions: {}

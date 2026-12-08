@@ -37,7 +37,8 @@ To try an app on a real Homey: `cd apps/com.nielsvanbrakel.widgetbox-clocks && p
    if a widget or the sandbox changed. `pnpm format` fixes Markdown and YAML, `pnpm lint:fix` the
    rest. Mutation tests (`pnpm mutation`) run nightly; run them locally when you change tests or
    logic, narrowed with `--mutate <file>`.
-6. Open a pull request into `dev` and fill in the template.
+6. Merge into `dev` once step 5 passes; CI does not run for `dev`. `dev` goes to `main` through a
+   pull request, where the full pipeline must pass (D-029).
 
 ## Hard rules
 
