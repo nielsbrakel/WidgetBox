@@ -123,6 +123,13 @@ describe("weather-map widget", () => {
     });
   });
 
+  it("passes only listed wind units, also for a value named like an object property", async () => {
+    for (const metricWind of ["constructor", "__proto__", "toString"]) {
+      const { document } = await load({ settings: { latitude: "52", longitude: "5", metricWind } });
+      expect(embedUrl(document).searchParams.get("metricWind")).toBe("default");
+    }
+  });
+
   it("puts the detail on the map location when the detail location is empty or invalid", async () => {
     const { document } = await load({
       settings: { latitude: "52", longitude: "5", detailLatitude: "x", detailLongitude: "4" },
@@ -140,6 +147,8 @@ describe("weather-map widget", () => {
     expect(Homey.ready).toHaveBeenCalledWith({ height: "42.86%" });
     setSetting("aspectRatio", "bogus");
     expect(Homey.setHeight).toHaveBeenCalledWith("56.25%");
+    setSetting("aspectRatio", "constructor");
+    expect(Homey.setHeight).toHaveBeenLastCalledWith("56.25%");
   });
 
   it("asks the Homey for its location only once", async () => {

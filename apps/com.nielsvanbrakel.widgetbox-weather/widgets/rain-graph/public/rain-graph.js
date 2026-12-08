@@ -39,11 +39,14 @@
     hourCycle: "h23",
   });
 
+  /** `map[key]` for one of the map's own keys, else `fallback` (also for "__proto__" and the like). */
+  const lookup = (map, key, fallback) => (Object.hasOwn(map, key) ? map[key] : fallback);
+
   /** The widget height for the aspect ratio setting; 16:9 for an unknown one. */
-  const height = (aspectRatio) => ASPECT_RATIOS[aspectRatio] ?? ASPECT_RATIOS["16:9"];
+  const height = (aspectRatio) => lookup(ASPECT_RATIOS, aspectRatio, ASPECT_RATIOS["16:9"]);
 
   /** The CSS colour of the bars and line; blue for "default" and unknown values. */
-  const accent = (color) => COLORS[color] ?? BLUE;
+  const accent = (color) => lookup(COLORS, color, BLUE);
 
   /** The refresh interval setting (seconds) in ms, at least 5 minutes. */
   const refreshMs = (seconds) => Math.max(Number(seconds) * 1000 || 0, MIN_REFRESH_MS);

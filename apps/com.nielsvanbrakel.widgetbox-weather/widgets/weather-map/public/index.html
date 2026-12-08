@@ -242,7 +242,7 @@
         level: pick(settings.level, OPTIONS.level),
         metricRain: pick(settings.metricRain, OPTIONS.metricRain),
         metricTemp: pick(settings.metricTemp, OPTIONS.metricTemp),
-        metricWind: WIND_UNITS[settings.metricWind] ?? WIND_UNITS.default,
+        metricWind: WIND_UNITS[pick(settings.metricWind, Object.keys(WIND_UNITS))],
         pressure: String(settings.pressure === true),
         marker: String(settings.marker !== false),
         message: String(settings.message !== false),
@@ -260,7 +260,9 @@
       }
 
       function heightFor() {
-        return ASPECT_RATIOS[settings.aspectRatio] ?? ASPECT_RATIOS["16:9"];
+        return Object.hasOwn(ASPECT_RATIOS, settings.aspectRatio)
+          ? ASPECT_RATIOS[settings.aspectRatio]
+          : ASPECT_RATIOS["16:9"];
       }
 
       function showNotice(title, text = "") {

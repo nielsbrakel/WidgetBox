@@ -21,6 +21,8 @@ describe("settings", () => {
     ["2:1", "50%"],
     ["21:9", "56.25%"],
     [undefined, "56.25%"],
+    ["constructor", "56.25%"],
+    ["__proto__", "56.25%"],
   ])("gives the aspect ratio %j a height of %s", (ratio, height) => {
     expect(RainGraph.height(ratio)).toBe(height);
   });
@@ -34,6 +36,8 @@ describe("settings", () => {
     ["default", "var(--homey-color-blue-500, #0099ff)"],
     ["bogus", "var(--homey-color-blue-500, #0099ff)"],
     [undefined, "var(--homey-color-blue-500, #0099ff)"],
+    ["toString", "var(--homey-color-blue-500, #0099ff)"],
+    ["__proto__", "var(--homey-color-blue-500, #0099ff)"],
   ])("draws in the colour %j as %s", (color, css) => {
     expect(RainGraph.accent(color)).toBe(css);
   });
