@@ -4,6 +4,7 @@ import { existsSync, readFileSync, statSync } from "node:fs";
 import { createRequire } from "node:module";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
+import { BRAND } from "../../design/store-images/brand.mjs";
 import { planRelease } from "../../scripts/release-plan.mjs";
 import { allWidgets, flatten, homeyApps, imageSize, ROOT, readJson } from "./workspace.js";
 
@@ -83,6 +84,10 @@ describe("Homey apps: store listing", () => {
       const file = path.join(app.dir, app.compose.images[name]);
       expect(imageSize(file), name).toMatchObject({ width, height });
     }
+  });
+
+  it.each(apps)("$short brand color matches design/store-images/brand.mjs", (app) => {
+    expect(BRAND[app.id]?.color).toBe(app.compose.brandColor);
   });
 
   it.each(apps)("$short brand color is a hex color with at least 3:1 contrast to white", (app) => {

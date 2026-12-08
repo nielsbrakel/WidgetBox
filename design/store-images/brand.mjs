@@ -7,7 +7,9 @@
  * for text accents on dark store images. `theme` is the dashboard mood of the store
  * images: dark for the evening apps (clocks, video), light for the daytime ones.
  *
- * Keep `color` in sync with `brandColor` in each app's `.homeycompose/app.json`.
+ * Keep `color` in sync with `brandColor` in each app's `.homeycompose/app.json`
+ * (tests/repo/apps.test.js checks it). Pocket Aquarium has only a color: its pixel-art
+ * store images are not rendered here, so it needs no glow or theme.
  */
 export const BRAND = {
   "com.nielsvanbrakel.widgetbox-clocks": {
@@ -33,5 +35,9 @@ export const BRAND = {
     color: "#D1401A",
     glow: "#FF8A5C",
     theme: "dark",
+  },
+  "com.nielsvanbrakel.aquarium": {
+    key: "aquarium",
+    color: "#00796B",
   },
 };
