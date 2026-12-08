@@ -42,7 +42,7 @@
   /** Parses "52.1" or "52,1". Returns null when invalid or beyond ±`limit`. */
   const parseCoordinate = (value, limit) => {
     if (isBlank(value)) return null;
-    const number = Number(String(value).trim().replace(",", "."));
+    const number = Number(String(value).replace(",", ".")); // Number() ignores surrounding space
     return Number.isFinite(number) && Math.abs(number) <= limit ? number : null;
   };
 

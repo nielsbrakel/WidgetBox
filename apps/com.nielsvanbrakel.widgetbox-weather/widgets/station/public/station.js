@@ -45,7 +45,7 @@
     return points[Math.round((((Number(degrees) % 360) + 360) % 360) / 45) % 8] ?? "";
   };
 
-  const format = (value, formatter, suffix = "") =>
+  const format = (value, formatter, suffix) =>
     Number.isFinite(value) ? `${formatter.format(value)}${suffix}` : "—";
 
   /**
