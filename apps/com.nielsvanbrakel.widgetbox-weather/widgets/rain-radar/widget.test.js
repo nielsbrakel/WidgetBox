@@ -62,6 +62,67 @@ describe("rain-radar widget", () => {
     expect(images).toHaveLength(3);
   });
 
+  it("asks for the smallest image that is sharp at the width and pixel density", () => {
+    const sizes = [];
+    for (const [width, ratio] of [
+      [200, 1],
+      [300, 1],
+      [300, 2],
+      [500, 2],
+    ]) {
+      images = [];
+      loadWidget(import.meta.dirname, {
+        beforeReady(window) {
+          Object.defineProperty(window.document.body, "clientWidth", { value: width });
+          window.devicePixelRatio = ratio;
+          window.Image = function createImage() {
+            const image = window.document.createElement("img");
+            images.push(image);
+            return image;
+          };
+        },
+      });
+      sizes.push(new URL(images[0].src).searchParams.get("width"));
+    }
+    expect(sizes).toEqual(["256", "512", "768", "768"]);
+    expect(images[0].src).toMatch(
+      /^https:\/\/image\.buienradar\.nl\/2\.0\/image\/single\/RadarMapRainNL\?width=768&height=768&/,
+    );
+  });
+
+  it("shows the loading text, then an error when the first image fails", () => {
+    const { $ } = load();
+    expect($("#message").textContent).toBe("Loading…");
+    images[0].onerror();
+    expect($("#message").textContent).toBe("Could not load weather data. Retrying automatically.");
+    expect($("#offline").hidden).toBe(true);
+  });
+
+  it("describes the radar image once it loaded", () => {
+    const { $ } = load();
+    images[0].onload();
+    expect($("#radar").alt).toBe("Rain radar map of the Netherlands");
+    expect($("#radar").className).toBe("radar");
+  });
+
+  it("waits while hidden and loads again when shown after the interval", async () => {
+    const { document, window } = load();
+    images[0].onload();
+    const setVisibility = (state) => {
+      Object.defineProperty(window.document, "visibilityState", {
+        configurable: true,
+        get: () => state,
+      });
+      document.dispatchEvent(new window.Event("visibilitychange"));
+    };
+    setVisibility("hidden");
+    await vi.advanceTimersByTimeAsync(10 * 60 * 1000);
+    expect(images).toHaveLength(1);
+    setVisibility("visible");
+    await vi.advanceTimersByTimeAsync(0);
+    expect(images).toHaveLength(2);
+  });
+
   it("always shows the credit and opens it in a popup", () => {
     const { $, Homey } = load();
     $("#credit").click();
