@@ -55,6 +55,7 @@
       crypto.randomUUID?.() ??
       `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 10)}`;
     const newStopwatch = () => Stopwatch.createStopwatch(createId());
+    const idOf = (element) => element.closest("[data-id]")?.dataset.id;
 
     // --- Sync with Homey (the source of truth) ---
 
@@ -78,12 +79,11 @@
       if (!target || target.disabled) return;
       homey.hapticFeedback?.();
 
-      const next = Stopwatch.act(
-        stopwatches,
-        target.dataset.action,
-        target.closest("[data-id]")?.dataset.id,
-        { now: now(), config, createId },
-      );
+      const next = Stopwatch.act(stopwatches, target.dataset.action, idOf(target), {
+        now: now(),
+        config,
+        createId,
+      });
       if (!next) return;
       stopwatches = next;
       render();
@@ -96,47 +96,42 @@
     const icon = (name) => `<svg class="icon" aria-hidden="true"><use href="#i-${name}"/></svg>`;
 
     const button = ({ action, icon: iconName, label, variant, disabled }) =>
-      `<button type="button" class="btn ${variant}" data-action="${action}" aria-label="${t(label)}"${
+      `<button type="button" class="btn ${variant}" data-action="${action}" aria-label="${label}"${
         disabled ? " disabled" : ""
       }>${icon(iconName)}</button>`;
 
-    const renderLaps = (sw) => {
-      if (!config.showLaps || sw.laps.length === 0) return "";
-      const format = (ms) => Stopwatch.formatText(ms, config.showMilliseconds);
-      const rows = Stopwatch.lapRows(sw.laps).map(
+    const renderLaps = (laps) => {
+      const rows = laps.map(
         ({ number, split, total, mark }) => `<li class="lap${mark ? ` ${mark}` : ""}">
             <span class="lap-number">${t("lapNumber", { number })}</span>
-            <span class="lap-split">${format(split)}</span>
-            <span class="lap-total">${format(total)}</span>
+            <span class="lap-split">${split}</span>
+            <span class="lap-total">${total}</span>
           </li>`,
       );
       return `<ol class="laps" aria-label="${t("laps")}">${rows.join("")}</ol>`;
     };
 
-    const renderStopwatch = (sw, index) => {
-      const classes = ["item", Stopwatch.isRunning(sw) && "running", sw.isNew && "is-new"].filter(
-        Boolean,
-      );
-      sw.isNew = false;
-      const name = stopwatches.length > 1 ? t("nameNumbered", { number: index + 1 }) : t("name");
-      const actions = Stopwatch.buttons(sw, config, Stopwatch.canRemove(stopwatches, config))
-        .map(button)
+    const renderItem = (item) => {
+      const actions = item.buttons
+        .map((spec) => button({ ...spec, label: t(spec.label) }))
         .join("");
 
-      return `<section class="${classes.join(" ")}" data-id="${sw.id}" aria-label="${name}">
+      return `<section class="${item.classes.join(" ")}" data-id="${item.id}" aria-label="${t(item.name.key, { number: item.name.number })}">
           <div class="row">
             <div class="time" role="timer"><span class="time-main"></span><span class="time-fraction"></span></div>
             <div class="actions">${actions}</div>
           </div>
-          ${renderLaps(sw)}
+          ${item.laps ? renderLaps(item.laps) : ""}
         </section>`;
     };
 
     const render = () => {
-      const addButton = Stopwatch.canAdd(stopwatches, config)
+      const view = Stopwatch.view(stopwatches, config);
+      for (const sw of stopwatches) sw.isNew = false;
+      const addButton = view.canAdd
         ? `<button type="button" class="add" data-action="add">${icon("add")}${t("addStopwatch")}</button>`
         : "";
-      app.innerHTML = `<div class="list">${stopwatches.map(renderStopwatch).join("")}</div>${addButton}`;
+      app.innerHTML = `<div class="list">${view.items.map(renderItem).join("")}</div>${addButton}`;
 
       timeNodes = new Map(
         [...app.querySelectorAll("[data-id]")].map((el) => [
@@ -155,11 +150,9 @@
       for (const sw of stopwatches) {
         const nodes = timeNodes.get(sw.id);
         if (!nodes) continue;
-        const { main, fraction } = Stopwatch.formatParts(Stopwatch.elapsedMs(sw, time));
+        const { main, fraction } = Stopwatch.shownTime(sw, time, config);
         if (nodes.main.textContent !== main) nodes.main.textContent = main;
-        const shownFraction = config.showMilliseconds ? fraction : "";
-        if (nodes.fraction.textContent !== shownFraction)
-          nodes.fraction.textContent = shownFraction;
+        if (nodes.fraction.textContent !== fraction) nodes.fraction.textContent = fraction;
       }
     };
 

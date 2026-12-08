@@ -84,6 +84,31 @@ describe("stopwatch widget", () => {
     expect(widget.$(".lap-total").textContent).toBe("00:06.00");
   });
 
+  it("stops ticking and saves at once while hidden, and catches up when shown", async () => {
+    const widget = await load();
+    let hidden = false;
+    Object.defineProperty(widget.document, "hidden", { configurable: true, get: () => hidden });
+    const visibility = (value) => {
+      hidden = value;
+      widget.document.dispatchEvent(new widget.window.Event("visibilitychange"));
+    };
+    await vi.advanceTimersByTimeAsync(300);
+    click(widget, '[data-action="toggle"]');
+    const saves = () => widget.Homey.api.mock.calls.filter(([method]) => method === "PUT").length;
+    const savesBefore = saves();
+
+    visibility(true);
+    await vi.advanceTimersByTimeAsync(0);
+    expect(saves()).toBe(savesBefore + 1);
+    await vi.advanceTimersByTimeAsync(5000);
+    expect(time(widget)).toBe("00:00.00");
+
+    visibility(false);
+    expect(time(widget)).toBe("00:05.00");
+    await vi.advanceTimersByTimeAsync(100);
+    expect(time(widget)).toBe("00:05.10");
+  });
+
   it("adds and removes stopwatches up to the maximum", async () => {
     const widget = await load({ settings: { maxStopwatches: 2 } });
     click(widget, ".add");

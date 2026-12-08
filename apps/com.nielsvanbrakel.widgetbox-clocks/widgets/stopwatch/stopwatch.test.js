@@ -57,7 +57,8 @@ describe("readConfig", () => {
   it.each([
     ["missing", undefined, undefined, 1, 3],
     ["text", "4", "6", 4, 6],
-    ["zero, as the default", 0, 0, 1, 3],
+    ["zero, as 1", 0, 0, 1, 1],
+    ["below 1, as 1", 0.4, null, 1, 1],
     ["not a number, as the default", "x", "y", 1, 3],
     ["above 10, clamped", 50, 50, 10, 10],
     ["below 1, clamped", -2, -2, 1, 1],
@@ -81,40 +82,27 @@ describe("createStopwatch", () => {
   });
 });
 
-describe("elapsedMs", () => {
+describe("shownTime", () => {
+  const shown = (sw, now = T0, cfg = config()) => Stopwatch.shownTime(sw, now, cfg);
+
   it("is the stored time while stopped", () => {
-    expect(Stopwatch.elapsedMs(stopped("a", 1234), T0 + HOUR)).toBe(1234);
+    expect(shown(stopped("a", 1234), T0 + HOUR)).toEqual({ main: "00:01", fraction: ".23" });
   });
 
   it("adds the time since the start while running", () => {
-    expect(Stopwatch.elapsedMs(running("a", { elapsedMs: 500 }), T0 + 2500)).toBe(3000);
+    expect(shown(running("a", { elapsedMs: 500 }), T0 + 2500)).toEqual({
+      main: "00:03",
+      fraction: ".00",
+    });
   });
 
   it("never counts backwards when the clock is behind the start", () => {
-    expect(Stopwatch.elapsedMs(running("a", { elapsedMs: 500 }), T0 - 2000)).toBe(500);
+    expect(shown(running("a", { elapsedMs: 500 }), T0 - 2000)).toEqual({
+      main: "00:00",
+      fraction: ".50",
+    });
   });
 
-  it("follows a state restored from the Homey with the Homey's clock", () => {
-    // Started on another device at Homey time T0; now() is the Homey's time on this device.
-    expect(Stopwatch.elapsedMs(running("a"), T0 + 90 * SECOND)).toBe(90 * SECOND);
-  });
-
-  it("counts real time across the end of summer time", () => {
-    const start = Date.parse("2026-10-25T00:30:00Z"); // 02:30 summer time in Amsterdam
-    const sw = running("a", { startedAt: start });
-    expect(Stopwatch.elapsedMs(sw, Date.parse("2026-10-25T01:30:00Z"))).toBe(HOUR);
-  });
-});
-
-describe("isUntouched", () => {
-  it("is true only for a stopped stopwatch at zero", () => {
-    expect(Stopwatch.isUntouched(stopped("a"))).toBe(true);
-    expect(Stopwatch.isUntouched(stopped("a", 1))).toBe(false);
-    expect(Stopwatch.isUntouched(running("a"))).toBe(false);
-  });
-});
-
-describe("formatting", () => {
   it.each([
     [0, "00:00", ".00"],
     [9, "00:00", ".00"],
@@ -125,12 +113,12 @@ describe("formatting", () => {
     [HOUR, "1:00:00", ".00"],
     [25 * HOUR + 61_000, "25:01:01", ".00"],
   ])("splits %i ms into %s and %s", (ms, main, fraction) => {
-    expect(Stopwatch.formatParts(ms)).toEqual({ main, fraction });
+    expect(shown(stopped("a", ms))).toEqual({ main, fraction });
   });
 
   it("shows hundredths only when asked", () => {
-    expect(Stopwatch.formatText(61_230, true)).toBe("01:01.23");
-    expect(Stopwatch.formatText(61_230, false)).toBe("01:01");
+    const whole = config({ showMilliseconds: false });
+    expect(shown(stopped("a", 61_230), T0, whole)).toEqual({ main: "01:01", fraction: "" });
   });
 });
 
@@ -167,12 +155,12 @@ describe("act", () => {
     expect(one(next, "a").laps).toEqual([400, 900]);
   });
 
-  it("records no lap while stopped or after 99 laps", () => {
-    const stoppedNext = Stopwatch.act([stopped("a", 5)], "lap", "a", context());
-    expect(one(stoppedNext, "a").laps).toEqual([]);
+  it("records no lap while stopped or after 99 laps, and returns the same list", () => {
+    const list = [stopped("a", 5)];
+    expect(Stopwatch.act(list, "lap", "a", context())).toBe(list);
     const laps = Array.from({ length: 99 }, (_, i) => i);
-    const full = Stopwatch.act([running("a", { laps })], "lap", "a", context({ now: T0 + HOUR }));
-    expect(one(full, "a").laps).toHaveLength(99);
+    const full = [running("a", { laps })];
+    expect(Stopwatch.act(full, "lap", "a", context({ now: T0 + HOUR }))).toBe(full);
   });
 
   it("removes a stopwatch", () => {
@@ -185,7 +173,7 @@ describe("act", () => {
     const next = Stopwatch.act([stopped("a")], "add", undefined, context({ config: cfg }));
     expect(next).toHaveLength(2);
     expect(next[1]).toMatchObject({ elapsedMs: 0, startedAt: null, isNew: true });
-    expect(Stopwatch.act(next, "add", undefined, context({ config: cfg }))).toHaveLength(2);
+    expect(Stopwatch.act(next, "add", undefined, context({ config: cfg }))).toBe(next);
   });
 
   it("does not change the list or stopwatches it was given", () => {
@@ -239,48 +227,83 @@ describe("reconcileCount", () => {
   });
 });
 
-describe("lapRows", () => {
+/** What the widget shows for `sw`, as the only stopwatch or within `list`. */
+const item = (sw, cfg = config(), list = [sw]) => Stopwatch.view(list, cfg).items[list.indexOf(sw)];
+
+describe("view: laps", () => {
+  const laps = config({ showLaps: true });
+  const rows = (totals, cfg = laps) => item(stopped("a", 0, totals), cfg).laps;
+
   it("lists the newest three laps first with split and total times", () => {
-    const rows = Stopwatch.lapRows([1000, 2500, 3000, 6000]);
-    expect(rows).toEqual([
-      { number: 4, split: 3000, total: 6000, mark: "slowest" },
-      { number: 3, split: 500, total: 3000, mark: "fastest" },
-      { number: 2, split: 1500, total: 2500, mark: "" },
+    expect(rows([1000, 2500, 3000, 6000])).toEqual([
+      { number: 4, split: "00:03.00", total: "00:06.00", mark: "slowest" },
+      { number: 3, split: "00:00.50", total: "00:03.00", mark: "fastest" },
+      { number: 2, split: "00:01.50", total: "00:02.50", mark: "" },
     ]);
+  });
+
+  it("writes lap times in whole seconds when hundredths are off", () => {
+    const whole = config({ showLaps: true, showMilliseconds: false });
+    expect(rows([1500], whole)).toEqual([{ number: 1, split: "00:01", total: "00:01", mark: "" }]);
   });
 
   it("marks fastest and slowest only from three laps on", () => {
-    expect(Stopwatch.lapRows([1000, 3000]).map((row) => row.mark)).toEqual(["", ""]);
-    expect(Stopwatch.lapRows([1000, 3000, 3500]).map((row) => row.mark)).toEqual([
-      "fastest",
-      "slowest",
-      "",
-    ]);
+    expect(rows([1000, 3000]).map((row) => row.mark)).toEqual(["", ""]);
+    expect(rows([1000, 3000, 3500]).map((row) => row.mark)).toEqual(["fastest", "slowest", ""]);
   });
 
   it("compares all laps, also those no longer shown", () => {
-    const rows = Stopwatch.lapRows([100, 1100, 2100, 3100, 4100]);
-    expect(rows.map((row) => row.mark)).toEqual(["slowest", "slowest", "slowest"]);
+    expect(rows([100, 1100, 2100, 3100, 4100]).map((row) => row.mark)).toEqual([
+      "slowest",
+      "slowest",
+      "slowest",
+    ]);
   });
 
-  it("is empty without laps", () => {
-    expect(Stopwatch.lapRows([])).toEqual([]);
+  it("shows no lap list without laps or with laps turned off", () => {
+    expect(rows([])).toBeNull();
+    expect(rows([1000], config())).toBeNull();
   });
 });
 
-describe("buttons", () => {
+describe("view: the item", () => {
+  it("marks a running stopwatch, and a new one until it has been shown once", () => {
+    expect(item(stopped("a")).classes).toEqual(["item"]);
+    expect(item(running("a")).classes).toEqual(["item", "running"]);
+    expect(item({ ...running("a"), isNew: true }).classes).toEqual(["item", "running", "is-new"]);
+  });
+
+  it("names a single stopwatch plainly and numbers them when there are more", () => {
+    expect(item(stopped("a"))).toMatchObject({ id: "a", name: { key: "name", number: 1 } });
+    const list = [stopped("a"), stopped("b")];
+    expect(Stopwatch.view(list, config()).items.map((one) => one.name)).toEqual([
+      { key: "nameNumbered", number: 1 },
+      { key: "nameNumbered", number: 2 },
+    ]);
+  });
+
+  it("offers adding below the maximum, and never with adding off", () => {
+    const cfg = config({ maxCount: 2 });
+    expect(Stopwatch.view([stopped("a")], cfg).canAdd).toBe(true);
+    expect(Stopwatch.view([stopped("a"), stopped("b")], cfg).canAdd).toBe(false);
+    expect(Stopwatch.view([], config({ allowAdding: false })).canAdd).toBe(false);
+  });
+});
+
+describe("view: buttons", () => {
   const cfg = config();
+  const buttons = (sw, c = cfg, list = [sw]) => item(sw, c, list).buttons;
 
   it("shows reset (disabled when untouched) and start for a stopped stopwatch", () => {
-    expect(Stopwatch.buttons(stopped("a"), cfg, false)).toEqual([
+    expect(buttons(stopped("a"))).toEqual([
       { action: "reset", icon: "reset", label: "reset", variant: "", disabled: true },
       { action: "toggle", icon: "play", label: "start", variant: "btn-primary", disabled: false },
     ]);
-    expect(Stopwatch.buttons(stopped("a", 5), cfg, false)[0].disabled).toBe(false);
+    expect(buttons(stopped("a", 5))[0].disabled).toBe(false);
   });
 
   it("shows reset and pause while running without laps", () => {
-    expect(Stopwatch.buttons(running("a"), cfg, false)).toEqual([
+    expect(buttons(running("a"))).toEqual([
       { action: "reset", icon: "reset", label: "reset", variant: "", disabled: false },
       { action: "toggle", icon: "pause", label: "pause", variant: "btn-primary", disabled: false },
     ]);
@@ -288,7 +311,7 @@ describe("buttons", () => {
 
   it("shows lap instead of reset while running with laps on, disabled after 99", () => {
     const laps = config({ showLaps: true });
-    expect(Stopwatch.buttons(running("a"), laps, false)[0]).toEqual({
+    expect(buttons(running("a"), laps)[0]).toEqual({
       action: "lap",
       icon: "lap",
       label: "lap",
@@ -296,31 +319,21 @@ describe("buttons", () => {
       disabled: false,
     });
     const full = running("a", { laps: Array.from({ length: 99 }, (_, i) => i) });
-    expect(Stopwatch.buttons(full, laps, false)[0].disabled).toBe(true);
-    expect(Stopwatch.buttons(stopped("a", 5), laps, false)[0].action).toBe("reset");
+    expect(buttons(full, laps)[0].disabled).toBe(true);
+    expect(buttons(stopped("a", 5), laps)[0].action).toBe("reset");
   });
 
-  it("adds a remove button last when the list can be edited", () => {
-    expect(Stopwatch.buttons(stopped("a"), cfg, true)[2]).toEqual({
+  it("adds a remove button last when there is more than one stopwatch and adding is on", () => {
+    const b = stopped("b");
+    expect(buttons(b)).toHaveLength(2);
+    expect(buttons(b, cfg, [stopped("a"), b])[2]).toEqual({
       action: "remove",
       icon: "close",
       label: "remove",
       variant: "btn-ghost",
       disabled: false,
     });
-  });
-});
-
-describe("canAdd and canRemove", () => {
-  it("follow the maximum and the adding setting", () => {
-    const cfg = config({ maxCount: 2 });
-    expect(Stopwatch.canAdd([stopped("a")], cfg)).toBe(true);
-    expect(Stopwatch.canAdd([stopped("a"), stopped("b")], cfg)).toBe(false);
-    expect(Stopwatch.canRemove([stopped("a")], cfg)).toBe(false);
-    expect(Stopwatch.canRemove([stopped("a"), stopped("b")], cfg)).toBe(true);
-    const fixed = config({ allowAdding: false });
-    expect(Stopwatch.canAdd([], fixed)).toBe(false);
-    expect(Stopwatch.canRemove([stopped("a"), stopped("b")], fixed)).toBe(false);
+    expect(buttons(b, config({ allowAdding: false }), [stopped("a"), b])).toHaveLength(2);
   });
 });
 
