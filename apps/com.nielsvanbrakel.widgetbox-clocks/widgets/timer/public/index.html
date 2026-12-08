@@ -45,14 +45,14 @@
 
     let homey = null;
     let widgetId = null;
-    let config = {};
     let settings = {};
+    let config = {};
     let timers = [];
     let sync = null;
     let tickTimeout = null;
     let lastHeight = 0;
     let audioContext = null;
-    const alerted = new Set();
+    let alerted = [];
     const repeat = { delay: null, interval: null };
 
     /** Translates a key; `{name}` placeholders are filled in here so it works with any runtime. */
@@ -61,15 +61,11 @@
         .__(`widgets.timer.${key}`)
         .replace(/\{(\w+)\}/g, (match, name) => String(tokens[name] ?? match));
     const now = () => sync.now();
-    const pad = (n) => String(n).padStart(2, "0");
     const createId = () =>
       crypto.randomUUID?.() ??
       `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 10)}`;
     const newTimer = () => Timer.createTimer(createId(), config);
-    const findTimer = (element) => {
-      const id = element.closest("[data-id]")?.dataset.id;
-      return timers.find((timer) => timer.id === id);
-    };
+    const idOf = (element) => element.closest("[data-id]")?.dataset.id;
 
     // --- Sync with Homey (the source of truth) ---
 
@@ -116,13 +112,13 @@
       }
     };
 
-    /** Alerts once per finished run, and only when it finished just now (not on a later wake). */
-    const alertIfJustFinished = (timer) => {
-      const key = Timer.alertKey(timer);
-      if (alerted.has(key) || !Timer.justFinished(timer, now())) return;
-      alerted.add(key);
-      navigator.vibrate?.([300, 150, 300, 150, 300]);
-      beep();
+    const alertFinished = () => {
+      const result = Timer.alerts(alerted, timers, now());
+      alerted = result.seen;
+      for (let i = 0; i < result.alerts; i++) {
+        navigator.vibrate?.([300, 150, 300, 150, 300]);
+        beep();
+      }
     };
 
     // --- Input ---
@@ -137,11 +133,7 @@
         if (event.detail === 0) stepDuration(target);
         return;
       }
-      const next = Timer.act(timers, action, findTimer(target)?.id, {
-        now: now(),
-        config,
-        createId,
-      });
+      const next = Timer.act(timers, action, idOf(target), { now: now(), config, createId });
       if (!next) return;
 
       homey.hapticFeedback?.();
@@ -154,7 +146,8 @@
 
     /** Tap or hold a stepper button; no swiping or dragging (D-018). */
     const stepDuration = (stepButton) => {
-      const timer = findTimer(stepButton);
+      const id = idOf(stepButton);
+      const timer = timers.find((candidate) => candidate.id === id);
       const stepped =
         timer && Timer.step(timer, stepButton.dataset.field, Number(stepButton.dataset.delta));
       if (!stepped) return;
@@ -189,9 +182,8 @@
         disabled ? " disabled" : ""
       }>${icon(iconName)}</button>`;
 
-    const renderStepper = (timer) => {
-      const values = Timer.unitValues(timer.durationMs);
-      const units = Timer.UNITS.map(({ field }) => {
+    const renderStepper = ({ units }) => {
+      const columns = units.map(({ field, value }) => {
         const label = t(field);
         const step = (delta, iconName, key) =>
           button(
@@ -205,45 +197,36 @@
           );
         return `<div class="unit" role="group" aria-label="${label}">
             ${step(1, "up", "increase")}
-            <span class="unit-value" data-field="${field}">${pad(values[field])}</span>
+            <span class="unit-value" data-field="${field}">${value}</span>
             <span class="unit-label">${t(`${field}Short`)}</span>
             ${step(-1, "down", "decrease")}
           </div>`;
       });
-      return `<div class="stepper">${units.join('<span class="separator">:</span>')}</div>`;
+      return `<div class="stepper">${columns.join('<span class="separator">:</span>')}</div>`;
     };
 
     const updateStepper = (timer) => {
-      const item = app.querySelector(`[data-id="${timer.id}"]`);
-      if (!item) return;
-      const values = Timer.unitValues(timer.durationMs);
-      for (const { field } of Timer.UNITS) {
-        item.querySelector(`.unit-value[data-field="${field}"]`).textContent = pad(values[field]);
+      const element = app.querySelector(`[data-id="${timer.id}"]`);
+      if (!element) return;
+      const { units, startDisabled } = Timer.stepper(timer);
+      for (const { field, value } of units) {
+        element.querySelector(`.unit-value[data-field="${field}"]`).textContent = value;
       }
-      item.querySelector('[data-action="toggle"]').disabled = timer.durationMs === 0;
+      element.querySelector('[data-action="toggle"]').disabled = startDisabled;
     };
 
-    const renderTimer = (timer, index) => {
-      const time = now();
-      const finished = Timer.isFinished(timer, time);
-      const classes = ["item", finished && "finished", timer.isNew && "is-new"].filter(Boolean);
-      timer.isNew = false;
-      const name = timers.length > 1 ? t("nameNumbered", { number: index + 1 }) : t("name");
-
-      const display =
-        timer.status === "idle"
-          ? renderStepper(timer)
-          : `${finished ? `<div class="status">${t("timeUp")}</div>` : ""}
-               <div class="countdown" role="timer">${Timer.countdownText(timer, time)}</div>`;
+    const renderItem = (item) => {
+      const display = item.stepper
+        ? renderStepper(item.stepper)
+        : `${item.finished ? `<div class="status">${t("timeUp")}</div>` : ""}
+               <div class="countdown" role="timer">${item.countdown}</div>`;
       const progress =
-        timer.status === "idle" || finished
-          ? ""
-          : '<div class="progress" aria-hidden="true"></div>';
-      const actions = Timer.buttons(timer, time, Timer.canRemove(timers, config))
+        item.progress === null ? "" : '<div class="progress" aria-hidden="true"></div>';
+      const actions = item.buttons
         .map((spec) => button({ ...spec, label: t(spec.label) }))
         .join("");
 
-      return `<section class="${classes.join(" ")}" data-id="${timer.id}" aria-label="${name}">
+      return `<section class="${item.classes.join(" ")}" data-id="${item.id}" aria-label="${t(item.name.key, { number: item.name.number })}">
           <div class="row">
             <div class="display">${display}</div>
             <div class="actions">${actions}</div>
@@ -254,29 +237,29 @@
 
     const render = () => {
       stopRepeat();
-      const addButton = Timer.canAdd(timers, config)
+      const view = Timer.view(timers, now(), config);
+      for (const timer of timers) timer.isNew = false;
+      const addButton = view.canAdd
         ? `<button type="button" class="add" data-action="add">${icon("add")}${t("addTimer")}</button>`
         : "";
-      app.innerHTML = `<div class="list">${timers.map(renderTimer).join("")}</div>${addButton}`;
+      app.innerHTML = `<div class="list">${view.items.map(renderItem).join("")}</div>${addButton}`;
       updateCountdowns();
     };
 
-    /** Updates countdown texts and progress bars; re-renders when a timer has just finished. */
+    /** Updates countdown texts and progress bars; re-renders when an item's layout changed. */
     const updateCountdowns = () => {
-      const time = now();
-      for (const timer of timers) {
-        if (timer.status === "idle") continue;
-        const item = app.querySelector(`[data-id="${timer.id}"]`);
-        if (!item) continue;
-        if (Timer.isFinished(timer, time) !== item.classList.contains("finished")) {
+      for (const item of Timer.view(timers, now(), config).items) {
+        if (item.countdown === null) continue;
+        const element = app.querySelector(`[data-id="${item.id}"]`);
+        if (!element) continue;
+        if (item.finished !== element.classList.contains("finished")) {
           render();
           return;
         }
-        const countdown = item.querySelector(".countdown");
-        const text = Timer.countdownText(timer, time);
-        if (countdown.textContent !== text) countdown.textContent = text;
-        const bar = item.querySelector(".progress");
-        if (bar) bar.style.transform = `scaleX(${Timer.progress(timer, time).toFixed(4)})`;
+        const countdown = element.querySelector(".countdown");
+        if (countdown.textContent !== item.countdown) countdown.textContent = item.countdown;
+        const bar = element.querySelector(".progress");
+        if (bar) bar.style.transform = `scaleX(${item.progress})`;
       }
     };
 
@@ -288,7 +271,7 @@
       if (document.hidden) return;
 
       updateCountdowns();
-      for (const timer of timers) alertIfJustFinished(timer);
+      alertFinished();
 
       const delay = Timer.nextTickDelay(timers, now());
       if (delay !== null) tickTimeout = setTimeout(tick, delay);
@@ -345,10 +328,7 @@
 
       updateNarrow();
       render();
-      // Timers that finished while nobody was watching are shown as finished without an alert.
-      for (const timer of timers) {
-        if (Timer.isFinished(timer, now())) alerted.add(Timer.alertKey(timer));
-      }
+      alerted = Timer.alerts(null, timers, now()).seen;
       tick();
       if (timers !== before) sync.saveSoon();
 

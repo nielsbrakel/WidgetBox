@@ -118,6 +118,49 @@ describe("timer widget", () => {
     expect(up.getAttribute("aria-label")).toBe("More minutes");
   });
 
+  it("repeats a held stepper button until it is let go", async () => {
+    const widget = await load();
+    const up = widget.$('[data-action="step"][data-field="minutes"][data-delta="1"]');
+    const minutes = () => widget.$('.unit-value[data-field="minutes"]').textContent;
+    up.dispatchEvent(new widget.window.MouseEvent("pointerdown", { bubbles: true, button: 0 }));
+    expect(minutes()).toBe("06");
+    await vi.advanceTimersByTimeAsync(399);
+    expect(minutes()).toBe("06");
+    await vi.advanceTimersByTimeAsync(1 + 2 * 110);
+    expect(minutes()).toBe("08");
+
+    widget.window.dispatchEvent(new widget.window.Event("pointerup"));
+    await vi.advanceTimersByTimeAsync(1000);
+    expect(minutes()).toBe("08");
+    await vi.advanceTimersByTimeAsync(400);
+    expect(widget.Homey.api.mock.calls.at(-1)[2].items[0].durationMs).toBe(8 * 60000);
+  });
+
+  it("stops ticking and saves at once while hidden, and catches up when shown", async () => {
+    const widget = await load();
+    let hidden = false;
+    Object.defineProperty(widget.document, "hidden", { configurable: true, get: () => hidden });
+    const visibility = (value) => {
+      hidden = value;
+      widget.document.dispatchEvent(new widget.window.Event("visibilitychange"));
+    };
+    await vi.advanceTimersByTimeAsync(400);
+    click(widget, '[data-action="toggle"]');
+    const saves = () => widget.Homey.api.mock.calls.filter(([method]) => method === "PUT").length;
+    const savesBefore = saves();
+
+    visibility(true);
+    await vi.advanceTimersByTimeAsync(0);
+    expect(saves()).toBe(savesBefore + 1);
+    await vi.advanceTimersByTimeAsync(5000);
+    expect(widget.$(".countdown").textContent).toBe("05:00");
+
+    visibility(false);
+    expect(widget.$(".countdown").textContent).toBe("04:55");
+    await vi.advanceTimersByTimeAsync(1010);
+    expect(widget.$(".countdown").textContent).toBe("04:54");
+  });
+
   it("adds and removes timers up to the maximum", async () => {
     const widget = await load({ settings: { maxTimers: 2 } });
     click(widget, ".add");

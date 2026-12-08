@@ -67,6 +67,7 @@ body {
   background: var(--danger);
   opacity: 0.12;
   pointer-events: none;
+  /* 30 pulses of 2 s: a finished timer pulses for a minute, then stays red. */
   animation: pulse 2s ease-in-out 30;
 }
 
@@ -125,6 +126,7 @@ body {
   text-align: center;
 }
 
+/* The stepper fits in 170 px, so it keeps one row down to the narrow layout (NARROW_WIDTH). */
 .stepper {
   display: flex;
   align-items: center;

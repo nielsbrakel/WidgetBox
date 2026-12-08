@@ -85,6 +85,21 @@ describe("readConfig", () => {
     });
   });
 
+  it.each([
+    ["missing", undefined, undefined, 1, 3],
+    ["text", "4", "6", 4, 6],
+    ["zero, as 1", 0, 0, 1, 1],
+    ["below 1, as 1", 0.4, -2, 1, 1],
+    ["not a number, as the default", "x", "y", 1, 3],
+    ["above 10, clamped", 50, 50, 10, 10],
+    ["fractions, rounded", 1.6, 2.4, 2, 2],
+  ])("reads counts that are %s", (_, initialTimers, maxTimers, initialCount, maxCount) => {
+    expect(Timer.readConfig({ initialTimers, maxTimers })).toMatchObject({
+      initialCount,
+      maxCount,
+    });
+  });
+
   it("keeps the timer counts between 1 and 10", () => {
     expect(Timer.readConfig({ initialTimers: 0, maxTimers: 50 })).toMatchObject({
       initialCount: 1,
@@ -110,55 +125,43 @@ describe("createTimer", () => {
   });
 });
 
-describe("remaining time", () => {
-  it("is the stored remaining time while idle or paused", () => {
-    expect(Timer.remainingMs(idle("a"), T0 + HOUR)).toBe(5 * MINUTE);
-    expect(Timer.remainingMs(paused("a", 42 * SECOND), T0 + HOUR)).toBe(42 * SECOND);
+/** What the widget shows for `timer` at `now`, as the only timer or within `list`. */
+const shown = (timer, now = T0, list = [timer], cfg = config()) =>
+  Timer.view(list, now, cfg).items[list.indexOf(timer)];
+
+describe("view: the countdown", () => {
+  it("shows a paused timer's stored remaining time", () => {
+    expect(shown(paused("a", 42 * SECOND), T0 + HOUR).countdown).toBe("00:42");
   });
 
   it("counts down from the start while running", () => {
-    expect(Timer.remainingMs(running("a"), T0 + 61 * SECOND)).toBe(5 * MINUTE - 61 * SECOND);
+    expect(shown(running("a"), T0 + 61 * SECOND).countdown).toBe("03:59");
   });
 
-  it("goes negative once a running timer has passed zero (overtime)", () => {
-    expect(Timer.remainingMs(running("a"), T0 + 6 * MINUTE)).toBe(-MINUTE);
+  it("rounds up while counting down, so it never shows 00:00 before the end", () => {
+    expect(shown(running("a"), T0 + 1).countdown).toBe("05:00");
+    expect(shown(running("a"), T0 + 1000).countdown).toBe("04:59");
+    expect(shown(running("a"), T0 + 5 * MINUTE - 1).countdown).toBe("00:01");
+  });
+
+  it("shows the overtime with a minus sign once time is up", () => {
+    expect(shown(running("a"), T0 + 5 * MINUTE).countdown).toBe("−00:00");
+    expect(shown(running("a"), T0 + 5 * MINUTE + 999).countdown).toBe("−00:00");
+    expect(shown(running("a"), T0 + 6 * MINUTE + 5 * SECOND).countdown).toBe("−01:05");
   });
 
   it("never counts more than the remaining time when the clock is behind the start", () => {
     // Homey's clock jitters between devices: a start a little in the future must not add time.
-    expect(Timer.remainingMs(running("a"), T0 - 2 * SECOND)).toBe(5 * MINUTE);
+    expect(shown(running("a"), T0 - 2 * SECOND).countdown).toBe("05:00");
   });
 
-  it("counts real time across a change to or from summer time", () => {
-    const start = Date.parse("2026-10-25T00:30:00Z"); // 02:30 summer time in Amsterdam
-    const timer = running("a", { durationMs: HOUR, startedAt: start });
-    // 02:30 winter time again, an hour later on the wall clock that read the same.
-    expect(Timer.remainingMs(timer, Date.parse("2026-10-25T01:30:00Z"))).toBe(0);
+  it("counts only while the status is running, whatever else the item holds", () => {
+    const stray = { ...paused("a", 42 * SECOND), startedAt: T0 };
+    expect(shown(stray, T0 + 10 * SECOND).countdown).toBe("00:42");
+    expect(shown(stray, T0 + HOUR).finished).toBe(false);
   });
 
-  it("follows a state restored from the Homey with the Homey's clock, not the device's", () => {
-    // Started on another device at Homey time T0; this device's clock is 30 s behind, so the
-    // wiring passes now() = Date.now() + offset, which is what is counted.
-    const timer = running("a", { durationMs: MINUTE });
-    const homeyNow = T0 + 20 * SECOND;
-    expect(Timer.remainingMs(timer, homeyNow)).toBe(40 * SECOND);
-    expect(Timer.countdownText(timer, homeyNow)).toBe("00:40");
-  });
-});
-
-describe("isFinished", () => {
-  it("is true for a running timer at or past zero, and never for idle or paused ones", () => {
-    expect(Timer.isFinished(running("a"), T0 + 5 * MINUTE - 1)).toBe(false);
-    expect(Timer.isFinished(running("a"), T0 + 5 * MINUTE)).toBe(true);
-    expect(Timer.isFinished(running("a"), T0 + HOUR)).toBe(true);
-    expect(Timer.isFinished(paused("a", 0), T0 + HOUR)).toBe(false);
-    expect(Timer.isFinished(idle("a", 0), T0 + HOUR)).toBe(false);
-  });
-});
-
-describe("formatSeconds", () => {
   it.each([
-    [0, "00:00"],
     [9, "00:09"],
     [59, "00:59"],
     [60, "01:00"],
@@ -166,48 +169,93 @@ describe("formatSeconds", () => {
     [3600, "1:00:00"],
     [3661, "1:01:01"],
     [86399, "23:59:59"],
-  ])("shows %i seconds as %s", (seconds, text) => {
-    expect(Timer.formatSeconds(seconds)).toBe(text);
+  ])("writes %i seconds as %s", (seconds, text) => {
+    expect(shown(paused("a", seconds * SECOND, 24 * HOUR)).countdown).toBe(text);
+  });
+
+  it("has no countdown for an idle timer, which shows the stepper", () => {
+    const item = shown(idle("a"));
+    expect(item.countdown).toBeNull();
+    expect(item.stepper).toEqual(Timer.stepper(idle("a")));
+    expect(shown(paused("a", MINUTE)).stepper).toBeNull();
   });
 });
 
-describe("countdownText", () => {
-  it("rounds up while counting down, so it never shows 00:00 before the end", () => {
-    expect(Timer.countdownText(running("a"), T0 + 1)).toBe("05:00");
-    expect(Timer.countdownText(running("a"), T0 + 1000)).toBe("04:59");
-    expect(Timer.countdownText(running("a"), T0 + 5 * MINUTE - 1)).toBe("00:01");
+describe("view: finished", () => {
+  it("is a running timer at or past zero, never an idle or paused one", () => {
+    expect(shown(running("a"), T0 + 5 * MINUTE - 1).finished).toBe(false);
+    expect(shown(running("a"), T0 + 5 * MINUTE).finished).toBe(true);
+    expect(shown(running("a"), T0 + HOUR).finished).toBe(true);
+    expect(shown(paused("a", 0), T0 + HOUR).finished).toBe(false);
+    expect(shown(idle("a", 0), T0 + HOUR).finished).toBe(false);
   });
 
-  it("shows the overtime with a minus sign once time is up", () => {
-    expect(Timer.countdownText(running("a"), T0 + 5 * MINUTE)).toBe("−00:00");
-    expect(Timer.countdownText(running("a"), T0 + 5 * MINUTE + 999)).toBe("−00:00");
-    expect(Timer.countdownText(running("a"), T0 + 6 * MINUTE + 5 * SECOND)).toBe("−01:05");
-  });
-
-  it("shows a paused timer's remaining time", () => {
-    expect(Timer.countdownText(paused("a", HOUR + 1), T0)).toBe("1:00:01");
+  it("marks the item finished, and new until it has been shown once", () => {
+    expect(shown(running("a"), T0).classes).toEqual(["item"]);
+    expect(shown(running("a"), T0 + HOUR).classes).toEqual(["item", "finished"]);
+    expect(shown({ ...running("a"), isNew: true }, T0 + HOUR).classes).toEqual([
+      "item",
+      "finished",
+      "is-new",
+    ]);
   });
 });
 
-describe("progress", () => {
-  it("is the fraction of the duration left, from 1 down to 0", () => {
-    expect(Timer.progress(running("a"), T0)).toBe(1);
-    expect(Timer.progress(running("a", { durationMs: 4 * SECOND }), T0 + SECOND)).toBe(0.75);
-    expect(Timer.progress(running("a"), T0 + HOUR)).toBe(0);
+describe("view: the progress bar", () => {
+  it("is the part of the duration left, as a scale from 1 down", () => {
+    expect(shown(running("a"), T0).progress).toBe("1.0000");
+    expect(shown(running("a", { durationMs: 4 * SECOND }), T0 + SECOND).progress).toBe("0.7500");
+    expect(shown(running("a", { durationMs: 3 * SECOND }), T0 + SECOND).progress).toBe("0.6667");
+    expect(shown(paused("a", MINUTE), T0).progress).toBe("0.2000");
   });
 
   it("is 0 for a timer without a duration", () => {
-    expect(Timer.progress(paused("a", 0, 0), T0)).toBe(0);
+    expect(shown(paused("a", 0, 0), T0).progress).toBe("0.0000");
+  });
+
+  it("is not there while idle or once time is up", () => {
+    expect(shown(idle("a"), T0).progress).toBeNull();
+    expect(shown(running("a"), T0 + HOUR).progress).toBeNull();
   });
 });
 
-describe("unitValues and step", () => {
-  it("splits a duration into the stepper's hours, minutes and seconds", () => {
-    expect(Timer.unitValues(HOUR + 2 * MINUTE + 3 * SECOND)).toEqual({
-      hours: 1,
-      minutes: 2,
-      seconds: 3,
+describe("view: names and the list", () => {
+  it("names a single timer plainly and numbers them when there are more", () => {
+    expect(shown(idle("a")).name).toEqual({ key: "name", number: 1 });
+    const list = [idle("a"), idle("b")];
+    expect(Timer.view(list, T0, config()).items.map((item) => item.name)).toEqual([
+      { key: "nameNumbered", number: 1 },
+      { key: "nameNumbered", number: 2 },
+    ]);
+  });
+
+  it("gives each item its timer's id", () => {
+    expect(shown(idle("a")).id).toBe("a");
+  });
+
+  it("offers adding below the maximum, and never with adding off", () => {
+    const cfg = config({ maxCount: 2 });
+    expect(Timer.view([idle("a")], T0, cfg).canAdd).toBe(true);
+    expect(Timer.view([idle("a"), idle("b")], T0, cfg).canAdd).toBe(false);
+    expect(Timer.view([idle("a")], T0, config({ allowAdding: false })).canAdd).toBe(false);
+  });
+});
+
+describe("stepper and step", () => {
+  it("splits a duration into the stepper's hours, minutes and seconds, two digits each", () => {
+    expect(Timer.stepper(idle("a", 13 * HOUR + 2 * MINUTE + 3 * SECOND))).toEqual({
+      units: [
+        { field: "hours", value: "13" },
+        { field: "minutes", value: "02" },
+        { field: "seconds", value: "03" },
+      ],
+      startDisabled: false,
     });
+  });
+
+  it("disables start at a duration of zero", () => {
+    expect(Timer.stepper(idle("a", 0)).startDisabled).toBe(true);
+    expect(Timer.stepper(idle("a", SECOND)).startDisabled).toBe(false);
   });
 
   it.each([
@@ -311,9 +359,9 @@ describe("act", () => {
     expect(one(next, "a")).toMatchObject({ status: "running", startedAt: T0 + 5 });
   });
 
-  it("does not start a timer without time left", () => {
-    const next = Timer.act([idle("a", 0)], "toggle", "a", context());
-    expect(one(next, "a")).toMatchObject({ status: "idle", startedAt: null });
+  it("does not start a timer without time left, and returns the same list", () => {
+    const timers = [idle("a", 0)];
+    expect(Timer.act(timers, "toggle", "a", context())).toBe(timers);
   });
 
   it("pauses a running timer and keeps the time left", () => {
@@ -332,7 +380,7 @@ describe("act", () => {
       remainingMs: 42 * SECOND,
       startedAt: T0 + HOUR,
     });
-    expect(Timer.remainingMs(one(next, "a"), T0 + HOUR + 2 * SECOND)).toBe(40 * SECOND);
+    expect(shown(one(next, "a"), T0 + HOUR + 2 * SECOND).countdown).toBe("00:40");
   });
 
   it("pauses with no more than the duration and no less than zero (the Homey rejects both)", () => {
@@ -366,7 +414,7 @@ describe("act", () => {
     const next = Timer.act([idle("a")], "add", undefined, context({ config: cfg }));
     expect(next).toHaveLength(2);
     expect(next[1]).toMatchObject({ status: "idle", durationMs: MINUTE, isNew: true });
-    expect(Timer.act(next, "add", undefined, context({ config: cfg }))).toHaveLength(2);
+    expect(Timer.act(next, "add", undefined, context({ config: cfg }))).toBe(next);
   });
 
   it("leaves the other timers as they were", () => {
@@ -388,23 +436,23 @@ describe("act", () => {
   });
 });
 
-describe("buttons", () => {
-  const actions = (timer, now = T0, canRemove = false) =>
-    Timer.buttons(timer, now, canRemove).map((button) => button.action);
+describe("view: buttons", () => {
+  const actions = (timer, now = T0, list = [timer]) =>
+    shown(timer, now, list).buttons.map((button) => button.action);
 
   it("shows only start for an idle timer, disabled at zero", () => {
-    expect(Timer.buttons(idle("a"), T0, false)).toEqual([
+    expect(shown(idle("a")).buttons).toEqual([
       { action: "toggle", icon: "play", label: "start", variant: "btn-primary", disabled: false },
     ]);
-    expect(Timer.buttons(idle("a", 0), T0, false)[0].disabled).toBe(true);
+    expect(shown(idle("a", 0)).buttons[0].disabled).toBe(true);
   });
 
   it("shows reset and pause while running, reset and start while paused", () => {
-    expect(Timer.buttons(running("a"), T0, false)).toEqual([
+    expect(shown(running("a")).buttons).toEqual([
       { action: "reset", icon: "reset", label: "reset", variant: "", disabled: false },
       { action: "toggle", icon: "pause", label: "pause", variant: "btn-primary", disabled: false },
     ]);
-    expect(Timer.buttons(paused("a", 0), T0, false)[1]).toMatchObject({
+    expect(shown(paused("a", 0)).buttons[1]).toMatchObject({
       icon: "play",
       label: "start",
       disabled: false,
@@ -412,38 +460,27 @@ describe("buttons", () => {
   });
 
   it("shows restart and done once time is up", () => {
-    expect(Timer.buttons(running("a"), T0 + HOUR, false)).toEqual([
+    expect(shown(running("a"), T0 + HOUR).buttons).toEqual([
       { action: "restart", icon: "reset", label: "restart", variant: "", disabled: false },
       { action: "done", icon: "done", label: "done", variant: "btn-primary", disabled: false },
     ]);
   });
 
-  it("adds a remove button last when the list can be edited", () => {
-    expect(actions(idle("a"), T0, true)).toEqual(["toggle", "remove"]);
-    expect(actions(running("a"), T0 + HOUR, true)).toEqual(["restart", "done", "remove"]);
-    expect(Timer.buttons(idle("a"), T0, true)[1]).toEqual({
+  it("adds a remove button last when there is more than one timer and adding is on", () => {
+    const b = idle("b");
+    expect(actions(idle("a"))).toEqual(["toggle"]);
+    expect(actions(b, T0, [idle("a"), b])).toEqual(["toggle", "remove"]);
+    const finished = running("a");
+    expect(actions(finished, T0 + HOUR, [finished, b])).toEqual(["restart", "done", "remove"]);
+    expect(shown(b, T0, [idle("a"), b]).buttons[1]).toEqual({
       action: "remove",
       icon: "close",
       label: "remove",
       variant: "btn-ghost",
       disabled: false,
     });
-  });
-});
-
-describe("canAdd and canRemove", () => {
-  it("allows adding below the maximum and removing when more than one timer is left", () => {
-    const cfg = config({ maxCount: 2 });
-    expect(Timer.canAdd([idle("a")], cfg)).toBe(true);
-    expect(Timer.canAdd([idle("a"), idle("b")], cfg)).toBe(false);
-    expect(Timer.canRemove([idle("a")], cfg)).toBe(false);
-    expect(Timer.canRemove([idle("a"), idle("b")], cfg)).toBe(true);
-  });
-
-  it("allows neither when adding is off", () => {
-    const cfg = config({ allowAdding: false });
-    expect(Timer.canAdd([idle("a")], cfg)).toBe(false);
-    expect(Timer.canRemove([idle("a"), idle("b")], cfg)).toBe(false);
+    const fixed = config({ allowAdding: false });
+    expect(shown(b, T0, [idle("a"), b], fixed).buttons.map((x) => x.action)).toEqual(["toggle"]);
   });
 });
 
@@ -468,18 +505,42 @@ describe("nextTickDelay", () => {
 });
 
 describe("alerts", () => {
-  it("alerts only for a timer that finished within the last five seconds", () => {
-    expect(Timer.justFinished(running("a"), T0 + 5 * MINUTE - 1)).toBe(false);
-    expect(Timer.justFinished(running("a"), T0 + 5 * MINUTE)).toBe(true);
-    expect(Timer.justFinished(running("a"), T0 + 5 * MINUTE + 5 * SECOND)).toBe(true);
-    expect(Timer.justFinished(running("a"), T0 + 5 * MINUTE + 5 * SECOND + 1)).toBe(false);
+  it("on the first look, counts every finished timer as seen and alerts none", () => {
+    const timers = [running("a"), running("b", { startedAt: T0 + HOUR }), idle("c")];
+    expect(Timer.alerts(null, timers, T0 + 10 * MINUTE)).toEqual({
+      seen: [`a:${T0}`],
+      alerts: 0,
+    });
   });
 
-  it("keys an alert by timer and run, so a restart alerts again", () => {
-    expect(Timer.alertKey(running("a"))).toBe(`a:${T0}`);
-    expect(Timer.alertKey(running("a", { startedAt: T0 + 1 }))).not.toBe(
-      Timer.alertKey(running("a")),
-    );
+  it("alerts once for a timer that finished within the last five seconds", () => {
+    const timers = [running("a")];
+    const before = Timer.alerts([], timers, T0 + 5 * MINUTE - 1);
+    expect(before.alerts).toBe(0);
+    const due = Timer.alerts(before.seen, timers, T0 + 5 * MINUTE);
+    expect(due).toEqual({ seen: [`a:${T0}`], alerts: 1 });
+    expect(Timer.alerts(due.seen, timers, T0 + 5 * MINUTE + SECOND).alerts).toBe(0);
+  });
+
+  it("does not alert for a timer that finished longer ago, as after a wake", () => {
+    expect(Timer.alerts([], [running("a")], T0 + 5 * MINUTE + 5 * SECOND).alerts).toBe(1);
+    expect(Timer.alerts([], [running("a")], T0 + 5 * MINUTE + 5 * SECOND + 1)).toEqual({
+      seen: [],
+      alerts: 0,
+    });
+  });
+
+  it("alerts for each timer, and again after a restart", () => {
+    const timers = [running("a"), running("b")];
+    const first = Timer.alerts([], timers, T0 + 5 * MINUTE);
+    expect(first.alerts).toBe(2);
+    const restarted = [running("a", { startedAt: T0 + 5 * MINUTE }), timers[1]];
+    expect(Timer.alerts(first.seen, restarted, T0 + 10 * MINUTE).alerts).toBe(1);
+  });
+
+  it("returns the same list of seen runs when nothing is new", () => {
+    const seen = [`a:${T0}`];
+    expect(Timer.alerts(seen, [running("a"), idle("b")], T0 + 5 * MINUTE).seen).toBe(seen);
   });
 });
 

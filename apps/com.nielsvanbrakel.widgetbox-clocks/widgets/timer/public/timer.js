@@ -1,17 +1,18 @@
 /**
  * Timer logic: settings, the countdown state machine and what the widget shows for it.
  * No DOM, no clock: callers pass `now` (Homey's clock, ms) and new ids.
- * Loaded by index.html as a plain script (global `Timer`) and by the unit tests with require().
+ * Loaded by index.html as a plain script after vendor/widget-kit.js (global `Timer`) and by the
+ * unit tests with require().
  *
  * A timer is `{ id, status, durationMs, remainingMs, startedAt, isNew }`: `status` is idle,
  * running or paused, `remainingMs` is what was left at the last start or pause and `startedAt`
  * is set while running. Finished is derived: a running timer whose remaining time has passed.
  */
 ((root, factory) => {
-  const api = factory();
-  if (typeof module === "object" && module.exports) module.exports = api;
-  else root.Timer = api;
-})(globalThis, () => {
+  if (typeof module === "object" && module.exports) {
+    module.exports = factory(require("./vendor/widget-kit.js"));
+  } else root.Timer = factory(root.WidgetKit);
+})(globalThis, (/** @type {typeof import("./vendor/widget-kit.js")} */ { pad }) => {
   const UNITS = [
     { field: "hours", ms: 3600000, max: 23 },
     { field: "minutes", ms: 60000, max: 59 },
@@ -27,7 +28,7 @@
    * @typedef {{ now: number, config: Config, createId: () => string }} Context
    */
 
-  const pad = (/** @type {number} */ n) => String(n).padStart(2, "0");
+  /** A whole number from min to max; anything that is not a number gives the fallback. */
   const clampInt = (value, min, max, fallback) =>
     Math.min(max, Math.max(min, Number.isFinite(Number(value)) ? Math.round(value) : fallback));
 
@@ -57,17 +58,14 @@
 
   // --- Time ---
 
-  /**
-   * Remaining ms; negative once a running timer has passed zero (overtime). `startedAt` is set
-   * exactly while running (api.js rejects anything else).
-   */
-  const remainingMs = (/** @type {TimerState} */ timer, /** @type {number} */ now) =>
-    timer.startedAt === null
-      ? timer.remainingMs
-      : timer.remainingMs - Math.max(0, now - timer.startedAt);
+  /** Remaining ms at `now`; negative once a running timer has passed zero (overtime). */
+  const remainingAt = (/** @type {TimerState} */ timer, /** @type {number} */ now) =>
+    timer.status === "running"
+      ? timer.remainingMs - Math.max(0, now - /** @type {number} */ (timer.startedAt))
+      : timer.remainingMs;
 
   const isFinished = (/** @type {TimerState} */ timer, /** @type {number} */ now) =>
-    timer.status === "running" && remainingMs(timer, now) <= 0;
+    timer.status === "running" && remainingAt(timer, now) <= 0;
 
   const formatSeconds = (/** @type {number} */ totalSeconds) => {
     const h = Math.floor(totalSeconds / 3600);
@@ -78,23 +76,36 @@
 
   /** Countdown text: rounds up while counting down, counts the overtime once finished. */
   const countdownText = (/** @type {TimerState} */ timer, /** @type {number} */ now) => {
-    const remaining = remainingMs(timer, now);
+    const remaining = remainingAt(timer, now);
     return remaining > 0
       ? formatSeconds(Math.ceil(remaining / 1000))
       : `−${formatSeconds(Math.floor(-remaining / 1000))}`;
   };
 
-  /** The part of the duration that is left, 0 to 1, for the progress bar. */
-  const progress = (/** @type {TimerState} */ timer, /** @type {number} */ now) =>
-    timer.durationMs > 0 ? Math.max(0, remainingMs(timer, now)) / timer.durationMs : 0;
+  /**
+   * The part of the duration that is left, as the progress bar's scale from 1 down to 0. Only
+   * a timer that has not finished has a bar, so the time left is never negative.
+   */
+  const progressScale = (/** @type {TimerState} */ timer, /** @type {number} */ now) =>
+    (timer.durationMs > 0 ? remainingAt(timer, now) / timer.durationMs : 0).toFixed(4);
 
   // --- Duration stepper ---
 
-  /** The stepper's hours, minutes and seconds for a duration. */
-  const unitValues = (/** @type {number} */ durationMs) =>
-    Object.fromEntries(
-      UNITS.map((unit) => [unit.field, Math.floor(durationMs / unit.ms) % (unit.max + 1)]),
-    );
+  /** An idle timer cannot start without a duration. */
+  const startDisabled = (/** @type {TimerState} */ timer) =>
+    timer.status === "idle" && timer.durationMs === 0;
+
+  /**
+   * What the duration stepper shows: two digits for each unit, and whether start is disabled.
+   * @param {TimerState} timer
+   */
+  const stepper = (timer) => ({
+    units: UNITS.map((unit) => ({
+      field: unit.field,
+      value: pad(Math.floor(timer.durationMs / unit.ms) % (unit.max + 1)),
+    })),
+    startDisabled: startDisabled(timer),
+  });
 
   /**
    * Steps one unit of an idle timer's duration up or down, wrapping within the unit
@@ -162,7 +173,7 @@
       if (timer.status === "running") {
         // Clock offset jitter can make the elapsed time negative; the Homey rejects
         // a remaining time above the duration.
-        const left = Math.min(timer.durationMs, Math.max(0, remainingMs(timer, now)));
+        const left = Math.min(timer.durationMs, Math.max(0, remainingAt(timer, now)));
         return { ...timer, status: "paused", remainingMs: left, startedAt: null };
       }
       if (timer.remainingMs > 0) return { ...timer, status: "running", startedAt: now };
@@ -179,8 +190,8 @@
   };
 
   /**
-   * Applies a button press. `id` names the timer; `add` needs none. Returns the new list, or
-   * null when the action is unknown or its timer is gone.
+   * Applies a button press. `id` names the timer; `add` needs none. Returns the new list (the
+   * same list when nothing changed), or null when the action is unknown or its timer is gone.
    * @param {TimerState[]} timers
    * @param {string} action
    * @param {string | undefined} id
@@ -198,7 +209,8 @@
     if (action === "remove") return timers.filter((other) => other !== timer);
     const transition = TRANSITIONS[action];
     if (!transition) return null;
-    return timers.map((other) => (other === timer ? transition(timer, now) : other));
+    const next = transition(timer, now);
+    return next === timer ? timers : timers.map((other) => (other === timer ? next : other));
   };
 
   const canAdd = (/** @type {TimerState[]} */ timers, /** @type {Config} */ config) =>
@@ -237,7 +249,7 @@
         running ? "pause" : "play",
         running ? "pause" : "start",
         "btn-primary",
-        timer.status === "idle" && timer.durationMs === 0,
+        startDisabled(timer),
       ),
       ...remove,
     ];
@@ -252,18 +264,66 @@
     const untilNextSecond = timers
       .filter((timer) => timer.status === "running")
       .map((timer) => {
-        const msIntoSecond = ((remainingMs(timer, now) % 1000) + 1000) % 1000;
+        const msIntoSecond = ((remainingAt(timer, now) % 1000) + 1000) % 1000;
         return msIntoSecond === 0 ? 1000 : msIntoSecond;
       });
     return untilNextSecond.length > 0 ? Math.min(...untilNextSecond) + TICK_SLACK_MS : null;
   };
 
+  /**
+   * What the widget shows for each timer, in order, and whether a timer can be added. Each item
+   * has the classes of its element, its name (`key` a translation key, `number` its place),
+   * whether time is up, the stepper (idle) or the countdown text (otherwise), the progress
+   * bar's scale (null when there is no bar: idle or time up) and its buttons.
+   * @param {TimerState[]} timers
+   * @param {number} now
+   * @param {Config} config
+   */
+  const view = (timers, now, config) => {
+    const removable = canRemove(timers, config);
+    const items = timers.map((timer, index) => {
+      const finished = isFinished(timer, now);
+      const idle = timer.status === "idle";
+      return {
+        id: timer.id,
+        classes: ["item", ...(finished ? ["finished"] : []), ...(timer.isNew ? ["is-new"] : [])],
+        name: { key: timers.length > 1 ? "nameNumbered" : "name", number: index + 1 },
+        finished,
+        stepper: idle ? stepper(timer) : null,
+        countdown: idle ? null : countdownText(timer, now),
+        progress: idle || finished ? null : progressScale(timer, now),
+        buttons: buttons(timer, now, removable),
+      };
+    });
+    return { items, canAdd: canAdd(timers, config) };
+  };
+
   /** True when the timer finished within the last few seconds: alert now, not on a later wake. */
   const justFinished = (/** @type {TimerState} */ timer, /** @type {number} */ now) =>
-    isFinished(timer, now) && -remainingMs(timer, now) <= ALERT_WINDOW_MS;
+    isFinished(timer, now) && -remainingAt(timer, now) <= ALERT_WINDOW_MS;
 
   /** One alert per run of a timer. */
   const alertKey = (/** @type {TimerState} */ timer) => `${timer.id}:${timer.startedAt}`;
+
+  /**
+   * Alerts once per finished run, and only when it finished just now. `seen` holds the runs
+   * already alerted or seen finished; null is the first look, which counts every finished timer
+   * as seen without an alert (they finished while nobody was watching). Returns the new `seen`
+   * (the same list when nothing is new) and how many alerts to give.
+   * @param {string[] | null} seen
+   * @param {TimerState[]} timers
+   * @param {number} now
+   */
+  const alerts = (seen, timers, now) => {
+    if (seen === null) {
+      return { seen: timers.filter((timer) => isFinished(timer, now)).map(alertKey), alerts: 0 };
+    }
+    const due = timers
+      .filter((timer) => justFinished(timer, now))
+      .map(alertKey)
+      .filter((key) => !seen.includes(key));
+    return { seen: due.length > 0 ? [...seen, ...due] : seen, alerts: due.length };
+  };
 
   /** The items as stored on Homey: same fields, order and rounding, to save and spot echoes. */
   const canonical = (/** @type {TimerState[]} */ items) =>
@@ -276,25 +336,16 @@
     }));
 
   return {
-    UNITS,
     act,
-    alertKey,
+    alerts,
     applyNewDefault,
-    buttons,
-    canAdd,
     canonical,
-    canRemove,
-    countdownText,
     createTimer,
-    formatSeconds,
-    isFinished,
-    justFinished,
     nextTickDelay,
-    progress,
     readConfig,
     reconcileCount,
-    remainingMs,
     step,
-    unitValues,
+    stepper,
+    view,
   };
 });
