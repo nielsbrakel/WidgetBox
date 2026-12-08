@@ -118,8 +118,8 @@ export class AquariumPage extends SandboxPage {
   /** Translation keys the sandbox's Homey could not resolve since the widget frame loaded. */
   missingTranslations(): Promise<string[]> {
     return this.frame().evaluate(() => [
-      ...((window as unknown as { Homey: { missingTranslations: Set<string> } }).Homey
-        .missingTranslations ?? []),
+      ...(window as unknown as { Homey: { missingTranslations: Set<string> } }).Homey
+        .missingTranslations,
     ]);
   }
 
