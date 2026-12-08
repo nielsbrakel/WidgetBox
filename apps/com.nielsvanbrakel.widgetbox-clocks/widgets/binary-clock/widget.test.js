@@ -39,6 +39,16 @@ describe("binary clock widget", () => {
     expect(columns(widget).at(-1)).toBe(1);
   });
 
+  it("updates the period and label when the page wakes in the same minute 12 hours later", () => {
+    const widget = load({ settings: { clockFormat: "12" } });
+    expect(widget.$(".period").textContent).toBe("PM");
+    // The screen slept from 22:15 to 10:15 the next morning: same minute, no timers fired.
+    vi.setSystemTime(new Date(2026, 9, 3, 10, 15, 10));
+    widget.document.dispatchEvent(new widget.window.Event("visibilitychange"));
+    expect(widget.$(".period").textContent).toBe("AM");
+    expect(widget.$("#clock").getAttribute("aria-label")).toBe("10:15 AM");
+  });
+
   it("follows a changed setting", () => {
     const widget = load();
     widget.setSetting("orientation", "vertical");
