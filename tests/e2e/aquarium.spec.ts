@@ -130,13 +130,18 @@ test.describe("Aquarium widget", () => {
     await expect.poll(() => aq.state((g) => g.save.active)).toBe("reef");
   });
 
-  test("points at ready eggs for a moment when their chip is tapped", async () => {
+  test("points at ready eggs for a moment when their chip is tapped", async ({ page }) => {
     await aq.open("eggs");
     await aq.closeWelcome();
+    // A controllable clock from here on: the flash's timer starts with the tap below.
+    await page.clock.install();
     await aq.ui("chip", "eggs").click();
     await expect.poll(() => aq.state((g) => g.scene.pointer !== null)).toBe(true);
+    await page.clock.runFor(2400);
+    expect(await aq.state((g) => g.scene.pointer !== null)).toBe(true);
     // The flash ends on its own after 2.5 s.
-    await expect.poll(() => aq.state((g) => g.scene.pointer), { timeout: 5000 }).toBeNull();
+    await page.clock.runFor(200);
+    await expect.poll(() => aq.state((g) => g.scene.pointer)).toBeNull();
   });
 
   test("welcomes the player back after a long absence", async () => {
