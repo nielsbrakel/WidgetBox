@@ -13,7 +13,17 @@ function points(values, start = "10:00") {
   });
 }
 
-describe("settings", () => {
+const BARS = RainGraph.readConfig({});
+const LINE = RainGraph.readConfig({ graphStyle: "line" });
+const SMOOTH = RainGraph.readConfig({ graphStyle: "smooth" });
+
+/** Height in % of `mm` on a scale that tops out at `maxMm`: a power scale, so drizzle shows. */
+const scaled = (mm, maxMm) => (mm / maxMm) ** 0.7 * 100;
+
+const view = (values, config = BARS, start = "10:00") =>
+  RainGraph.view({ points: points(values, start) }, config);
+
+describe("readConfig", () => {
   it.each([
     ["1:1", "100%"],
     ["4:3", "75%"],
@@ -23,8 +33,8 @@ describe("settings", () => {
     [undefined, "56.25%"],
     ["constructor", "56.25%"],
     ["__proto__", "56.25%"],
-  ])("gives the aspect ratio %j a height of %s", (ratio, height) => {
-    expect(RainGraph.height(ratio)).toBe(height);
+  ])("gives the aspect ratio %j a height of %s", (aspectRatio, height) => {
+    expect(RainGraph.readConfig({ aspectRatio }).height).toBe(height);
   });
 
   it.each([
@@ -39,7 +49,7 @@ describe("settings", () => {
     ["toString", "var(--homey-color-blue-500, #0099ff)"],
     ["__proto__", "var(--homey-color-blue-500, #0099ff)"],
   ])("draws in the colour %j as %s", (color, css) => {
-    expect(RainGraph.accent(color)).toBe(css);
+    expect(RainGraph.readConfig({ color }).accent).toBe(css);
   });
 
   it.each([
@@ -50,67 +60,87 @@ describe("settings", () => {
     ["", 300000],
     ["abc", 300000],
     [undefined, 300000],
-  ])("refreshes every %j seconds as %d ms, at least every 5 minutes", (seconds, ms) => {
-    expect(RainGraph.refreshMs(seconds)).toBe(ms);
+  ])("refreshes every %j seconds as %d ms, at least every 5 minutes", (refreshInterval, ms) => {
+    expect(RainGraph.readConfig({ refreshInterval }).refreshMs).toBe(ms);
   });
 
-  it("refetches only for the location settings", () => {
-    expect(RainGraph.isDataSetting("latitude")).toBe(true);
-    expect(RainGraph.isDataSetting("longitude")).toBe(true);
-    expect(RainGraph.isDataSetting("graphStyle")).toBe(false);
-    expect(RainGraph.isDataSetting("refreshInterval")).toBe(false);
-  });
-
-  it("draws lines for the line and smooth styles and bars for anything else", () => {
-    expect(RainGraph.isLine("line")).toBe(true);
-    expect(RainGraph.isLine("smooth")).toBe(true);
-    expect(RainGraph.isLine("bars")).toBe(false);
-    expect(RainGraph.isLine(undefined)).toBe(false);
-  });
-});
-
-describe("scale", () => {
   it.each([
-    [0, 9, 0],
-    [9, 9, 100],
-    [18, 9, 100],
-    [-1, 9, 0],
-    [1, 9, (1 / 9) ** 0.7 * 100],
-    [4.5, 9, 0.5 ** 0.7 * 100],
-  ])("puts %d mm/h on a %d mm/h scale at %d %% of the height", (mm, max, percent) => {
-    expect(RainGraph.scale(mm, max)).toBeCloseTo(percent, 10);
+    ["line", true, false],
+    ["smooth", true, true],
+    ["bars", false, false],
+    [undefined, false, false],
+  ])("draws the style %j as a line: %j, smooth: %j", (graphStyle, line, smooth) => {
+    expect(RainGraph.readConfig({ graphStyle })).toMatchObject({ line, smooth });
   });
 
-  it("keeps drizzle visible: the scale grows faster than linear at the bottom", () => {
-    expect(RainGraph.scale(0.9, 9)).toBeGreaterThan(10);
-  });
-
-  it("tops the scale out at 9 mm/h, or 10 % above the peak", () => {
-    expect(RainGraph.chartScale(points([0, 1, 6, 2]))).toEqual({ peak: 6, maxMm: 9 });
-    expect(RainGraph.chartScale(points([0, 20, 2]))).toEqual({ peak: 20, maxMm: 22 });
-    expect(RainGraph.chartScale(points([0, 0]))).toEqual({ peak: 0, maxMm: 9 });
+  it.each([
+    [{}, "latitude=&longitude="],
+    [{ latitude: "52,1", longitude: 5.1 }, "latitude=52%2C1&longitude=5.1"],
+  ])("asks the API for the forecast of %j", (settings, query) => {
+    expect(RainGraph.readConfig(settings).query).toBe(query);
   });
 });
 
-describe("levels", () => {
-  it("places the light, moderate and heavy lines on the scale", () => {
-    expect(RainGraph.levels(9)).toEqual([
-      { key: "light", top: 100 - RainGraph.scale(1, 9) },
-      { key: "moderate", top: 100 - RainGraph.scale(4, 9) },
-      { key: "heavy", top: 100 - RainGraph.scale(8, 9) },
+describe("settingEffect", () => {
+  it.each([
+    ["aspectRatio", "layout"],
+    ["refreshInterval", "reschedule"],
+    ["latitude", "refetch"],
+    ["longitude", "refetch"],
+    ["graphStyle", "redraw"],
+    ["color", "redraw"],
+    ["constructor", "redraw"],
+  ])("%s: %s", (key, effect) => {
+    expect(RainGraph.settingEffect(key)).toBe(effect);
+  });
+
+  it("waits half a second for more typing before a refetch, and redraws at once", () => {
+    expect(RainGraph.settingsDelay(true)).toBe(500);
+    expect(RainGraph.settingsDelay(false)).toBe(0);
+  });
+});
+
+describe("view", () => {
+  it("is null without points", () => {
+    expect(RainGraph.view(null, BARS)).toBeNull();
+    expect(RainGraph.view({}, BARS)).toBeNull();
+    expect(RainGraph.view({ points: [] }, BARS)).toBeNull();
+  });
+
+  it("says no rain is expected only when the whole forecast is dry", () => {
+    expect(view([0, 0, 0]).message).toBe("widgets.rain-graph.noRain");
+    expect(view([0, 0.1, 0]).message).toBeNull();
+  });
+
+  it("places the light, moderate and heavy lines on a scale of at least 9 mm/h", () => {
+    for (const values of [
+      [0, 1, 6, 2],
+      [0, 0],
+    ]) {
+      expect(view(values).levels).toEqual([
+        { key: "widgets.rain-graph.light", top: 100 - scaled(1, 9) },
+        { key: "widgets.rain-graph.moderate", top: 100 - scaled(4, 9) },
+        { key: "widgets.rain-graph.heavy", top: 100 - scaled(8, 9) },
+      ]);
+    }
+  });
+
+  it("tops the scale out 10 % above a higher peak", () => {
+    expect(view([0, 20, 2]).levels.map((level) => level.top)).toEqual([
+      100 - scaled(1, 22),
+      100 - scaled(4, 22),
+      100 - scaled(8, 22),
     ]);
   });
 
-  it("leaves out lines at or above the top of the scale", () => {
-    expect(RainGraph.levels(8).map((level) => level.key)).toEqual(["light", "moderate"]);
-    expect(RainGraph.levels(4).map((level) => level.key)).toEqual(["light"]);
+  it("keeps drizzle visible: the scale grows faster than linear at the bottom", () => {
+    expect(view([0.9, 0]).plot.bars[0].height).toBeGreaterThan(10);
   });
 });
 
-describe("axisLabels", () => {
+describe("view: axis", () => {
   it("labels every sixth point (half an hour), every other label minor", () => {
-    const labels = RainGraph.axisLabels(points(Array(25).fill(0)));
-    expect(labels).toEqual([
+    expect(view(Array(25).fill(0)).axis).toEqual([
       { text: "10:00", left: 0, minor: false },
       { text: "10:30", left: 25, minor: true },
       { text: "11:00", left: 50, minor: false },
@@ -120,58 +150,63 @@ describe("axisLabels", () => {
   });
 
   it("stops before the end when the points are a multiple of six", () => {
-    const labels = RainGraph.axisLabels(points(Array(24).fill(0)));
+    const labels = view(Array(24).fill(0)).axis;
     expect(labels.map((label) => label.text)).toEqual(["10:00", "10:30", "11:00", "11:30"]);
   });
 
   it("keeps the times of a forecast that passes midnight", () => {
-    const labels = RainGraph.axisLabels(points(Array(13).fill(0), "23:50"));
+    const labels = view(Array(13).fill(0), BARS, "23:50").axis;
     expect(labels.map((label) => label.text)).toEqual(["23:50", "00:20", "00:50"]);
   });
 });
 
-describe("bars", () => {
+describe("view: bars", () => {
   it("gives every point a bar of 76 % of its slot, centred", () => {
-    const bars = RainGraph.bars(points([9, 0, 4.5, 0]), 9);
+    const { plot } = view([9, 0, 4.5, 0]);
+    expect(plot.kind).toBe("bars");
+    const { bars } = plot;
     expect(bars).toHaveLength(4);
-    expect(bars[0]).toEqual({ x: 3, width: 19, y: 0, height: 100 });
+    expect(bars[0]).toMatchObject({ x: 3, width: 19 });
+    expect(bars[0].height).toBeCloseTo(scaled(9, 9.9), 10);
+    expect(bars[0].y).toBeCloseTo(100 - scaled(9, 9.9), 10);
     expect(bars[1]).toEqual({ x: 28, width: 19, y: 100, height: 0 });
     expect(bars[2].x).toBe(53);
-    expect(bars[2].height).toBeCloseTo(0.5 ** 0.7 * 100, 10);
-    expect(bars[2].y).toBeCloseTo(100 - 0.5 ** 0.7 * 100, 10);
+    expect(bars[2].height).toBeCloseTo(scaled(4.5, 9.9), 10);
   });
 
-  it("draws any rain at least 1.5 % high", () => {
-    const [bar] = RainGraph.bars(points([0.0001, 0]), 9);
-    expect(bar.height).toBe(1.5);
-    expect(bar.y).toBe(98.5);
+  it("draws any rain at least 1.5 % high, and no rain not at all", () => {
+    const [wet, dry, below] = view([0.0001, 0, -1]).plot.bars;
+    expect(wet).toMatchObject({ height: 1.5, y: 98.5 });
+    expect(dry).toMatchObject({ height: 0, y: 100 });
+    expect(below).toMatchObject({ height: 0, y: 100 });
   });
 });
 
-describe("linePaths", () => {
-  const data = points([0, 9, 0]);
-
+describe("view: lines", () => {
   it("draws straight segments through every point and closes the area along the bottom", () => {
-    expect(RainGraph.linePaths(data, 9, false)).toEqual({
-      stroke: "M0,100 L50,0 L100,100",
-      area: "M0,100 L50,0 L100,100 L100,100 L0,100 Z",
+    const top = 100 - scaled(9, 9.9);
+    expect(view([0, 9, 0], LINE).plot).toEqual({
+      kind: "line",
+      stroke: `M0,100 L50,${top} L100,100`,
+      area: `M0,100 L50,${top} L100,100 L100,100 L0,100 Z`,
     });
   });
 
-  it("draws a curve for the smooth style", () => {
-    const { stroke, area } = RainGraph.linePaths(data, 9, true);
-    expect(stroke).toBe(
-      RainGraph.smoothPath([
-        [0, 100],
-        [50, 0],
-        [100, 100],
-      ]),
-    );
+  it("puts rain below zero on the bottom of the plot", () => {
+    expect(view([-1, 0], LINE).plot.stroke).toBe("M0,100 L100,100");
+  });
+
+  it("draws a curve through the same points for the smooth style", () => {
+    const { stroke, area } = view([0, 9, 0], SMOOTH).plot;
+    const top = 100 - scaled(9, 9.9);
+    expect(stroke).toMatch(new RegExp(`^M0,100 C[^ ]+ [^ ]+ 50,${top} C[^ ]+ [^ ]+ 100,100$`));
     expect(area).toBe(`${stroke} L100,100 L0,100 Z`);
   });
 });
 
 describe("smoothPath", () => {
+  // Exported for these tests: the control points are only checkable by hand with chosen
+  // coordinates; through the view they come from the power scale.
   it("is a Catmull-Rom spline that starts and ends on the outer points", () => {
     expect(
       RainGraph.smoothPath([
@@ -204,42 +239,20 @@ describe("smoothPath", () => {
   });
 });
 
-describe("toTimeline", () => {
-  it("counts minutes from midnight and keeps counting after midnight", () => {
-    expect(RainGraph.toTimeline(points([0, 0, 0], "23:55"))).toEqual([1435, 1440, 1445]);
-    expect(RainGraph.toTimeline(points([0, 0], "10:00"))).toEqual([600, 605]);
-  });
-
-  it("starts a forecast at midnight at 0", () => {
-    expect(RainGraph.toTimeline(points([0, 0], "00:00"))).toEqual([0, 5]);
-  });
-
-  it("keeps equal times equal", () => {
-    expect(
-      RainGraph.toTimeline([
-        { time: "10:00", mmPerHour: 0 },
-        { time: "10:00", mmPerHour: 0 },
-      ]),
-    ).toEqual([600, 600]);
-  });
-});
-
-describe("amsterdamMinutes", () => {
-  it.each([
-    ["2026-10-02T08:12:00Z", 10 * 60 + 12], // summer time, UTC+2
-    ["2026-12-02T08:12:00Z", 9 * 60 + 12], // winter time, UTC+1
-    ["2026-03-29T00:59:00Z", 1 * 60 + 59], // just before the clocks go forward
-    ["2026-03-29T01:00:00Z", 3 * 60], // just after
-    ["2026-10-25T00:30:00Z", 2 * 60 + 30], // the first 02:30
-    ["2026-10-25T01:30:00Z", 2 * 60 + 30], // the repeated 02:30
-    ["2026-10-02T22:00:00Z", 0], // midnight
-  ])("reads %s as %d minutes after midnight in Amsterdam", (iso, minutes) => {
-    expect(RainGraph.amsterdamMinutes(new Date(iso))).toBe(minutes);
-  });
-});
-
 describe("nowPosition", () => {
   const forecast = points(Array(24).fill(0));
+
+  it.each([
+    ["2026-10-02T08:12:00Z", "10:12"], // summer time, UTC+2
+    ["2026-12-02T08:12:00Z", "09:12"], // winter time, UTC+1
+    ["2026-03-29T00:59:00Z", "01:59"], // just before the clocks go forward
+    ["2026-03-29T01:00:00Z", "03:00"], // just after
+    ["2026-10-25T00:30:00Z", "02:30"], // the first 02:30
+    ["2026-10-25T01:30:00Z", "02:30"], // the repeated 02:30
+    ["2026-10-02T22:00:00Z", "00:00"], // midnight
+  ])("reads %s as %s in Amsterdam, the time zone of the forecast", (iso, time) => {
+    expect(RainGraph.nowPosition(points([0, 0], time), new Date(iso))).toBe(0);
+  });
 
   it.each([
     ["2026-10-02T08:00:00Z", 0],
@@ -257,6 +270,13 @@ describe("nowPosition", () => {
     expect(RainGraph.nowPosition(forecast, new Date("2026-10-02T09:56:00Z"))).toBeNull();
   });
 
+  it("is at the right edge for a forecast of a single point, at its time only", () => {
+    // Chosen behaviour: the old page divided by zero here (NaN %, ignored by the browser).
+    const single = points([0]);
+    expect(RainGraph.nowPosition(single, new Date("2026-10-02T08:00:00Z"))).toBe(100);
+    expect(RainGraph.nowPosition(single, new Date("2026-10-02T08:01:00Z"))).toBeNull();
+  });
+
   it("finds a time after midnight in a forecast that started before it", () => {
     const late = points(Array(24).fill(0), "23:50");
     // 00:05 in Amsterdam (CEST) is the third step after 23:50.
@@ -269,6 +289,15 @@ describe("nowPosition", () => {
       (1 / 23) * 100,
       10,
     );
+  });
+
+  it("keeps equal times equal instead of reading the second as the next day", () => {
+    const repeated = [
+      { time: "10:00", mmPerHour: 0 },
+      { time: "10:00", mmPerHour: 0 },
+      { time: "10:05", mmPerHour: 0 },
+    ];
+    expect(RainGraph.nowPosition(repeated, new Date("2026-10-02T08:02:00Z"))).toBeCloseTo(70, 10);
   });
 
   it("does not read a time half a day before the forecast as the next day", () => {
@@ -304,37 +333,102 @@ describe("nowPosition", () => {
   });
 });
 
+describe("nowLineDelay", () => {
+  it.each([
+    [0, 60000],
+    [1, 59999],
+    [59999, 1],
+    [Date.UTC(2026, 9, 2, 8, 12, 30), 30000],
+  ])("at %d waits %d ms for the next minute", (now, delay) => {
+    expect(RainGraph.nowLineDelay(now)).toBe(delay);
+  });
+});
+
 describe("tooltipAt", () => {
   const data = points([0, 9, 4.5, 0]);
 
   it("picks the bar under the tap and points at the middle of its top", () => {
-    const tip = RainGraph.tooltipAt(data, 0.3, "bars");
-    expect(tip.point).toBe(data[1]);
+    const tip = RainGraph.tooltipAt(data, 0.3, BARS, "en");
+    expect(tip.label).toEqual({
+      key: "widgets.rain-graph.tooltip",
+      tokens: { time: "10:05", value: "9" },
+    });
     expect(tip.x).toBe(37.5);
     // The scale tops out 10 % above the 9 mm/h peak.
-    expect(tip.y).toBeCloseTo(100 - (9 / 9.9) ** 0.7 * 100, 10);
+    expect(tip.y).toBeCloseTo(100 - scaled(9, 9.9), 10);
+  });
+
+  it("shows the rain with at most one decimal in the language's format", () => {
+    const wet = points([0, 1.25, 12345.67]);
+    const value = (ratio, language) =>
+      RainGraph.tooltipAt(wet, ratio, BARS, language).label.tokens.value;
+    expect(value(0.5, "nl")).toBe("1,3");
+    expect(value(1, "en")).toBe("12,345.7");
   });
 
   it("picks the last bar at the right edge", () => {
-    expect(RainGraph.tooltipAt(data, 1, "bars").point).toBe(data[3]);
-    expect(RainGraph.tooltipAt(data, 0.99, "bars").point).toBe(data[3]);
-    expect(RainGraph.tooltipAt(data, 0.74, "bars").point).toBe(data[2]);
+    const time = (ratio) => RainGraph.tooltipAt(data, ratio, BARS, "en").label.tokens.time;
+    expect(time(1)).toBe("10:15");
+    expect(time(0.99)).toBe("10:15");
+    expect(time(0.74)).toBe("10:10");
   });
 
   it("picks the nearest point of a line", () => {
-    const tip = RainGraph.tooltipAt(data, 0.5, "smooth");
-    expect(tip.point).toBe(data[2]);
+    const tip = RainGraph.tooltipAt(data, 0.5, SMOOTH, "en");
+    expect(tip.label.tokens.time).toBe("10:10");
     expect(tip.x).toBeCloseTo(200 / 3, 10);
-    expect(tip.y).toBeCloseTo(100 - (4.5 / 9.9) ** 0.7 * 100, 10);
-    expect(RainGraph.tooltipAt(data, 0.49, "line").point).toBe(data[1]);
+    expect(tip.y).toBeCloseTo(100 - scaled(4.5, 9.9), 10);
+    expect(RainGraph.tooltipAt(data, 0.49, LINE, "en").label.tokens.time).toBe("10:05");
   });
 
   it("clamps a tap outside the chart to its edges", () => {
-    expect(RainGraph.tooltipAt(data, -0.5, "bars").point).toBe(data[0]);
-    expect(RainGraph.tooltipAt(data, 1.5, "line").point).toBe(data[3]);
+    expect(RainGraph.tooltipAt(data, -0.5, BARS, "en").label.tokens.time).toBe("10:00");
+    expect(RainGraph.tooltipAt(data, 1.5, LINE, "en").label.tokens.time).toBe("10:15");
   });
 
   it("puts a dry point on the bottom of the scale", () => {
-    expect(RainGraph.tooltipAt(data, 0, "line")).toMatchObject({ x: 0, y: 100 });
+    expect(RainGraph.tooltipAt(data, 0, LINE, "en")).toMatchObject({ x: 0, y: 100 });
+  });
+});
+
+describe("tooltipLeft", () => {
+  it.each([
+    [50, 300, 100, 150],
+    [0, 300, 100, 50],
+    [10, 300, 100, 50],
+    [100, 300, 100, 250],
+    [95, 300, 60, 270],
+  ])(
+    "centres a tooltip over %d %% of %d px, %d px wide, inside the chart: %d px",
+    (x, width, tip, left) => {
+      expect(RainGraph.tooltipLeft(x, width, tip)).toBe(left);
+    },
+  );
+});
+
+describe("status", () => {
+  const data = { points: points([0]), updatedAt: "2026-10-02T08:09:00Z" };
+
+  it.each([
+    [false, "common.updated"],
+    [true, "common.offline"],
+  ])("failed %j: %s with the time of the forecast", (failed, key) => {
+    expect(RainGraph.status(data, failed, "en")).toEqual({ key, tokens: { time: "10:09" } });
+  });
+
+  it("is empty before the first answer", () => {
+    expect(RainGraph.status(null, true, "en")).toBeNull();
+  });
+});
+
+describe("failure", () => {
+  it.each([
+    ["OUT_OF_RANGE", null, { kind: "error", key: "widgets.rain-graph.outOfRange" }],
+    ["LOCATION_REQUIRED", null, { kind: "error", key: "common.locationRequired" }],
+    ["INVALID_LOCATION", null, { kind: "error", key: "common.invalidLocation" }],
+    ["UNKNOWN", null, { kind: "error", key: "common.error" }],
+    ["OUT_OF_RANGE", { points: [] }, { kind: "stale" }],
+  ])("shows %s with data %j as %j", (code, data, view) => {
+    expect(RainGraph.failure(new Error(code), data)).toEqual(view);
   });
 });

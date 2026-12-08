@@ -1,14 +1,14 @@
 /**
- * Rain graph logic: settings, the rain scale and what to draw where (docs/decisions.md D-030).
- * Positions are percentages of the chart (the SVG's viewBox is 0 0 100 100). Pure functions; the
- * current time is passed in. In the widget page this defines the global `RainGraph`; in Node
- * (tests) it is a CommonJS module.
+ * Rain graph logic: settings, the rain scale, what to draw where and what the status and a failed
+ * load show (docs/decisions.md D-030). Positions are percentages of the chart (the SVG's viewBox
+ * is 0 0 100 100). Pure functions; the current time is passed in. Loaded by index.html after
+ * vendor/widget-kit.js (global `RainGraph`) and by the unit tests with require().
  */
 ((root, factory) => {
-  const api = factory();
-  if (typeof module === "object" && module.exports) module.exports = api;
-  else root.RainGraph = api;
-})(globalThis, () => {
+  if (typeof module === "object" && module.exports) {
+    module.exports = factory(require("./vendor/widget-kit.js"));
+  } else root.RainGraph = factory(root.WidgetKit);
+})(globalThis, (/** @type {typeof import("./vendor/widget-kit.js")} */ kit) => {
   /** @typedef {{ time: string, mmPerHour: number }} Point "HH:MM" in Europe/Amsterdam. */
 
   const ASPECT_RATIOS = { "1:1": "100%", "4:3": "75%", "16:9": "56.25%", "2:1": "50%" };
@@ -30,7 +30,20 @@
   const MIN_BAR_HEIGHT = 1.5;
   const MIN_REFRESH_MS = 5 * 60 * 1000;
   const AXIS_STEP = 6;
-  const DATA_SETTINGS = ["latitude", "longitude"];
+  const NOW_LINE_MS = 60 * 1000;
+  const SETTINGS_DEBOUNCE_MS = 500;
+  /** @type {Record<string, "layout" | "reschedule" | "refetch">} */
+  const SETTING_EFFECTS = {
+    aspectRatio: "layout",
+    refreshInterval: "reschedule",
+    latitude: "refetch",
+    longitude: "refetch",
+  };
+  const ERROR_KEYS = {
+    LOCATION_REQUIRED: "common.locationRequired",
+    INVALID_LOCATION: "common.invalidLocation",
+    OUT_OF_RANGE: "widgets.rain-graph.outOfRange",
+  };
 
   const AMSTERDAM_TIME = new Intl.DateTimeFormat("en-GB", {
     timeZone: "Europe/Amsterdam",
@@ -42,20 +55,42 @@
   /** `map[key]` for one of the map's own keys, else `fallback` (also for "__proto__" and the like). */
   const lookup = (map, key, fallback) => (Object.hasOwn(map, key) ? map[key] : fallback);
 
-  /** The widget height for the aspect ratio setting; 16:9 for an unknown one. */
-  const height = (aspectRatio) => lookup(ASPECT_RATIOS, aspectRatio, ASPECT_RATIOS["16:9"]);
+  /**
+   * The settings as the page uses them: the widget height for the aspect ratio (16:9 for an
+   * unknown one), the colour of the bars and line (blue for "default" and unknown values), whether
+   * to draw a line (the line and smooth styles; bars otherwise) and whether it is smooth, the
+   * refresh interval in ms (at least 5 minutes) and the API query.
+   */
+  const readConfig = (settings) => {
+    const style = settings.graphStyle;
+    const query = new URLSearchParams({
+      latitude: settings.latitude ?? "",
+      longitude: settings.longitude ?? "",
+    });
+    return {
+      height: lookup(ASPECT_RATIOS, settings.aspectRatio, ASPECT_RATIOS["16:9"]),
+      accent: lookup(COLORS, settings.color, BLUE),
+      line: style === "line" || style === "smooth",
+      smooth: style === "smooth",
+      refreshMs: Math.max(Number(settings.refreshInterval) * 1000 || 0, MIN_REFRESH_MS),
+      query: String(query),
+    };
+  };
 
-  /** The CSS colour of the bars and line; blue for "default" and unknown values. */
-  const accent = (color) => lookup(COLORS, color, BLUE);
+  /**
+   * What a changed setting needs besides a redraw: a new height (`layout`), a new refresh time
+   * (`reschedule`) or new data (`refetch`, the location); any other setting only redraws.
+   * @param {string} key
+   * @returns {"layout" | "reschedule" | "refetch" | "redraw"}
+   */
+  const settingEffect = (key) => lookup(SETTING_EFFECTS, key, "redraw");
 
-  /** The refresh interval setting (seconds) in ms, at least 5 minutes. */
-  const refreshMs = (seconds) => Math.max(Number(seconds) * 1000 || 0, MIN_REFRESH_MS);
-
-  /** Settings that change which data is shown; the others only change the drawing. */
-  const isDataSetting = (key) => DATA_SETTINGS.includes(key);
-
-  /** The line and smooth styles draw a line; anything else draws bars. */
-  const isLine = (style) => style === "line" || style === "smooth";
+  /**
+   * How long the page waits after a setting changed: a refetch waits for more typing in the
+   * location fields, a redraw happens at once.
+   * @param {boolean} refetch
+   */
+  const settingsDelay = (refetch) => (refetch ? SETTINGS_DEBOUNCE_MS : 0);
 
   /** Power scale: keeps drizzle visible next to heavy showers. Returns 0..100 (% of height). */
   const scale = (mm, maxMm) => {
@@ -75,7 +110,7 @@
   /** The light, moderate and heavy lines below the top of the scale, `top` in %. */
   const levels = (maxMm) =>
     LEVELS.filter((level) => level.mm < maxMm).map((level) => ({
-      key: level.key,
+      key: `widgets.rain-graph.${level.key}`,
       top: 100 - scale(level.mm, maxMm),
     }));
 
@@ -200,37 +235,101 @@
   };
 
   /**
-   * The point under a tap at `ratio` (0..1) of the chart's width, and where its marker goes (%).
-   * @param {Point[]} points
+   * What the chart draws for the forecast in `data`, or null without points: the level lines
+   * (translation key and top), the plot (a line with the area under it, or bars), the axis labels
+   * and the message over the chart (a translation key, or null).
+   * @param {{ points?: Point[] } | null} data
+   * @param {{ line: boolean, smooth: boolean }} config
    */
-  const tooltipAt = (points, ratio, style) => {
+  const view = (data, config) => {
+    const points = data?.points;
+    if (!points?.length) return null;
+    const { peak, maxMm } = chartScale(points);
+    return {
+      levels: levels(maxMm),
+      plot: config.line
+        ? { kind: "line", ...linePaths(points, maxMm, config.smooth) }
+        : { kind: "bars", bars: bars(points, maxMm) },
+      axis: axisLabels(points),
+      message: peak > 0 ? null : "widgets.rain-graph.noRain",
+    };
+  };
+
+  /** Milliseconds from `now` to the next minute boundary, when the now line moves. */
+  const nowLineDelay = (/** @type {number} */ now) => NOW_LINE_MS - (now % NOW_LINE_MS);
+
+  /**
+   * The point under a tap at `ratio` (0..1) of the chart's width: its tooltip (translation key,
+   * time and mm/h in the language's format) and where its marker goes (%).
+   * @param {Point[]} points
+   * @param {number} ratio
+   * @param {{ line: boolean }} config
+   * @param {string} language
+   */
+  const tooltipAt = (points, ratio, config, language) => {
     const clamped = Math.min(Math.max(ratio, 0), 1);
     const count = points.length;
-    const line = isLine(style);
-    const index = line
+    const index = config.line
       ? Math.round(clamped * (count - 1))
       : Math.min(Math.floor(clamped * count), count - 1);
     const point = points[index];
-    const x = line ? lineX(index, count) : ((index + 0.5) / count) * 100;
-    return { point, x, y: 100 - scale(point.mmPerHour, chartScale(points).maxMm) };
+    const x = config.line ? lineX(index, count) : ((index + 0.5) / count) * 100;
+    const value = new Intl.NumberFormat(language, { maximumFractionDigits: 1 });
+    return {
+      label: {
+        key: "widgets.rain-graph.tooltip",
+        tokens: { time: point.time, value: value.format(point.mmPerHour) },
+      },
+      x,
+      y: 100 - scale(point.mmPerHour, chartScale(points).maxMm),
+    };
   };
 
+  /**
+   * Where the tooltip's left edge goes (px): centred over `x` (% of the chart), kept inside it.
+   * @param {number} x
+   * @param {number} chartWidth
+   * @param {number} tooltipWidth
+   */
+  const tooltipLeft = (x, chartWidth, tooltipWidth) => {
+    const half = tooltipWidth / 2;
+    return Math.min(Math.max((x / 100) * chartWidth, half), chartWidth - half);
+  };
+
+  /**
+   * The footer: when the forecast was fetched, offline since then when the latest load failed.
+   * Null before the first answer.
+   * @param {{ updatedAt: string } | null} data
+   * @param {boolean} failed
+   * @param {string} language
+   */
+  const status = (data, failed, language) =>
+    data
+      ? {
+          key: failed ? "common.offline" : "common.updated",
+          tokens: { time: kit.formatClock(data.updatedAt, language) },
+        }
+      : null;
+
+  /**
+   * What a failed load shows: the last forecast marked offline, or the error.
+   * @param {unknown} error
+   * @param {unknown} data the last good answer, or null
+   */
+  const failure = (error, data) =>
+    kit.failureView(error, Boolean(data), ERROR_KEYS, "common.error");
+
   return {
-    accent,
-    amsterdamMinutes,
-    axisLabels,
-    bars,
-    chartScale,
-    height,
-    isDataSetting,
-    isLine,
-    levels,
-    linePaths,
+    failure,
+    nowLineDelay,
     nowPosition,
-    refreshMs,
-    scale,
+    readConfig,
+    settingEffect,
+    settingsDelay,
     smoothPath,
-    toTimeline,
+    status,
     tooltipAt,
+    tooltipLeft,
+    view,
   };
 });

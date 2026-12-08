@@ -35,13 +35,6 @@
     <script>
     const SVG_NS = "http://www.w3.org/2000/svg";
     const TOOLTIP_TIMEOUT_MS = 4000;
-    const NOW_LINE_MS = 60 * 1000;
-    const SETTINGS_DEBOUNCE_MS = 500;
-    const ERROR_KEYS = {
-      LOCATION_REQUIRED: "common.locationRequired",
-      INVALID_LOCATION: "common.invalidLocation",
-      OUT_OF_RANGE: "widgets.rain-graph.outOfRange",
-    };
 
     const $ = (id) => document.getElementById(id);
 
@@ -53,51 +46,39 @@
 
     function onHomeyReady(Homey) {
       const settings = { ...Homey.getSettings() };
+      let config = RainGraph.readConfig(settings);
       const state = {
         data: null,
+        view: null,
         tooltipTimer: null,
         nowTimer: null,
         debounce: null,
         needsFetch: false,
       };
-      const translated = Homey.__("language");
-      const language = /^[a-z]{2}$/.test(translated) ? translated : navigator.language;
-      const number = new Intl.NumberFormat(language, { maximumFractionDigits: 1 });
-
-      function t(key, tokens = {}) {
-        const text = Homey.__(key) ?? key;
-        return text.replace(/\{(\w+)\}/g, (_, name) => tokens[name] ?? "");
-      }
-
-      function formatClock(iso) {
-        return new Date(iso).toLocaleTimeString(language, {
-          hour: "2-digit",
-          minute: "2-digit",
-          hourCycle: "h23",
-        });
-      }
+      const language = WidgetKit.readLanguage(Homey);
+      const t = WidgetKit.createTranslator(Homey);
 
       function showMessage(text) {
         $("message").textContent = text;
       }
 
-      function renderLevels(maxMm) {
+      function renderLevels(levels) {
         $("levels").replaceChildren(
-          ...RainGraph.levels(maxMm).map((level) => {
+          ...levels.map((level) => {
             const line = document.createElement("div");
             const label = document.createElement("span");
             line.className = "level";
             line.style.top = `${level.top}%`;
-            label.textContent = t(`widgets.rain-graph.${level.key}`);
+            label.textContent = t(level.key);
             line.append(label);
             return line;
           }),
         );
       }
 
-      function renderAxis(points) {
+      function renderAxis(axis) {
         $("axis").replaceChildren(
-          ...RainGraph.axisLabels(points).map(({ text, left, minor }) => {
+          ...axis.map(({ text, left, minor }) => {
             const label = document.createElement("span");
             label.style.left = `${left}%`;
             if (minor) label.className = "minor";
@@ -107,26 +88,19 @@
         );
       }
 
-      function renderPlot(points, maxMm) {
-        if (RainGraph.isLine(settings.graphStyle)) {
-          const { area, stroke } = RainGraph.linePaths(
-            points,
-            maxMm,
-            settings.graphStyle === "smooth",
-          );
+      function renderPlot(plot) {
+        if (plot.kind === "line") {
           $("plot").replaceChildren(
-            svg("path", { class: "area", d: area }),
-            svg("path", { class: "stroke", d: stroke }),
+            svg("path", { class: "area", d: plot.area }),
+            svg("path", { class: "stroke", d: plot.stroke }),
           );
           return;
         }
-        $("plot").replaceChildren(
-          ...RainGraph.bars(points, maxMm).map((bar) => svg("rect", { class: "bar", ...bar })),
-        );
+        $("plot").replaceChildren(...plot.bars.map((bar) => svg("rect", { class: "bar", ...bar })));
       }
 
-      function renderNowLine(points) {
-        const left = RainGraph.nowPosition(points, new Date());
+      function renderNowLine() {
+        const left = RainGraph.nowPosition(state.data.points, new Date());
         $("now").hidden = left === null;
         if (left !== null) $("now").style.left = `${left}%`;
       }
@@ -135,37 +109,29 @@
       function scheduleNowLine() {
         clearTimeout(state.nowTimer);
         if (document.visibilityState === "hidden") return;
-        state.nowTimer = setTimeout(
-          () => {
-            if (state.data?.points?.length) renderNowLine(state.data.points);
-            scheduleNowLine();
-          },
-          NOW_LINE_MS - (Date.now() % NOW_LINE_MS),
-        );
+        state.nowTimer = setTimeout(() => {
+          if (state.view) renderNowLine();
+          scheduleNowLine();
+        }, RainGraph.nowLineDelay(Date.now()));
       }
 
       function render() {
-        document.body.style.setProperty("--accent", RainGraph.accent(settings.color));
+        document.body.style.setProperty("--accent", config.accent);
         hideTooltip();
-        const points = state.data?.points;
-        if (!points?.length) return;
+        state.view = RainGraph.view(state.data, config);
+        if (!state.view) return;
 
-        const { peak, maxMm } = RainGraph.chartScale(points);
-        renderLevels(maxMm);
-        renderPlot(points, maxMm);
-        renderAxis(points);
-        renderNowLine(points);
+        renderLevels(state.view.levels);
+        renderPlot(state.view.plot);
+        renderAxis(state.view.axis);
+        renderNowLine();
         $("now-label").textContent = t("widgets.rain-graph.now");
-        showMessage(peak > 0 ? "" : t("widgets.rain-graph.noRain"));
+        showMessage(state.view.message ? t(state.view.message) : "");
       }
 
       function renderStatus(failed) {
-        if (!state.data) {
-          $("status").textContent = "";
-          return;
-        }
-        const time = formatClock(state.data.updatedAt);
-        $("status").textContent = t(failed ? "common.offline" : "common.updated", { time });
+        const status = RainGraph.status(state.data, failed, language);
+        $("status").textContent = status ? t(status.key, status.tokens) : "";
       }
 
       function hideTooltip() {
@@ -175,24 +141,19 @@
       }
 
       function showTooltip(clientX) {
-        const points = state.data?.points;
-        if (!points?.length) return;
+        if (!state.view) return;
         const rect = $("chart").getBoundingClientRect();
-        const { point, x, y } = RainGraph.tooltipAt(
-          points,
+        const { label, x, y } = RainGraph.tooltipAt(
+          state.data.points,
           (clientX - rect.left) / rect.width,
-          settings.graphStyle,
+          config,
+          language,
         );
 
         const tooltip = $("tooltip");
-        tooltip.textContent = t("widgets.rain-graph.tooltip", {
-          time: point.time,
-          value: number.format(point.mmPerHour),
-        });
+        tooltip.textContent = t(label.key, label.tokens);
         tooltip.hidden = false;
-        const half = tooltip.offsetWidth / 2;
-        const left = Math.min(Math.max((x / 100) * rect.width, half), rect.width - half);
-        tooltip.style.left = `${left}px`;
+        tooltip.style.left = `${RainGraph.tooltipLeft(x, rect.width, tooltip.offsetWidth)}px`;
         $("marker").style.left = `${x}%`;
         $("marker").style.top = `${y}%`;
         $("marker").hidden = false;
@@ -202,48 +163,41 @@
       }
 
       const poller = WidgetKit.createPoller({
-        load: () => {
-          const query = new URLSearchParams({
-            latitude: settings.latitude ?? "",
-            longitude: settings.longitude ?? "",
-          });
-          return Homey.api("GET", `/?${query}`);
-        },
+        load: () => Homey.api("GET", `/?${config.query}`),
         onData(data) {
           state.data = data;
           render();
           renderStatus(false);
         },
         onError(error) {
-          if (state.data) {
+          const failure = RainGraph.failure(error, state.data);
+          if (failure.kind === "stale") {
             renderStatus(true);
           } else {
             $("plot").replaceChildren();
             $("now").hidden = true;
-            const key = WidgetKit.errorKey(error, ERROR_KEYS);
-            showMessage(key ? t(key) : `${t("common.errorTitle")}. ${t("common.errorRetry")}.`);
+            showMessage(t(failure.key));
           }
         },
-        intervalMs: () => RainGraph.refreshMs(settings.refreshInterval),
+        intervalMs: () => config.refreshMs,
         onShow() {
-          if (state.data?.points?.length) renderNowLine(state.data.points);
+          if (state.view) renderNowLine();
         },
       });
 
       function onSettingChanged(key, value) {
         settings[key] = value;
-        if (key === "aspectRatio") Homey.setHeight(RainGraph.height(settings.aspectRatio));
-        if (key === "refreshInterval") poller.schedule();
-        if (RainGraph.isDataSetting(key)) state.needsFetch = true;
+        config = RainGraph.readConfig(settings);
+        const effect = RainGraph.settingEffect(key);
+        if (effect === "layout") Homey.setHeight(config.height);
+        if (effect === "reschedule") poller.schedule();
+        if (effect === "refetch") state.needsFetch = true;
         clearTimeout(state.debounce);
-        state.debounce = setTimeout(
-          () => {
-            if (!state.needsFetch) return render();
-            state.needsFetch = false;
-            return poller.refresh();
-          },
-          state.needsFetch ? SETTINGS_DEBOUNCE_MS : 0,
-        );
+        state.debounce = setTimeout(() => {
+          if (!state.needsFetch) return render();
+          state.needsFetch = false;
+          return poller.refresh();
+        }, RainGraph.settingsDelay(state.needsFetch));
       }
 
       $("chart").addEventListener("click", (event) => showTooltip(event.clientX));
@@ -259,7 +213,7 @@
 
       document.documentElement.lang = language;
       showMessage(t("common.loading"));
-      Homey.ready({ height: RainGraph.height(settings.aspectRatio) });
+      Homey.ready({ height: config.height });
       poller.refresh();
       scheduleNowLine();
     }
