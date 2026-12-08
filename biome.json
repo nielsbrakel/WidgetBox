@@ -30,12 +30,6 @@
       "preset": "recommended"
     }
   },
-  "overrides": [
-    {
-      "includes": ["apps/com.nielsvanbrakel.aquarium/widgets/aquarium/public/style.css"],
-      "linter": { "rules": { "style": { "noDescendingSpecificity": "off" } } }
-    }
-  ],
   "formatter": {
     "enabled": true,
     "indentStyle": "space",

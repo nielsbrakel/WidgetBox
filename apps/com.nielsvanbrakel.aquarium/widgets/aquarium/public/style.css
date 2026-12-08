@@ -178,14 +178,8 @@ canvas {
   transition: transform 0.08s steps(1);
 }
 
-.pill:active,
-.level:active,
-.dock-btn:active,
-.food-btn:active,
-.btn:active,
-.icon-btn:active,
-.tile:active,
-.card-item:active {
+/* :where() keeps this at the specificity of one class, so .pill.bump and .dock-btn.on still win. */
+:where(.pill, .level, .dock-btn, .food-btn, .btn, .icon-btn, .tile, .card-item):active {
   --drop: 0 0 transparent;
   transform: translateY(var(--px));
 }
@@ -324,7 +318,7 @@ canvas {
   background: var(--ink);
 }
 
-.level .xp i {
+.xp i {
   display: block;
   width: 0;
   height: 100%;
@@ -493,7 +487,8 @@ canvas {
   animation: chip-in 0.24s steps(3);
 }
 
-#coach b {
+/* :where() drops the id's weight so later "b" rules (.foot-info b) are not out of order. */
+:where(#coach) b {
   color: var(--accent);
 }
 
@@ -553,11 +548,12 @@ canvas {
   transition: width 0.4s steps(5);
 }
 
-.bar.warn > i {
+/* :where() keeps these at the weight of .bar > i; they win by coming after it. */
+:where(.bar).warn > i {
   background: var(--warn);
 }
 
-.bar.bad > i {
+:where(.bar).bad > i {
   background: var(--bad);
 }
 
