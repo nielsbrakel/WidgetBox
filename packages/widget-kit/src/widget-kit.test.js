@@ -460,6 +460,26 @@ describe("createPoller", () => {
     expect(load).toHaveBeenCalledTimes(3);
   });
 
+  it("cancels the scheduled load while a refresh is still loading", async () => {
+    let finish = () => {};
+    const load = vi.fn(async () => "data");
+    const { poller } = setup({ load });
+    await poller.refresh();
+    await vi.advanceTimersByTimeAsync(4 * MINUTE);
+    load.mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          finish = () => resolve("data");
+        }),
+    );
+    poller.refresh();
+    await vi.advanceTimersByTimeAsync(2 * MINUTE);
+    expect(load).toHaveBeenCalledTimes(2);
+    finish();
+    await vi.advanceTimersByTimeAsync(5 * MINUTE);
+    expect(load).toHaveBeenCalledTimes(3);
+  });
+
   it("waits while the page is hidden", async () => {
     const { poller, load } = setup();
     await poller.refresh();
