@@ -173,6 +173,11 @@ describe("aquarium engine", () => {
     expect(out.stats.fed).toBe(0);
   });
 
+  // The server keeps a save that throws here aside and starts over (server.js load).
+  it.each([[[]], [5], ["pond"]])("refuses a save whose tanks are %j", (tanks) => {
+    expect(() => E.migrate({ v: E.SAVE_VERSION, tanks }, T0)).toThrow("Unreadable save");
+  });
+
   it("sells mystery eggs for coins and golden eggs that hatch a missing rare", () => {
     const save = E.createSave(T0, 11);
     save.level = 5;

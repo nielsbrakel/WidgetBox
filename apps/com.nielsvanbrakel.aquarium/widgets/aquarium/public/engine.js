@@ -133,6 +133,10 @@
     if (!save || typeof save !== "object" || save.v !== SAVE_VERSION || !save.tanks) {
       return createSave(now);
     }
+    // Throwing lets the server keep the save aside (server.js load).
+    if (typeof save.tanks !== "object" || Array.isArray(save.tanks)) {
+      throw new Error("Unreadable save: tanks");
+    }
     const num = (v, d = 0) => (Number.isFinite(v) ? v : d);
     const list = (v) => (Array.isArray(v) ? v : []);
     save.seed = num(save.seed) >>> 0;
