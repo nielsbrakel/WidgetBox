@@ -35,6 +35,15 @@ describe("flip clock widget", () => {
     expect(widget.$("#flip-clock").getAttribute("aria-label")).toBe("22:16");
   });
 
+  it("updates its label when the page wakes in the same minute of another hour", () => {
+    const widget = load();
+    // The screen slept for exactly an hour: same minute, no timers fired.
+    vi.setSystemTime(new Date(2026, 9, 2, 23, 15, 10));
+    widget.document.dispatchEvent(new widget.window.Event("visibilitychange"));
+    expect(cardTexts(widget).slice(0, 2)).toEqual(["2", "3"]);
+    expect(widget.$("#flip-clock").getAttribute("aria-label")).toBe("23:15");
+  });
+
   it("changes the digits without flaps when motion is reduced", () => {
     const widget = load({ reducedMotion: true });
     vi.advanceTimersByTime(60000);

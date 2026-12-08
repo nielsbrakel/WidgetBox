@@ -144,8 +144,9 @@
       }
       if (cards.period) flipTo(cards.period, display.period);
 
-      if (reading.minutes === renderedMinute) return;
-      renderedMinute = reading.minutes;
+      // Epoch minute, not minute of the hour: after waking from sleep the hour may differ.
+      if (reading.minuteKey === renderedMinute) return;
+      renderedMinute = reading.minuteKey;
       clock.setAttribute(
         "aria-label",
         now.toLocaleTimeString(locale, {
