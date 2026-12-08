@@ -88,7 +88,6 @@
   }
 
   function doAction(store, query, body, now) {
-    keys(query);
     const request = parseBody(body);
     const { key, save } = load(store, query, now);
     if (request.reset) {
