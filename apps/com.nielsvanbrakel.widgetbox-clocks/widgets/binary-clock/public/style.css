@@ -1,0 +1,160 @@
+html,
+body {
+  margin: 0;
+  background: transparent;
+  overflow: hidden;
+}
+
+body {
+  font-family: var(--homey-font-family, system-ui, sans-serif);
+  color: var(--homey-text-color, #333);
+}
+
+:where(#app) {
+  box-sizing: border-box;
+  padding: var(--homey-su-3, 12px) var(--homey-su-4, 16px);
+  --accent: var(--homey-text-color, #333);
+  --unit: 10px;
+  --fit: 1;
+  --dot: 1.2em;
+  --dot-gap: 0.5em;
+  --column-length: calc(4 * var(--dot) + 3 * var(--dot-gap));
+  display: flex;
+  justify-content: center;
+}
+
+.align-left {
+  justify-content: flex-start;
+}
+
+.align-right {
+  justify-content: flex-end;
+}
+
+.size-xsmall {
+  --unit: 6px;
+}
+
+.size-small {
+  --unit: 8px;
+}
+
+.size-large {
+  --unit: 14px;
+}
+
+.size-xlarge {
+  --unit: 18px;
+}
+
+.color-blue {
+  --accent: var(--homey-color-blue-500, #0099ff);
+}
+
+.color-green {
+  --accent: var(--homey-color-green-500, #26c281);
+}
+
+.color-orange {
+  --accent: var(--homey-color-orange-500, #ff9500);
+}
+
+.color-red {
+  --accent: var(--homey-color-red-500, #ff3b30);
+}
+
+.color-purple {
+  --accent: var(--homey-color-purple-500, #a855f7);
+}
+
+.binary-clock {
+  display: flex;
+  align-items: flex-end;
+  gap: 1.6em;
+  font-size: calc(var(--unit) * var(--fit));
+  line-height: 1;
+}
+
+.time-group {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.6em;
+}
+
+.label {
+  font-size: max(11px, 1.2em);
+  font-weight: 700;
+  opacity: 0.6;
+}
+
+.hide-labels .label {
+  display: none;
+}
+
+.digits {
+  display: flex;
+  gap: 0.8em;
+}
+
+.column {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: var(--dot-gap);
+  min-height: var(--column-length);
+}
+
+.dot {
+  width: var(--dot);
+  height: var(--dot);
+  border-radius: 50%;
+  background-color: currentColor;
+  opacity: 0.15;
+  transition:
+    background-color 0.2s ease,
+    opacity 0.2s ease;
+}
+
+.dot.active {
+  background-color: var(--accent);
+  opacity: 1;
+}
+
+.period {
+  font-size: max(11px, 1.4em);
+  font-weight: 700;
+  color: var(--accent);
+}
+
+/* Horizontal: one row per unit, most significant bit on the left. */
+.layout-horizontal .binary-clock {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.8em;
+}
+
+.layout-horizontal .time-group {
+  flex-direction: row;
+  gap: 0.8em;
+}
+
+.layout-horizontal .digits {
+  gap: 1.2em;
+}
+
+.layout-horizontal .label {
+  min-width: 1.6em;
+  text-align: end;
+}
+
+.layout-horizontal .column {
+  flex-direction: row-reverse;
+  min-height: 0;
+  min-width: var(--column-length);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dot {
+    transition: none;
+  }
+}
