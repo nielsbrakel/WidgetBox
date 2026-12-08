@@ -9,6 +9,8 @@ const __dirname = path.dirname(__filename);
 // This resolves to the 'apps' directory in the monorepo
 const APPS_DIR = path.resolve(__dirname, "../../");
 const OUTPUT_FILE = path.resolve(__dirname, "../src/registry.json"); // src/registry.json
+// Static mode (build-static.js): relative URLs to copies inside dist/ instead of Vite /@fs/ URLs
+const STATIC = process.env.SANDBOX_STATIC === "1";
 
 async function generateRegistry() {
   console.log("Scanning for widgets...");
@@ -34,7 +36,7 @@ async function generateRegistry() {
 
     // Create Vite /@fs/ URL
     // Ensure we don't have double slashes if indexHtmlPath starts with /
-    const urlPath = `/@fs${indexHtmlPath}`;
+    const urlPath = STATIC ? `widgets/${appName}/${widgetId}/index.html` : `/@fs${indexHtmlPath}`;
 
     console.log(`Found widget: ${widgetId} (${appName}) -> ${urlPath}`);
 
@@ -49,7 +51,7 @@ async function generateRegistry() {
         const lang = path.basename(f, ".json");
         const localePath = path.join(localesDir, f);
         // Create Vite /@fs/ URL for the locale file
-        locales[lang] = `/@fs${localePath}`;
+        locales[lang] = STATIC ? `widgets/${appName}/locales/${f}` : `/@fs${localePath}`;
       });
     }
 
@@ -62,7 +64,7 @@ async function generateRegistry() {
       height: content.platforms?.web?.height || content.height || 160,
       width: content.platforms?.web?.width || content.width,
       path: urlPath,
-      absolutePath: widgetDir,
+      absolutePath: STATIC ? undefined : widgetDir,
       locales: locales,
     };
   });

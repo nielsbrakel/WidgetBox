@@ -4,12 +4,14 @@
  * Runs the real game engine (the same file the Homey API uses) against localStorage, so the
  * sandbox never drifts from production rules. Scenarios are just pre-built saves.
  */
+// These are UMD files: the dev server runs them as scripts that set globals, while a production
+// build bundles them as CommonJS, so take whichever one the current mode provides.
 import "/apps/com.nielsvanbrakel.aquarium/widgets/aquarium/public/catalog.js";
-import "/apps/com.nielsvanbrakel.aquarium/widgets/aquarium/public/engine.js";
-import "/apps/com.nielsvanbrakel.aquarium/widgets/aquarium/public/server.js";
+import * as engineModule from "/apps/com.nielsvanbrakel.aquarium/widgets/aquarium/public/engine.js";
+import * as serverModule from "/apps/com.nielsvanbrakel.aquarium/widgets/aquarium/public/server.js";
 
-const Engine = globalThis.AquaEngine;
-const Server = globalThis.AquaServer;
+const Engine = globalThis.AquaEngine ?? engineModule.default;
+const Server = globalThis.AquaServer ?? serverModule.default;
 const C = Engine.C;
 const HOUR = Engine.HOUR;
 const STORE_KEY = "aquarium2_sandbox";
