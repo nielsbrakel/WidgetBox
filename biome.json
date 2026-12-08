@@ -101,6 +101,10 @@
     {
       "includes": ["apps/*/widgets/rain-radar-5day/public/index.html"],
       "javascript": { "globals": ["WidgetKit", "RainRadar5day"] }
+    },
+    {
+      "includes": ["apps/*/widgets/weather-map/public/index.html"],
+      "javascript": { "globals": ["WidgetKit", "WeatherMap"] }
     }
   ],
   "markdown": { "formatter": { "enabled": false } },

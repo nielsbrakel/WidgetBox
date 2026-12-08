@@ -3,137 +3,7 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <style>
-    html,
-    body {
-      height: 100%;
-    }
-
-    body {
-      --text: var(--homey-text-color, #333);
-      margin: 0;
-      overflow: hidden;
-      background: transparent;
-      color: var(--text);
-      font-family: var(--homey-font-family, system-ui, sans-serif);
-      -webkit-tap-highlight-color: transparent;
-    }
-
-    .widget {
-      position: relative;
-      width: 100%;
-      height: 100%;
-      overflow: hidden;
-    }
-
-    .map {
-      display: block;
-      width: 100%;
-      height: 100%;
-      border: 0;
-    }
-
-    .shield {
-      position: absolute;
-      inset: 0;
-      padding: 0;
-      border: 0;
-      background: transparent;
-      cursor: pointer;
-    }
-
-    .chip {
-      position: absolute;
-      top: 50%;
-      left: 8px;
-      transform: translateY(-50%);
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      min-height: 32px;
-      padding: 0 12px;
-      border-radius: 16px;
-      background: rgba(0, 0, 0, 0.55);
-      color: #fff;
-      font: inherit;
-      font-size: 12px;
-      pointer-events: none;
-    }
-
-    .lock {
-      position: absolute;
-      top: 50%;
-      left: 6px;
-      transform: translateY(-50%);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      width: 44px;
-      height: 44px;
-      padding: 0;
-      border: 0;
-      border-radius: 50%;
-      background: rgba(0, 0, 0, 0.55);
-      color: #fff;
-      cursor: pointer;
-    }
-
-    @media (max-width: 240px) {
-      .chip {
-        padding: 0 8px;
-      }
-
-      .chip span {
-        display: none;
-      }
-    }
-
-    .chip svg,
-    .lock svg {
-      width: 16px;
-      height: 16px;
-      fill: none;
-      stroke: currentColor;
-      stroke-width: 2;
-      stroke-linecap: round;
-      stroke-linejoin: round;
-    }
-
-    .notice {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      height: 100%;
-      padding: 16px;
-      box-sizing: border-box;
-      text-align: center;
-    }
-
-    .notice svg {
-      width: 28px;
-      height: 28px;
-      fill: none;
-      stroke: currentColor;
-      stroke-width: 1.5;
-      opacity: 0.6;
-    }
-
-    .notice-title {
-      font-size: var(--homey-font-size-small, 14px);
-      font-weight: var(--homey-font-weight-medium, 500);
-    }
-
-    .notice-text {
-      font-size: 12px;
-      opacity: 0.7;
-    }
-
-    [hidden] {
-      display: none;
-    }
-    </style>
+    <link rel="stylesheet" href="style.css">
   </head>
 
   <body class="homey-widget-full">
@@ -164,91 +34,14 @@
       </button>
     </div>
 
+    <script src="weather-map.js"></script>
+
     <script>
-    const EMBED_URL = "https://embed.windy.com/embed.html";
-    const ASPECT_RATIOS = {
-      "1:1": "100%",
-      "4:3": "75%",
-      "16:9": "56.25%",
-      "21:9": "42.86%",
-      "3:1": "33.33%",
-    };
-    const OPTIONS = {
-      overlay: ["wind", "temp", "rain", "clouds", "pressure"],
-      product: ["ecmwf", "gfs", "nam"],
-      level: ["surface", "100m", "850h", "500h"],
-      metricRain: ["default", "mm", "in"],
-      metricTemp: ["default", "°C", "°F"],
-    };
-    const WIND_UNITS = { default: "default", kmh: "km/h", mph: "mph", ms: "m/s", knots: "kt" };
-    const ZOOM = { min: 3, max: 11, fallback: 5 };
     const UNLOCK_MS = 30 * 1000;
     const UNLOAD_WHEN_HIDDEN_MS = 60 * 1000;
     const SETTINGS_DEBOUNCE_MS = 600;
 
     const $ = (id) => document.getElementById(id);
-
-    function isIOSDevice() {
-      if (window.__SIMULATE_IOS__) return true;
-      return (
-        /iPad|iPhone|iPod/.test(navigator.userAgent) ||
-        (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1)
-      );
-    }
-
-    function isBlank(value) {
-      return value === undefined || value === null || String(value).trim() === "";
-    }
-
-    /** Parses "52.1" or "52,1". Returns null when invalid or out of range. */
-    function parseCoordinate(value, limit) {
-      if (isBlank(value)) return null;
-      const number = Number(String(value).trim().replace(",", "."));
-      return Number.isFinite(number) && Math.abs(number) <= limit ? number : null;
-    }
-
-    /** `{ lat, lon }`, `null` when both are empty, or `"invalid"`. */
-    function readLocation(latitude, longitude) {
-      if (isBlank(latitude) && isBlank(longitude)) return null;
-      const lat = parseCoordinate(latitude, 90);
-      const lon = parseCoordinate(longitude, 180);
-      return lat === null || lon === null ? "invalid" : { lat, lon };
-    }
-
-    function pick(value, allowed) {
-      return allowed.includes(value) ? value : allowed[0];
-    }
-
-    function zoomLevel(value) {
-      const zoom = Math.round(Number(value));
-      if (!Number.isFinite(zoom)) return ZOOM.fallback;
-      return Math.min(Math.max(zoom, ZOOM.min), ZOOM.max);
-    }
-
-    function buildEmbedUrl(settings, location) {
-      const detail = readLocation(settings.detailLatitude, settings.detailLongitude);
-      const detailLocation = detail && detail !== "invalid" ? detail : location;
-      const params = new URLSearchParams({
-        type: "map",
-        location: "coordinates",
-        lat: String(location.lat),
-        lon: String(location.lon),
-        detailLat: String(detailLocation.lat),
-        detailLon: String(detailLocation.lon),
-        detail: String(settings.openDetailsByDefault === true),
-        zoom: String(zoomLevel(settings.zoom)),
-        overlay: pick(settings.overlay, OPTIONS.overlay),
-        product: pick(settings.product, OPTIONS.product),
-        level: pick(settings.level, OPTIONS.level),
-        metricRain: pick(settings.metricRain, OPTIONS.metricRain),
-        metricTemp: pick(settings.metricTemp, OPTIONS.metricTemp),
-        metricWind: WIND_UNITS[pick(settings.metricWind, Object.keys(WIND_UNITS))],
-        pressure: String(settings.pressure === true),
-        marker: String(settings.marker !== false),
-        message: String(settings.message !== false),
-      });
-      return `${EMBED_URL}?${params}`;
-    }
 
     function onHomeyReady(Homey) {
       const settings = { ...Homey.getSettings() };
@@ -257,12 +50,6 @@
 
       function t(key) {
         return Homey.__(key) ?? key;
-      }
-
-      function heightFor() {
-        return Object.hasOwn(ASPECT_RATIOS, settings.aspectRatio)
-          ? ASPECT_RATIOS[settings.aspectRatio]
-          : ASPECT_RATIOS["16:9"];
       }
 
       function showNotice(title, text = "") {
@@ -286,7 +73,7 @@
           try {
             const location = await Homey.api("GET", "/location");
             state.homeyLocation = location
-              ? readLocation(location.latitude, location.longitude)
+              ? WeatherMap.readLocation(location.latitude, location.longitude)
               : null;
           } catch {
             state.homeyLocation = null;
@@ -296,7 +83,7 @@
       }
 
       async function resolveLocation() {
-        const configured = readLocation(settings.latitude, settings.longitude);
+        const configured = WeatherMap.readLocation(settings.latitude, settings.longitude);
         return configured ?? (await homeyLocation());
       }
 
@@ -336,13 +123,13 @@
         } else if (!location) {
           showNotice(t("common.locationRequired"));
         } else {
-          showMap(buildEmbedUrl(settings, location));
+          showMap(WeatherMap.embedUrl(settings, location));
         }
       }
 
       function onSettingChanged(key, value) {
         settings[key] = value;
-        if (key === "aspectRatio") Homey.setHeight(heightFor());
+        if (key === "aspectRatio") Homey.setHeight(WeatherMap.height(settings.aspectRatio));
         clearTimeout(debounce);
         debounce = setTimeout(render, SETTINGS_DEBOUNCE_MS);
       }
@@ -363,9 +150,9 @@
       $("shield").setAttribute("aria-label", t("widgets.weather-map.tapToInteract"));
       $("lock").setAttribute("aria-label", t("widgets.weather-map.lock"));
 
-      if (isIOSDevice()) {
+      if (window.__SIMULATE_IOS__ || WeatherMap.isIOS(navigator)) {
         showNotice(t("widgets.weather-map.iosTitle"), t("widgets.weather-map.iosMessage"));
-        Homey.ready({ height: heightFor() });
+        Homey.ready({ height: WeatherMap.height(settings.aspectRatio) });
         return;
       }
 
@@ -375,7 +162,7 @@
       Homey.on("settings.set", onSettingChanged);
 
       $("notice-title").textContent = t("common.loading");
-      Homey.ready({ height: heightFor() });
+      Homey.ready({ height: WeatherMap.height(settings.aspectRatio) });
       render();
     }
 
