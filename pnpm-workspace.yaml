@@ -20,8 +20,9 @@ allowBuilds:
 
 # `pnpm audit` (nightly, docs/decisions.md D-026) skips these high advisories. Each sits in a
 # dependency of the Homey CLI or Athom's SDK types, development tools that never ship in an app
-# (D-003), and only a new CLI release can fix it. Remove an entry once `pnpm audit` no longer
-# lists it.
+# (D-003), and no patched version is installable without a major upgrade the CLI doesn't accept
+# (tmp 0.0 -> 0.2, sharp 0.33 -> 0.35 with native binaries, image-size 0.6 -> 2). Remove an entry
+# once `pnpm audit` no longer lists it.
 auditConfig:
   ignoreGhsas:
     # tmp: path traversal through a caller-chosen prefix (homey > inquirer > external-editor), which
@@ -33,6 +34,9 @@ auditConfig:
     - GHSA-wq5f-xc86-pv6w
     # image-size: ICNS parser loop (homey-lib); it only measures our own PNG and JPG images.
     - GHSA-w3rx-r6r6-pgpr
-    # ws: memory exhaustion from pong floods (homey-lib > openai); at worst a CLI run on a
-    # developer machine stops.
-    - GHSA-37g9-w4hg-h9qr
+
+# ws 8 below 8.23.0 has a high advisory (GHSA-37g9-w4hg-h9qr). openai already accepts 8.23;
+# engine.io-client and socket.io-adapter (Homey CLI) pin `~8.21.0`, and a ws minor stays
+# compatible. Remove once their ranges reach 8.23. ws 7 (homey-api) is not affected.
+overrides:
+  "ws@>=8.0.0 <8.23.0": "^8.23.0"
