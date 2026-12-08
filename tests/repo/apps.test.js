@@ -186,6 +186,22 @@ describe("Repository", () => {
     for (const image of images) expect(image).toBe(version);
   });
 
+  // ci-ok and security-ok are the required checks: a job missing from their `needs` can fail
+  // without blocking a merge.
+  it.each([
+    ["ci.yml", "ci-ok"],
+    ["security.yml", "security-ok"],
+  ])("%s: %s needs every other job", (file, aggregate) => {
+    const workflow = readFileSync(path.join(ROOT, ".github/workflows", file), "utf8");
+    const jobs = [...workflow.split(/^jobs:$/m)[1].matchAll(/^ {2}([\w-]+):$/gm)].map((m) => m[1]);
+    const needs = workflow
+      .match(new RegExp(`^ {2}${aggregate}:$[\\s\\S]*?^ {4}needs: \\[([^\\]]*)\\]`, "m"))[1]
+      .split(",")
+      .map((job) => job.trim());
+    expect(jobs).toContain(aggregate);
+    expect(needs.sort()).toEqual(jobs.filter((job) => job !== aggregate).sort());
+  });
+
   it("the release workflow publishes with the Homey CLI version from the lockfile", () => {
     const release = readFileSync(path.join(ROOT, ".github/workflows/release.yml"), "utf8");
     const pkg = readJson(path.join(ROOT, "package.json"));

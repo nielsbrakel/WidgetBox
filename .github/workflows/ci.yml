@@ -14,7 +14,7 @@ concurrency:
 
 jobs:
   static:
-    name: static (lint, format, dead code)
+    name: static (types, lint, format, dead code)
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
