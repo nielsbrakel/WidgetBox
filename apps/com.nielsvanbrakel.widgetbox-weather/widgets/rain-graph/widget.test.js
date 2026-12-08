@@ -175,4 +175,163 @@ describe("rain-graph widget", () => {
     $("#credit").click();
     expect(Homey.popup).toHaveBeenCalledWith("https://www.buienradar.nl");
   });
+
+  it("draws bars to scale, with a minimum height for drizzle", async () => {
+    const { $$ } = await load();
+    const bars = $$("#plot rect");
+    const width = 100 / 24;
+    expect(Number(bars[2].getAttribute("x"))).toBeCloseTo(2 * width + width * 0.12, 6);
+    expect(Number(bars[2].getAttribute("width"))).toBeCloseTo(width * 0.76, 6);
+    expect(Number(bars[0].getAttribute("height"))).toBe(0);
+    // 6 mm/h is the peak: the scale tops out at 9 mm/h, so it is (6/9)^0.7 of the height.
+    expect(Number(bars[5].getAttribute("height"))).toBeCloseTo((6 / 9) ** 0.7 * 100, 6);
+    expect(Number(bars[5].getAttribute("y"))).toBeCloseTo(100 - (6 / 9) ** 0.7 * 100, 6);
+  });
+
+  it("places the level lines on the same scale", async () => {
+    const heavy = forecast([20, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]);
+    const { $$ } = await load({ api: vi.fn().mockResolvedValue(heavy) });
+    const tops = $$(".level").map((line) => Number.parseFloat(line.style.top));
+    expect(tops).toHaveLength(3);
+    expect(tops[0]).toBeCloseTo(100 - (1 / 22) ** 0.7 * 100, 3);
+  });
+
+  it("labels every half hour on the time axis, with every other label minor", async () => {
+    const { $$ } = await load();
+    const labels = $$("#axis span");
+    expect(labels.map((l) => l.textContent)).toEqual(["10:00", "10:30", "11:00", "11:30"]);
+    expect(labels.map((l) => l.className)).toEqual(["", "minor", "", "minor"]);
+    expect(Number.parseFloat(labels[1].style.left)).toBeCloseTo((6 / 23) * 100, 3);
+  });
+
+  it("draws the line style through every point, closed into an area", async () => {
+    const { $ } = await load({ settings: { graphStyle: "line" } });
+    const d = $(".stroke").getAttribute("d");
+    expect(d.startsWith("M0,100 L")).toBe(true);
+    expect(d.split(" ")).toHaveLength(24);
+    expect($(".area").getAttribute("d")).toBe(`${d} L100,100 L0,100 Z`);
+  });
+
+  it("uses the chosen colour and falls back to blue", async () => {
+    const { document, setSetting } = await load({ settings: { color: "green" } });
+    expect(document.body.style.getPropertyValue("--accent")).toBe(
+      "var(--homey-color-green-500, #26c281)",
+    );
+    setSetting("color", "bogus");
+    await vi.advanceTimersByTimeAsync(0);
+    expect(document.body.style.getPropertyValue("--accent")).toBe(
+      "var(--homey-color-blue-500, #0099ff)",
+    );
+  });
+
+  it("re-renders without fetching when a display setting changes", async () => {
+    const { Homey, $$, setSetting } = await load();
+    setSetting("graphStyle", "smooth");
+    await vi.advanceTimersByTimeAsync(1000);
+    expect($$("#plot rect")).toHaveLength(0);
+    expect(Homey.api).toHaveBeenCalledTimes(1);
+  });
+
+  it("refreshes at most every 5 minutes, whatever the setting", async () => {
+    const { Homey } = await load({ settings: { refreshInterval: "60" } });
+    await vi.advanceTimersByTimeAsync(5 * 60 * 1000 - 1);
+    expect(Homey.api).toHaveBeenCalledTimes(1);
+    await vi.advanceTimersByTimeAsync(1);
+    expect(Homey.api).toHaveBeenCalledTimes(2);
+  });
+
+  it("reschedules when the refresh interval changes", async () => {
+    const { Homey, setSetting } = await load({ settings: { refreshInterval: "1800" } });
+    setSetting("refreshInterval", "300");
+    await vi.advanceTimersByTimeAsync(5 * 60 * 1000);
+    expect(Homey.api).toHaveBeenCalledTimes(2);
+  });
+
+  it("uses the height of the chosen aspect ratio and 16:9 for an unknown one", async () => {
+    const square = await load({ settings: { aspectRatio: "4:3" } });
+    expect(square.Homey.ready).toHaveBeenCalledWith({ height: "75%" });
+    const unknown = await load({ settings: { aspectRatio: "9:1" } });
+    expect(unknown.Homey.ready).toHaveBeenCalledWith({ height: "56.25%" });
+  });
+
+  it("shows the update time in the footer", async () => {
+    const { $ } = await load();
+    expect($("#status").textContent).toBe("Updated 10:00");
+  });
+
+  it("explains an invalid location and other errors", async () => {
+    const invalid = await load({ api: vi.fn().mockRejectedValue(new Error("INVALID_LOCATION")) });
+    expect(invalid.$("#message").textContent).toContain("not valid");
+    const other = await load({ api: vi.fn().mockRejectedValue(new Error("UPSTREAM")) });
+    expect(other.$("#message").textContent).toBe(
+      "Could not load weather data. Retrying automatically.",
+    );
+    expect(other.$("#now").hidden).toBe(true);
+    expect(other.$$("#plot *")).toHaveLength(0);
+  });
+
+  it("shows the loading text until the data arrives", () => {
+    const { $ } = loadWidget(import.meta.dirname, { api: () => new Promise(() => {}) });
+    expect($("#message").textContent).toBe("Loading…");
+  });
+
+  it("hides the now line when the time is outside the forecast", async () => {
+    vi.setSystemTime(new Date("2026-10-02T14:00:00Z"));
+    const { $ } = await load();
+    expect($("#now").hidden).toBe(true);
+  });
+
+  it("follows the forecast past midnight", async () => {
+    vi.setSystemTime(new Date("2026-10-02T22:05:00Z"));
+    const api = vi.fn().mockResolvedValue(forecast(Array(24).fill(0), "23:50"));
+    const { $, $$ } = await load({ api });
+    expect($$("#axis span").map((l) => l.textContent)).toEqual([
+      "23:50",
+      "00:20",
+      "00:50",
+      "01:20",
+    ]);
+    // 00:05 in Amsterdam is 3 steps after 23:50.
+    expect(Number.parseFloat($("#now").style.left)).toBeCloseTo((3 / 23) * 100, 3);
+  });
+
+  it("puts the tooltip of a line graph on the nearest point", async () => {
+    const { document, window, $ } = await load({ settings: { graphStyle: "smooth" } });
+    const chart = document.querySelector("#chart");
+    chart.getBoundingClientRect = () => ({ left: 0, width: 230, top: 0, height: 100 });
+    chart.dispatchEvent(new window.MouseEvent("click", { bubbles: true, clientX: 51 }));
+    expect($("#tooltip").textContent).toBe("10:25 · 6 mm/h");
+    expect(Number.parseFloat($("#marker").style.left)).toBeCloseTo((5 / 23) * 100, 3);
+    expect(Number.parseFloat($("#marker").style.top)).toBeCloseTo(100 - (6 / 9) ** 0.7 * 100, 3);
+  });
+
+  it("hides the tooltip when tapping outside the chart", async () => {
+    const { document, window, $ } = await load();
+    const chart = document.querySelector("#chart");
+    chart.getBoundingClientRect = () => ({ left: 0, width: 240, top: 0, height: 100 });
+    chart.dispatchEvent(new window.MouseEvent("click", { bubbles: true, clientX: 51 }));
+    $("#status").dispatchEvent(new window.MouseEvent("click", { bubbles: true }));
+    expect($("#tooltip").hidden).toBe(true);
+    expect($("#marker").hidden).toBe(true);
+  });
+
+  it("refreshes when shown after the interval and only moves the now line when shown early", async () => {
+    const { document, window, Homey, $ } = await load({ settings: { refreshInterval: "1800" } });
+    const setVisibility = (state) => {
+      Object.defineProperty(window.document, "visibilityState", {
+        configurable: true,
+        get: () => state,
+      });
+      document.dispatchEvent(new window.Event("visibilitychange"));
+    };
+    setVisibility("hidden");
+    await vi.advanceTimersByTimeAsync(10 * 60 * 1000);
+    setVisibility("visible");
+    expect(Homey.api).toHaveBeenCalledTimes(1);
+    expect(Number.parseFloat($("#now").style.left)).toBeCloseTo((4.4 / 23) * 100, 1);
+    setVisibility("hidden");
+    await vi.advanceTimersByTimeAsync(30 * 60 * 1000);
+    setVisibility("visible");
+    expect(Homey.api).toHaveBeenCalledTimes(2);
+  });
 });
