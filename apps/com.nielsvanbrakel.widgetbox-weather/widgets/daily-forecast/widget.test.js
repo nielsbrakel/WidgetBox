@@ -81,4 +81,120 @@ describe("daily-forecast widget", () => {
     expect($("#days").hidden).toBe(true);
     expect($("#message").textContent).toContain("Could not load weather data");
   });
+
+  it("explains a missing or invalid location", async () => {
+    const missing = await load({ api: vi.fn().mockRejectedValue(new Error("LOCATION_REQUIRED")) });
+    expect(missing.$("#message").textContent).toBe("Set a location in the widget settings");
+    const invalid = await load({ api: vi.fn().mockRejectedValue(new Error("INVALID_LOCATION")) });
+    expect(invalid.$("#message").textContent).toContain("not valid");
+  });
+
+  it("falls back to 5 days for an unknown day count", async () => {
+    const { Homey, $$ } = await load({
+      api: vi.fn().mockResolvedValue(forecast(7)),
+      settings: { days: "4" },
+    });
+    expect(Homey.api).toHaveBeenCalledWith("GET", "/?latitude=&longitude=&days=5");
+    expect($$(".day")).toHaveLength(5);
+  });
+
+  it("shows 7 days when asked", async () => {
+    const { $$ } = await load({
+      api: vi.fn().mockResolvedValue(forecast(7)),
+      settings: { days: 7 },
+    });
+    expect($$(".day")).toHaveLength(7);
+  });
+
+  it("draws each day's temperature range on the scale of the whole week", async () => {
+    const { $$ } = await load();
+    // Minimum 8 to maximum 19 over five days: an 11 degree scale.
+    const fills = $$(".range span");
+    expect(fills).toHaveLength(5);
+    expect(Number.parseFloat(fills[0].style.left)).toBeCloseTo(0, 3);
+    expect(Number.parseFloat(fills[0].style.right)).toBeCloseTo((4 / 11) * 100, 3);
+    expect(Number.parseFloat(fills[4].style.left)).toBeCloseTo((4 / 11) * 100, 3);
+    expect(Number.parseFloat(fills[4].style.right)).toBeCloseTo(0, 3);
+    expect($$(".min").map((min) => min.textContent)).toEqual(["8°", "9°", "10°", "11°", "12°"]);
+    expect($$(".temps > span:last-child")[0].textContent).toBe("15°");
+  });
+
+  it("shows a dash and no range for a day without temperatures", async () => {
+    const data = forecast(2);
+    data.days[1].min = null;
+    data.days[1].max = null;
+    const { $$ } = await load({ api: vi.fn().mockResolvedValue(data) });
+    expect($$(".min")[1].textContent).toBe("—");
+    expect($$(".range")[1].children).toHaveLength(0);
+    // A one-day range still gets a 1 degree scale instead of dividing by zero.
+    expect($$(".range span")[0].style.left).toBe("0%");
+  });
+
+  it("explains the rain chance in a tooltip", async () => {
+    const { $$ } = await load();
+    expect($$(".rain")[1].title).toBe("Chance of rain");
+    expect($$(".rain")[0].title).toBe("");
+  });
+
+  it("names the days in Dutch, with short names without a dot", async () => {
+    const { $$ } = await load({ language: "nl" });
+    expect($$(".long").map((day) => day.textContent)).toEqual([
+      "Vandaag",
+      "Morgen",
+      "Zondag",
+      "Maandag",
+      "Dinsdag",
+    ]);
+    expect($$(".short").map((day) => day.textContent)).toEqual(["Vandaag", "Za", "Zo", "Ma", "Di"]);
+  });
+
+  it("hides an icon that fails to load", async () => {
+    const { $$, window } = await load();
+    const icon = $$(".icon")[0];
+    icon.dispatchEvent(new window.Event("error"));
+    expect(icon.style.visibility).toBe("hidden");
+  });
+
+  it("keeps the last forecast and marks it offline when a refresh fails", async () => {
+    const api = vi.fn().mockResolvedValueOnce(forecast(5)).mockRejectedValue(new Error("UPSTREAM"));
+    const { $, $$ } = await load({ api });
+    await vi.advanceTimersByTimeAsync(30 * 60 * 1000);
+    expect(api).toHaveBeenCalledTimes(2);
+    expect($$(".day")).toHaveLength(5);
+    expect($("#status").textContent).toMatch(/^Offline · updated/);
+  });
+
+  it("shows skeleton rows and refetches after a setting change", async () => {
+    const { Homey, $, $$, setSetting } = await load();
+    setSetting("days", "3");
+    await vi.advanceTimersByTimeAsync(599);
+    expect(Homey.api).toHaveBeenCalledTimes(1);
+    Homey.api.mockReturnValue(new Promise(() => {}));
+    await vi.advanceTimersByTimeAsync(1);
+    expect(Homey.api).toHaveBeenLastCalledWith("GET", "/?latitude=&longitude=&days=3");
+    expect($$(".day")).toHaveLength(3);
+    expect($("#days").classList.contains("skeleton")).toBe(true);
+  });
+
+  it("re-renders on show so the days move on after midnight, and refetches when due", async () => {
+    vi.setSystemTime(new Date("2026-10-02T21:50:00Z"));
+    const { document, window, Homey, $$ } = await load();
+    expect($$(".day")).toHaveLength(5);
+    const setVisibility = (state) => {
+      Object.defineProperty(window.document, "visibilityState", {
+        configurable: true,
+        get: () => state,
+      });
+      document.dispatchEvent(new window.Event("visibilitychange"));
+    };
+    setVisibility("hidden");
+    vi.setSystemTime(new Date("2026-10-02T22:10:00Z"));
+    setVisibility("visible");
+    expect(Homey.api).toHaveBeenCalledTimes(1);
+    expect($$(".day")).toHaveLength(4);
+    setVisibility("hidden");
+    await vi.advanceTimersByTimeAsync(30 * 60 * 1000);
+    setVisibility("visible");
+    expect(Homey.api).toHaveBeenCalledTimes(2);
+  });
 });
