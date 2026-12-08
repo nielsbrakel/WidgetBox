@@ -1,6 +1,6 @@
 /**
- * Analog clock logic: the dial for each style, the hand angles and how the settings style the
- * clock. No DOM, no clock: callers pass a reading from WidgetKit.readClock(). The dial is a
+ * Analog clock logic: the settings, the dial for each style and the hand angles. No DOM, no
+ * clock: callers pass a reading from WidgetKit.readClock(). The dial is a
  * 100 x 100 SVG with its centre at 50,50; angles run clockwise from 12 o'clock.
  * Loaded by index.html as a plain script (global `AnalogClock`) and by the unit tests with
  * require().
@@ -15,7 +15,29 @@
   /**
    * @typedef {{ x1: string, y1: string, x2: string, y2: string, className: string }} Marker
    * @typedef {{ x: string, y: string, text: string }} HourNumber
+   * @typedef {ReturnType<typeof readConfig>} Config
    */
+
+  /**
+   * Normalises the widget settings; anything missing falls back to the default. The date sits
+   * at 3 o'clock, which is too small to read on the two smallest sizes; only the swiss style has
+   * the red tip on its second hand.
+   */
+  const readConfig = (settings) => {
+    const style = settings.style || "modern";
+    const size = settings.size || "medium";
+    const showSeconds = Boolean(settings.showSeconds);
+    return {
+      style,
+      showSeconds,
+      showDate: Boolean(settings.showDate) && !SMALL_SIZES.includes(size),
+      showSecondTip: style === "swiss",
+      size,
+      color: settings.color || "red",
+      align: settings.horizontalAlignment || "center",
+      tickMs: showSeconds ? 1000 : 60000,
+    };
+  };
 
   /** A point at `radius` from the centre, as SVG attribute values. */
   const polar = (/** @type {number} */ angle, /** @type {number} */ radius) => {
@@ -79,19 +101,15 @@
     second: reading.seconds * 6,
   });
 
-  /** The date sits at 3 o'clock, which is too small to read on the two smallest sizes. */
-  const showsDate = (settings) =>
-    Boolean(settings.showDate) && !SMALL_SIZES.includes(settings.size);
-
-  /** Classes for #app from the settings, with their defaults. */
-  const appClasses = (settings) =>
+  /** Classes for #app. */
+  const appClasses = (/** @type {Config} */ config) =>
     [
-      `style-${settings.style || "modern"}`,
-      `size-${settings.size || "medium"}`,
-      `color-${settings.color || "red"}`,
-      `align-${settings.horizontalAlignment || "center"}`,
-      settings.showSeconds ? "has-seconds" : "",
+      `style-${config.style}`,
+      `size-${config.size}`,
+      `color-${config.color}`,
+      `align-${config.align}`,
+      config.showSeconds ? "has-seconds" : "",
     ].join(" ");
 
-  return { appClasses, dialMarks, handAngles, showsDate };
+  return { appClasses, dialMarks, handAngles, readConfig };
 });

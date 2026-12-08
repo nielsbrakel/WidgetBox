@@ -43,20 +43,68 @@ describe("periodSizer", () => {
   });
 });
 
-describe("appClasses", () => {
-  it("uses medium, the theme colour, centred and colons by default", () => {
-    expect(FlipClock.appClasses({})).toBe("size-medium color-default align-center ");
+describe("readConfig", () => {
+  it("uses a 24-hour clock without seconds, with colons, medium, theme colour and centred by default", () => {
+    expect(FlipClock.readConfig({})).toEqual({
+      hour12: false,
+      showSeconds: false,
+      showColons: true,
+      size: "medium",
+      color: "default",
+      align: "center",
+      tickMs: 60000,
+    });
   });
 
   it("follows the settings", () => {
     expect(
-      FlipClock.appClasses({
+      FlipClock.readConfig({
+        clockFormat: "12",
+        showSeconds: true,
+        showColons: false,
         size: "xlarge",
         color: "blue",
         horizontalAlignment: "left",
-        showColons: false,
       }),
-    ).toBe("size-xlarge color-blue align-left hide-colons");
+    ).toEqual({
+      hour12: true,
+      showSeconds: true,
+      showColons: false,
+      size: "xlarge",
+      color: "blue",
+      align: "left",
+      tickMs: 1000,
+    });
+  });
+
+  it("hides the colons only when the setting is unchecked", () => {
+    expect(FlipClock.readConfig({ showColons: null }).showColons).toBe(true);
+  });
+});
+
+describe("appClasses", () => {
+  it("uses medium, the theme colour, centred and colons by default", () => {
+    expect(FlipClock.appClasses(FlipClock.readConfig({}))).toBe(
+      "size-medium color-default align-center ",
+    );
+  });
+
+  it("follows the settings", () => {
+    const config = FlipClock.readConfig({
+      size: "xlarge",
+      color: "blue",
+      horizontalAlignment: "left",
+      showColons: false,
+    });
+    expect(FlipClock.appClasses(config)).toBe("size-xlarge color-blue align-left hide-colons");
+  });
+});
+
+describe("animates", () => {
+  it("flips a card only when motion is allowed and the page is visible", () => {
+    expect(FlipClock.animates({ reducedMotion: false, hidden: false })).toBe(true);
+    expect(FlipClock.animates({ reducedMotion: true, hidden: false })).toBe(false);
+    expect(FlipClock.animates({ reducedMotion: false, hidden: true })).toBe(false);
   });
 });
 

@@ -20,7 +20,11 @@ describe("word clock grid widget", () => {
     expect(lit(widget)).toBe("ITISTENPASTTWO");
     expect(widget.$("#spoken-time").textContent).toBe("it is ten past two");
     expect(widget.document.documentElement.lang).toBe("en");
-    expect(widget.$("#app").className).toBe("size-medium color-default align-center");
+    expect([...widget.$("#app").classList]).toEqual([
+      "size-medium",
+      "color-default",
+      "align-center",
+    ]);
     expect(widget.Homey.ready).toHaveBeenCalledOnce();
   });
 

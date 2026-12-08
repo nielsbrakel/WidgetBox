@@ -89,30 +89,73 @@ describe("handAngles", () => {
   });
 });
 
-describe("showsDate", () => {
+describe("readConfig", () => {
+  it("uses modern without seconds or date, medium, red and centred by default", () => {
+    expect(AnalogClock.readConfig({})).toEqual({
+      style: "modern",
+      showSeconds: false,
+      showDate: false,
+      showSecondTip: false,
+      size: "medium",
+      color: "red",
+      align: "center",
+      tickMs: 60000,
+    });
+  });
+
+  it("follows the settings", () => {
+    expect(
+      AnalogClock.readConfig({
+        style: "swiss",
+        showSeconds: true,
+        showDate: true,
+        size: "large",
+        color: "default",
+        horizontalAlignment: "left",
+      }),
+    ).toEqual({
+      style: "swiss",
+      showSeconds: true,
+      showDate: true,
+      showSecondTip: true,
+      size: "large",
+      color: "default",
+      align: "left",
+      tickMs: 1000,
+    });
+  });
+
   it("shows the date when asked, except on the two smallest sizes", () => {
-    expect(AnalogClock.showsDate({ showDate: true })).toBe(true);
-    expect(AnalogClock.showsDate({ showDate: true, size: "large" })).toBe(true);
-    expect(AnalogClock.showsDate({ showDate: true, size: "small" })).toBe(false);
-    expect(AnalogClock.showsDate({ showDate: true, size: "xsmall" })).toBe(false);
-    expect(AnalogClock.showsDate({})).toBe(false);
+    const showDate = (settings) => AnalogClock.readConfig(settings).showDate;
+    expect(showDate({ showDate: true })).toBe(true);
+    expect(showDate({ showDate: true, size: "large" })).toBe(true);
+    expect(showDate({ showDate: true, size: "small" })).toBe(false);
+    expect(showDate({ showDate: true, size: "xsmall" })).toBe(false);
+    expect(showDate({})).toBe(false);
+  });
+
+  it("gives only the swiss style the red tip on the second hand", () => {
+    expect(AnalogClock.readConfig({ style: "classic" }).showSecondTip).toBe(false);
   });
 });
 
 describe("appClasses", () => {
   it("uses modern, medium, red and centred by default", () => {
-    expect(AnalogClock.appClasses({})).toBe("style-modern size-medium color-red align-center ");
+    expect(AnalogClock.appClasses(AnalogClock.readConfig({}))).toBe(
+      "style-modern size-medium color-red align-center ",
+    );
   });
 
   it("follows the settings", () => {
-    expect(
-      AnalogClock.appClasses({
-        style: "swiss",
-        size: "large",
-        color: "default",
-        horizontalAlignment: "left",
-        showSeconds: true,
-      }),
-    ).toBe("style-swiss size-large color-default align-left has-seconds");
+    const config = AnalogClock.readConfig({
+      style: "swiss",
+      size: "large",
+      color: "default",
+      horizontalAlignment: "left",
+      showSeconds: true,
+    });
+    expect(AnalogClock.appClasses(config)).toBe(
+      "style-swiss size-large color-default align-left has-seconds",
+    );
   });
 });

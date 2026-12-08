@@ -6,10 +6,52 @@ const DigitalClock = require("./public/digital-clock.js");
 
 const LABELS = { am: "AM", pm: "PM" };
 const reading = (hours, minutes, seconds, period = "am") => ({ hours, minutes, seconds, period });
+const config = (hour12, showSeconds) => ({ ...DigitalClock.readConfig({}), hour12, showSeconds });
+
+describe("readConfig", () => {
+  it("uses a 24-hour clock without seconds, with the short weekday date, medium, normal, theme colour and centred by default", () => {
+    expect(DigitalClock.readConfig({})).toEqual({
+      hour12: false,
+      showSeconds: false,
+      showDate: false,
+      dateFormat: "weekday-short",
+      size: "medium",
+      fontWeight: "normal",
+      color: "default",
+      align: "center",
+      tickMs: 60000,
+    });
+  });
+
+  it("follows the settings", () => {
+    expect(
+      DigitalClock.readConfig({
+        clockFormat: "12",
+        showSeconds: true,
+        showDate: true,
+        dateFormat: "dmy",
+        size: "xlarge",
+        fontWeight: "bold",
+        color: "green",
+        horizontalAlignment: "right",
+      }),
+    ).toEqual({
+      hour12: true,
+      showSeconds: true,
+      showDate: true,
+      dateFormat: "dmy",
+      size: "xlarge",
+      fontWeight: "bold",
+      color: "green",
+      align: "right",
+      tickMs: 1000,
+    });
+  });
+});
 
 describe("timeText", () => {
   it("pads every part on a 24-hour clock", () => {
-    expect(DigitalClock.timeText(reading(7, 5, 3), false, true, LABELS)).toEqual({
+    expect(DigitalClock.timeText(reading(7, 5, 3), config(false, true), LABELS)).toEqual({
       hoursMinutes: "07:05",
       seconds: ":03",
       period: "",
@@ -17,12 +59,12 @@ describe("timeText", () => {
   });
 
   it("does not pad the hour on a 12-hour clock and adds the period", () => {
-    expect(DigitalClock.timeText(reading(9, 30, 0, "pm"), true, false, LABELS)).toEqual({
+    expect(DigitalClock.timeText(reading(9, 30, 0, "pm"), config(true, false), LABELS)).toEqual({
       hoursMinutes: "9:30",
       seconds: "",
       period: "PM",
     });
-    expect(DigitalClock.timeText(reading(12, 0, 0), true, false, LABELS).hoursMinutes).toBe(
+    expect(DigitalClock.timeText(reading(12, 0, 0), config(true, false), LABELS).hoursMinutes).toBe(
       "12:00",
     );
   });
@@ -73,20 +115,21 @@ describe("dateKey", () => {
 
 describe("appClasses", () => {
   it("uses medium, normal weight, the theme colour and centred by default", () => {
-    expect(DigitalClock.appClasses({})).toBe(
+    expect(DigitalClock.appClasses(DigitalClock.readConfig({}))).toBe(
       "size-medium weight-normal color-default align-center",
     );
   });
 
   it("follows the settings", () => {
-    expect(
-      DigitalClock.appClasses({
-        size: "xlarge",
-        fontWeight: "bold",
-        color: "green",
-        horizontalAlignment: "right",
-      }),
-    ).toBe("size-xlarge weight-bold color-green align-right");
+    const settings = {
+      size: "xlarge",
+      fontWeight: "bold",
+      color: "green",
+      horizontalAlignment: "right",
+    };
+    expect(DigitalClock.appClasses(DigitalClock.readConfig(settings))).toBe(
+      "size-xlarge weight-bold color-green align-right",
+    );
   });
 });
 

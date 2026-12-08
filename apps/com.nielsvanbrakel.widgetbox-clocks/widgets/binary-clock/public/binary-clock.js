@@ -1,6 +1,6 @@
 /**
- * Binary clock logic: which dots light up and how the settings style the clock. No DOM, no
- * clock: callers pass a reading from WidgetKit.readClock().
+ * Binary clock logic: the settings and which dots light up. No DOM, no clock: callers pass a
+ * reading from WidgetKit.readClock().
  * Loaded by index.html as a plain script (global `BinaryClock`) and by the unit tests with
  * require().
  */
@@ -9,7 +9,25 @@
   if (typeof module === "object" && module.exports) module.exports = api;
   else root.BinaryClock = api;
 })(globalThis, () => {
-  /** @typedef {"hours" | "minutes" | "seconds"} Unit */
+  /**
+   * @typedef {"hours" | "minutes" | "seconds"} Unit
+   * @typedef {ReturnType<typeof readConfig>} Config
+   */
+
+  /** Normalises the widget settings; anything missing falls back to the default. */
+  const readConfig = (settings) => {
+    const showSeconds = Boolean(settings.showSeconds);
+    return {
+      hour12: settings.clockFormat === "12",
+      showSeconds,
+      showLabels: settings.showLabels !== false,
+      vertical: settings.orientation === "vertical",
+      size: settings.size || "medium",
+      color: settings.color || "orange",
+      align: settings.horizontalAlignment || "center",
+      tickMs: showSeconds ? 1000 : 60000,
+    };
+  };
 
   /**
    * The groups of columns, one column per decimal digit, with the dots each digit needs
@@ -35,14 +53,14 @@
   const dots = (/** @type {number} */ value, /** @type {number} */ bits) =>
     Array.from({ length: bits }, (_, bit) => (value & (1 << bit)) !== 0);
 
-  /** Classes for #app from the settings, with their defaults. */
-  const appClasses = (settings) =>
+  /** Classes for #app. */
+  const appClasses = (/** @type {Config} */ config) =>
     [
-      `size-${settings.size || "medium"}`,
-      `color-${settings.color || "orange"}`,
-      `align-${settings.horizontalAlignment || "center"}`,
-      settings.orientation === "vertical" ? "layout-vertical" : "layout-horizontal",
-      settings.showLabels === false ? "hide-labels" : "",
+      `size-${config.size}`,
+      `color-${config.color}`,
+      `align-${config.align}`,
+      config.vertical ? "layout-vertical" : "layout-horizontal",
+      config.showLabels ? "" : "hide-labels",
     ].join(" ");
 
   /**
@@ -55,5 +73,5 @@
     /** @type {number} */ natural,
   ) => Math.floor(fit * (available / natural) * 1000) / 1000;
 
-  return { appClasses, digits, dots, groups, nextFit };
+  return { appClasses, digits, dots, groups, nextFit, readConfig };
 });

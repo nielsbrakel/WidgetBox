@@ -16,7 +16,12 @@ describe("word clock sentence widget", () => {
     expect(widget.$("#time-text").textContent).toBe("It is ten past two");
     expect(highlighted(widget)).toEqual(["ten", "two"]);
     expect(widget.$$(".muted").map((word) => word.textContent)).toEqual(["It is", "past"]);
-    expect(widget.$("#app").className).toBe("size-medium weight-normal color-default align-center");
+    expect([...widget.$("#app").classList]).toEqual([
+      "size-medium",
+      "weight-normal",
+      "color-default",
+      "align-center",
+    ]);
     expect(widget.Homey.ready).toHaveBeenCalledOnce();
   });
 

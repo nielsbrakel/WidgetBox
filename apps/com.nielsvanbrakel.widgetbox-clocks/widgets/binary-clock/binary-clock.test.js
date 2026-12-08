@@ -38,23 +38,62 @@ describe("dots", () => {
   });
 });
 
+describe("readConfig", () => {
+  it("uses a 24-hour clock without seconds, labels, horizontal, medium, orange and centred by default", () => {
+    expect(BinaryClock.readConfig({})).toEqual({
+      hour12: false,
+      showSeconds: false,
+      showLabels: true,
+      vertical: false,
+      size: "medium",
+      color: "orange",
+      align: "center",
+      tickMs: 60000,
+    });
+  });
+
+  it("follows the settings", () => {
+    expect(
+      BinaryClock.readConfig({
+        clockFormat: "12",
+        showSeconds: true,
+        showLabels: false,
+        orientation: "vertical",
+        size: "small",
+        color: "default",
+        horizontalAlignment: "right",
+      }),
+    ).toEqual({
+      hour12: true,
+      showSeconds: true,
+      showLabels: false,
+      vertical: true,
+      size: "small",
+      color: "default",
+      align: "right",
+      tickMs: 1000,
+    });
+  });
+});
+
 describe("appClasses", () => {
   it("uses medium, orange, centred, horizontal and labels by default", () => {
-    expect(BinaryClock.appClasses({})).toBe(
+    expect(BinaryClock.appClasses(BinaryClock.readConfig({}))).toBe(
       "size-medium color-orange align-center layout-horizontal ",
     );
   });
 
   it("follows the settings", () => {
-    expect(
-      BinaryClock.appClasses({
-        size: "small",
-        color: "default",
-        horizontalAlignment: "right",
-        orientation: "vertical",
-        showLabels: false,
-      }),
-    ).toBe("size-small color-default align-right layout-vertical hide-labels");
+    const config = BinaryClock.readConfig({
+      size: "small",
+      color: "default",
+      horizontalAlignment: "right",
+      orientation: "vertical",
+      showLabels: false,
+    });
+    expect(BinaryClock.appClasses(config)).toBe(
+      "size-small color-default align-right layout-vertical hide-labels",
+    );
   });
 });
 

@@ -18,14 +18,13 @@
     const { contentWidth, createHeightReporter, createTicker, createTranslator, readClock } =
       WidgetKit;
     const WIDGET_ID = "flip-clock";
-    const SECOND = 1000;
-    const MINUTE = 60 * SECOND;
 
     const app = document.getElementById("app");
     const clock = document.getElementById("flip-clock");
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
     let settings = {};
+    let config = {};
     let locale = "en";
     let periodLabels = { am: "AM", pm: "PM" };
     let cards = {};
@@ -72,7 +71,7 @@
       clearFlaps(card);
       card.value = value;
 
-      if (reducedMotion.matches || document.hidden) {
+      if (!FlipClock.animates({ reducedMotion: reducedMotion.matches, hidden: document.hidden })) {
         setHalfText(card.top, value);
         setHalfText(card.bottom, value);
         return;
@@ -106,18 +105,18 @@
     }
 
     function getDisplay(reading) {
-      return FlipClock.cards(reading, settings.clockFormat === "12", periodLabels);
+      return FlipClock.cards(reading, config.hour12, periodLabels);
     }
 
     function buildClock() {
-      const display = getDisplay(readClock(new Date(), settings.clockFormat === "12"));
+      const display = getDisplay(readClock(new Date(), config.hour12));
       cards = {};
       const parts = [
         createGroup(["h1", "h2"], display.hours),
         createColon(),
         createGroup(["m1", "m2"], display.minutes),
       ];
-      if (settings.showSeconds) {
+      if (config.showSeconds) {
         const seconds = createGroup(["s1", "s2"], display.seconds);
         seconds.id = "seconds-group";
         parts.push(createColon(), seconds);
@@ -132,7 +131,7 @@
 
     function render() {
       const now = new Date();
-      const reading = readClock(now, settings.clockFormat === "12");
+      const reading = readClock(now, config.hour12);
       const display = getDisplay(reading);
       flipTo(cards.h1, display.hours[0]);
       flipTo(cards.h2, display.hours[1]);
@@ -152,7 +151,7 @@
         now.toLocaleTimeString(locale, {
           hour: "numeric",
           minute: "2-digit",
-          hour12: settings.clockFormat === "12",
+          hour12: config.hour12,
         }),
       );
     }
@@ -165,7 +164,8 @@
     }
 
     function applySettings() {
-      app.className = FlipClock.appClasses(settings);
+      config = FlipClock.readConfig(settings);
+      app.className = FlipClock.appClasses(config);
       buildClock();
       fitToWidth();
     }
@@ -178,7 +178,7 @@
       document.documentElement.lang = locale;
 
       const reportHeight = createHeightReporter(Homey);
-      const ticker = createTicker(render, () => (settings.showSeconds ? SECOND : MINUTE));
+      const ticker = createTicker(render, () => config.tickMs);
 
       applySettings();
       ticker.start();

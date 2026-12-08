@@ -64,21 +64,52 @@ describe("resolveLanguage", () => {
   });
 });
 
-describe("appClasses", () => {
-  it("uses medium, normal weight, the theme colour and centred by default", () => {
-    expect(WordClockSentence.appClasses({})).toBe(
-      "size-medium weight-normal color-default align-center",
-    );
+describe("readConfig", () => {
+  it("follows the Homey's language, medium, normal weight, the theme colour and centred by default", () => {
+    expect(WordClockSentence.readConfig({})).toEqual({
+      language: "auto",
+      size: "medium",
+      fontWeight: "normal",
+      color: "default",
+      align: "center",
+    });
   });
 
   it("follows the settings", () => {
     expect(
-      WordClockSentence.appClasses({
+      WordClockSentence.readConfig({
+        language: "en",
         size: "large",
         fontWeight: "light",
         color: "purple",
         horizontalAlignment: "right",
       }),
-    ).toBe("size-large weight-light color-purple align-right");
+    ).toEqual({
+      language: "en",
+      size: "large",
+      fontWeight: "light",
+      color: "purple",
+      align: "right",
+    });
+  });
+});
+
+describe("appClasses", () => {
+  it("uses medium, normal weight, the theme colour and centred by default", () => {
+    expect(WordClockSentence.appClasses(WordClockSentence.readConfig({}))).toBe(
+      "size-medium weight-normal color-default align-center",
+    );
+  });
+
+  it("follows the settings", () => {
+    const config = WordClockSentence.readConfig({
+      size: "large",
+      fontWeight: "light",
+      color: "purple",
+      horizontalAlignment: "right",
+    });
+    expect(WordClockSentence.appClasses(config)).toBe(
+      "size-large weight-light color-purple align-right",
+    );
   });
 });

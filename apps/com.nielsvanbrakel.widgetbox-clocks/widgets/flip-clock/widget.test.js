@@ -16,7 +16,11 @@ describe("flip clock widget", () => {
     const widget = load();
     expect(cardTexts(widget)).toEqual(["2", "2", "1", "5"]);
     expect(widget.$("#flip-clock").getAttribute("aria-label")).toBe("22:15");
-    expect(widget.$("#app").className).toBe("size-medium color-default align-center ");
+    expect([...widget.$("#app").classList]).toEqual([
+      "size-medium",
+      "color-default",
+      "align-center",
+    ]);
     expect(widget.Homey.ready).toHaveBeenCalledOnce();
   });
 

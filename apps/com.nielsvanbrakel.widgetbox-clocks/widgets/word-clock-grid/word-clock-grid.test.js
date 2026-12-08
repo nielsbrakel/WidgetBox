@@ -118,14 +118,41 @@ describe("spokenWords", () => {
   });
 });
 
-describe("appClasses", () => {
-  it("uses medium, the theme colour and centred by default", () => {
-    expect(WordClockGrid.appClasses({})).toBe("size-medium color-default align-center");
+describe("readConfig", () => {
+  it("follows the Homey's language, medium, the theme colour and centred by default", () => {
+    expect(WordClockGrid.readConfig({})).toEqual({
+      language: "auto",
+      size: "medium",
+      color: "default",
+      align: "center",
+    });
   });
 
   it("follows the settings", () => {
     expect(
-      WordClockGrid.appClasses({ size: "small", color: "red", horizontalAlignment: "left" }),
-    ).toBe("size-small color-red align-left");
+      WordClockGrid.readConfig({
+        language: "nl",
+        size: "small",
+        color: "red",
+        horizontalAlignment: "left",
+      }),
+    ).toEqual({ language: "nl", size: "small", color: "red", align: "left" });
+  });
+});
+
+describe("appClasses", () => {
+  it("uses medium, the theme colour and centred by default", () => {
+    expect(WordClockGrid.appClasses(WordClockGrid.readConfig({}))).toBe(
+      "size-medium color-default align-center",
+    );
+  });
+
+  it("follows the settings", () => {
+    const config = WordClockGrid.readConfig({
+      size: "small",
+      color: "red",
+      horizontalAlignment: "left",
+    });
+    expect(WordClockGrid.appClasses(config)).toBe("size-small color-red align-left");
   });
 });

@@ -197,13 +197,19 @@
     return wordIds.map((id) => id.split("_")[0].toLowerCase()).join(" ");
   }
 
-  /** Classes for #app from the settings, with their defaults. */
-  function appClasses(settings) {
-    return [
-      `size-${settings.size || "medium"}`,
-      `color-${settings.color || "default"}`,
-      `align-${settings.horizontalAlignment || "center"}`,
-    ].join(" ");
+  /** Normalises the widget settings; anything missing falls back to the default. */
+  function readConfig(settings) {
+    return {
+      language: settings.language || "auto",
+      size: settings.size || "medium",
+      color: settings.color || "default",
+      align: settings.horizontalAlignment || "center",
+    };
+  }
+
+  /** Classes for #app. */
+  function appClasses(/** @type {ReturnType<typeof readConfig>} */ config) {
+    return [`size-${config.size}`, `color-${config.color}`, `align-${config.align}`].join(" ");
   }
 
   return {
@@ -211,6 +217,7 @@
     appClasses,
     getActiveCells,
     getActiveWords,
+    readConfig,
     resolveLanguage,
     roundToFiveMinutes,
     spokenWords,

@@ -24,9 +24,12 @@ describe("binary clock widget", () => {
     expect(widget.$$(".column").map((column) => column.children.length)).toEqual([2, 4, 3, 4]);
     expect(widget.$$(".label").map((label) => label.textContent)).toEqual(["H", "M"]);
     expect(widget.$("#clock").getAttribute("aria-label")).toBe("22:15");
-    expect(widget.$("#app").className).toBe(
-      "size-medium color-orange align-center layout-horizontal ",
-    );
+    expect([...widget.$("#app").classList]).toEqual([
+      "size-medium",
+      "color-orange",
+      "align-center",
+      "layout-horizontal",
+    ]);
     expect(widget.Homey.ready).toHaveBeenCalledOnce();
   });
 

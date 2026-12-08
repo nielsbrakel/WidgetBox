@@ -22,8 +22,6 @@
     const { contentWidth, createHeightReporter, createTicker, createTranslator, readClock } =
       WidgetKit;
     const WIDGET_ID = "digital-clock";
-    const SECOND = 1000;
-    const MINUTE = 60 * SECOND;
 
     const app = document.getElementById("app");
     const timeElement = document.getElementById("time");
@@ -33,6 +31,7 @@
     const dateElement = document.getElementById("date");
 
     let settings = {};
+    let config = {};
     let locale = "en";
     let periodLabels = { am: "AM", pm: "PM" };
     let renderedDateKey = "";
@@ -44,21 +43,19 @@
     }
 
     function renderDate(now) {
-      dateElement.hidden = !settings.showDate;
-      if (!settings.showDate) return;
-      const key = DigitalClock.dateKey(now, settings.dateFormat);
+      dateElement.hidden = !config.showDate;
+      if (!config.showDate) return;
+      const key = DigitalClock.dateKey(now, config.dateFormat);
       if (key === renderedDateKey) return;
       renderedDateKey = key;
-      dateElement.textContent = DigitalClock.formatDate(now, settings.dateFormat, locale);
+      dateElement.textContent = DigitalClock.formatDate(now, config.dateFormat, locale);
     }
 
     function render() {
       const now = new Date();
-      const hour12 = settings.clockFormat === "12";
       const { hoursMinutes, seconds, period } = DigitalClock.timeText(
-        readClock(now, hour12),
-        hour12,
-        Boolean(settings.showSeconds),
+        readClock(now, config.hour12),
+        config,
         periodLabels,
       );
 
@@ -81,7 +78,8 @@
     }
 
     function applySettings() {
-      app.className = DigitalClock.appClasses(settings);
+      config = DigitalClock.readConfig(settings);
+      app.className = DigitalClock.appClasses(config);
       renderedDateKey = "";
       renderedTimeLength = 0;
     }
@@ -94,7 +92,7 @@
       document.documentElement.lang = locale;
 
       const reportHeight = createHeightReporter(Homey);
-      const ticker = createTicker(render, () => (settings.showSeconds ? SECOND : MINUTE));
+      const ticker = createTicker(render, () => config.tickMs);
 
       applySettings();
       ticker.start();

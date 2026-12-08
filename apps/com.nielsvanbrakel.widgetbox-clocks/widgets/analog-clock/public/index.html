@@ -33,8 +33,6 @@
     const { createHeightReporter, createTicker, createTranslator, readClock } = WidgetKit;
     const WIDGET_ID = "analog-clock";
     const SVG_NS = "http://www.w3.org/2000/svg";
-    const SECOND = 1000;
-    const MINUTE = 60 * SECOND;
 
     const app = document.getElementById("app");
     const clockTitle = document.getElementById("clock-title");
@@ -47,6 +45,7 @@
     const secondTip = document.getElementById("second-tip");
 
     let settings = {};
+    let config = {};
     let locale = "en";
     let renderedMinute = -1;
 
@@ -75,7 +74,7 @@
       const reading = readClock(now);
       const angles = AnalogClock.handAngles(reading);
 
-      if (settings.showSeconds) rotate(secondHand, angles.second);
+      if (config.showSeconds) rotate(secondHand, angles.second);
       // Epoch minute, not minute of the hour: after waking from sleep the hour or date may differ.
       if (reading.minuteKey === renderedMinute) return;
       renderedMinute = reading.minuteKey;
@@ -90,14 +89,14 @@
     }
 
     function applySettings() {
-      const style = settings.style || "modern";
-      const showDate = AnalogClock.showsDate(settings);
-
-      app.className = AnalogClock.appClasses(settings);
-      markers.replaceChildren(...AnalogClock.dialMarks(style, showDate).map(createMark));
-      dateGroup.toggleAttribute("hidden", !showDate);
-      secondHand.toggleAttribute("hidden", !settings.showSeconds);
-      secondTip.toggleAttribute("hidden", style !== "swiss");
+      config = AnalogClock.readConfig(settings);
+      app.className = AnalogClock.appClasses(config);
+      markers.replaceChildren(
+        ...AnalogClock.dialMarks(config.style, config.showDate).map(createMark),
+      );
+      dateGroup.toggleAttribute("hidden", !config.showDate);
+      secondHand.toggleAttribute("hidden", !config.showSeconds);
+      secondTip.toggleAttribute("hidden", !config.showSecondTip);
       renderedMinute = -1;
     }
 
@@ -108,7 +107,7 @@
       document.documentElement.lang = locale;
 
       const reportHeight = createHeightReporter(Homey);
-      const ticker = createTicker(render, () => (settings.showSeconds ? SECOND : MINUTE));
+      const ticker = createTicker(render, () => config.tickMs);
 
       applySettings();
       ticker.start();

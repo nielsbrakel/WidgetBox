@@ -18,13 +18,12 @@
     const { contentWidth, createHeightReporter, createTicker, createTranslator, readClock } =
       WidgetKit;
     const WIDGET_ID = "binary-clock";
-    const SECOND = 1000;
-    const MINUTE = 60 * SECOND;
 
     const app = document.getElementById("app");
     const clock = document.getElementById("clock");
 
     let settings = {};
+    let config = {};
     let locale = "en";
     const labels = { hours: "H", minutes: "M", seconds: "S", am: "AM", pm: "PM" };
     let columns = [];
@@ -65,12 +64,12 @@
 
     function buildClock() {
       columns = [];
-      const groups = BinaryClock.groups(Boolean(settings.showSeconds)).map(({ unit, bits }) =>
+      const groups = BinaryClock.groups(config.showSeconds).map(({ unit, bits }) =>
         createGroup(unit, bits),
       );
 
       periodElement = null;
-      if (settings.clockFormat === "12") {
+      if (config.hour12) {
         const group = document.createElement("div");
         group.className = "time-group";
         periodElement = document.createElement("div");
@@ -93,8 +92,7 @@
 
     function render() {
       const now = new Date();
-      const is12Hour = settings.clockFormat === "12";
-      const reading = readClock(now, is12Hour);
+      const reading = readClock(now, config.hour12);
       const digits = BinaryClock.digits(reading);
 
       for (const column of columns) {
@@ -107,7 +105,11 @@
       if (periodElement) periodElement.textContent = labels[reading.period];
       clock.setAttribute(
         "aria-label",
-        now.toLocaleTimeString(locale, { hour: "numeric", minute: "2-digit", hour12: is12Hour }),
+        now.toLocaleTimeString(locale, {
+          hour: "numeric",
+          minute: "2-digit",
+          hour12: config.hour12,
+        }),
       );
     }
 
@@ -124,7 +126,8 @@
     }
 
     function applySettings() {
-      app.className = BinaryClock.appClasses(settings);
+      config = BinaryClock.readConfig(settings);
+      app.className = BinaryClock.appClasses(config);
       buildClock();
       render();
       fitToWidth();
@@ -138,7 +141,7 @@
       for (const key of Object.keys(labels)) labels[key] = t(key, labels[key]);
 
       const reportHeight = createHeightReporter(Homey);
-      const ticker = createTicker(render, () => (settings.showSeconds ? SECOND : MINUTE));
+      const ticker = createTicker(render, () => config.tickMs);
 
       applySettings();
       ticker.start();

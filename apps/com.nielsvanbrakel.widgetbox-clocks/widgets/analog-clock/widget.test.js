@@ -19,7 +19,12 @@ describe("analog clock widget", () => {
     expect(widget.$("#clock-title").textContent).toBe("10:15 PM");
     expect(widget.$$("#markers line")).toHaveLength(12);
     expect(widget.$("#date-group").hasAttribute("hidden")).toBe(true);
-    expect(widget.$("#app").className).toBe("style-modern size-medium color-red align-center ");
+    expect([...widget.$("#app").classList]).toEqual([
+      "style-modern",
+      "size-medium",
+      "color-red",
+      "align-center",
+    ]);
     expect(widget.Homey.ready).toHaveBeenCalledOnce();
   });
 

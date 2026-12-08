@@ -24,6 +24,7 @@
     const spokenTime = document.getElementById("spoken-time");
 
     let settings = {};
+    let config = {};
     let homeyLanguage = null;
     let renderedLanguage = null;
     let renderedWordsKey = "";
@@ -49,7 +50,7 @@
 
     function render() {
       const language = WordClockGrid.resolveLanguage(
-        settings.language,
+        config.language,
         homeyLanguage,
         navigator.language,
       );
@@ -69,7 +70,8 @@
     }
 
     function applySettings() {
-      app.className = WordClockGrid.appClasses(settings);
+      config = WordClockGrid.readConfig(settings);
+      app.className = WordClockGrid.appClasses(config);
     }
 
     function fitFontSize() {

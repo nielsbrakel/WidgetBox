@@ -1,16 +1,32 @@
 /**
- * Flip clock logic: what the cards show and how the settings style the clock. No DOM, no clock:
+ * Flip clock logic: the settings, what the cards show and when they flip. No DOM, no clock:
  * callers pass a reading from WidgetKit.readClock().
- * Loaded by index.html as a plain script (global `FlipClock`) and by the unit tests with require().
+ * Loaded by index.html as a plain script after vendor/widget-kit.js (global `FlipClock`) and by
+ * the unit tests with require().
  */
 ((root, factory) => {
-  const api = factory();
-  if (typeof module === "object" && module.exports) module.exports = api;
-  else root.FlipClock = api;
-})(globalThis, () => {
-  /** @typedef {{ am: string, pm: string }} PeriodLabels */
+  if (typeof module === "object" && module.exports) {
+    module.exports = factory(require("./vendor/widget-kit.js"));
+  } else root.FlipClock = factory(root.WidgetKit);
+})(globalThis, (/** @type {typeof import("./vendor/widget-kit.js")} */ { pad }) => {
+  /**
+   * @typedef {{ am: string, pm: string }} PeriodLabels
+   * @typedef {ReturnType<typeof readConfig>} Config
+   */
 
-  const pad = (/** @type {number} */ n) => String(n).padStart(2, "0");
+  /** Normalises the widget settings; anything missing falls back to the default. */
+  const readConfig = (settings) => {
+    const showSeconds = Boolean(settings.showSeconds);
+    return {
+      hour12: settings.clockFormat === "12",
+      showSeconds,
+      showColons: settings.showColons !== false,
+      size: settings.size || "medium",
+      color: settings.color || "default",
+      align: settings.horizontalAlignment || "center",
+      tickMs: showSeconds ? 1000 : 60000,
+    };
+  };
 
   /**
    * The text of each card: two digits for hours, minutes and seconds, and the am/pm label on a
@@ -30,18 +46,22 @@
   const periodSizer = (/** @type {PeriodLabels} */ labels) =>
     labels.am.length >= labels.pm.length ? labels.am : labels.pm;
 
-  /** Classes for #app from the settings, with their defaults. */
-  const appClasses = (settings) =>
+  /** Classes for #app. */
+  const appClasses = (/** @type {Config} */ config) =>
     [
-      `size-${settings.size || "medium"}`,
-      `color-${settings.color || "default"}`,
-      `align-${settings.horizontalAlignment || "center"}`,
-      settings.showColons === false ? "hide-colons" : "",
+      `size-${config.size}`,
+      `color-${config.color}`,
+      `align-${config.align}`,
+      config.showColons ? "" : "hide-colons",
     ].join(" ");
+
+  /** A changed card flips with two flaps; with reduced motion, or while hidden, it just changes. */
+  const animates = (/** @type {{ reducedMotion: boolean, hidden: boolean }} */ page) =>
+    !page.reducedMotion && !page.hidden;
 
   /** Scale that shrinks the clock to the available width; never grows it. */
   const fitScale = (/** @type {number} */ natural, /** @type {number} */ available) =>
     natural > available ? available / natural : 1;
 
-  return { appClasses, cards, fitScale, periodSizer };
+  return { animates, appClasses, cards, fitScale, periodSizer, readConfig };
 });

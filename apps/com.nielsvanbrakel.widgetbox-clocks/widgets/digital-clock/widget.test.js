@@ -17,7 +17,12 @@ describe("digital clock widget", () => {
     expect(text(widget, "seconds")).toBe("");
     expect(text(widget, "period")).toBe("");
     expect(widget.$("#date").hidden).toBe(true);
-    expect(widget.$("#app").className).toBe("size-medium weight-normal color-default align-center");
+    expect([...widget.$("#app").classList]).toEqual([
+      "size-medium",
+      "weight-normal",
+      "color-default",
+      "align-center",
+    ]);
     expect(widget.Homey.ready).toHaveBeenCalledOnce();
   });
 

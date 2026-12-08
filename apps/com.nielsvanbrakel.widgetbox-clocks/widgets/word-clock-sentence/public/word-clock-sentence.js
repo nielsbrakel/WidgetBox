@@ -117,15 +117,26 @@
     return deviceLanguage?.toLowerCase().startsWith("nl") ? "nl" : "en";
   }
 
-  /** Classes for #app from the settings, with their defaults. */
-  function appClasses(settings) {
+  /** Normalises the widget settings; anything missing falls back to the default. */
+  function readConfig(settings) {
+    return {
+      language: settings.language || "auto",
+      size: settings.size || "medium",
+      fontWeight: settings.fontWeight || "normal",
+      color: settings.color || "default",
+      align: settings.horizontalAlignment || "center",
+    };
+  }
+
+  /** Classes for #app. */
+  function appClasses(/** @type {ReturnType<typeof readConfig>} */ config) {
     return [
-      `size-${settings.size || "medium"}`,
-      `weight-${settings.fontWeight || "normal"}`,
-      `color-${settings.color || "default"}`,
-      `align-${settings.horizontalAlignment || "center"}`,
+      `size-${config.size}`,
+      `weight-${config.fontWeight}`,
+      `color-${config.color}`,
+      `align-${config.align}`,
     ].join(" ");
   }
 
-  return { LANGUAGES, appClasses, getSentence, resolveLanguage, roundToFiveMinutes };
+  return { LANGUAGES, appClasses, getSentence, readConfig, resolveLanguage, roundToFiveMinutes };
 });
