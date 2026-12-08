@@ -117,7 +117,7 @@ class WeatherService {
       }
       const points = parseRaintext(text);
       if (points.length === 0) throw new WeatherError("NO_DATA");
-      return { points, updatedAt: new Date().toISOString() };
+      return { points, updatedAt: this.now().toISOString() };
     });
   }
 
@@ -134,13 +134,13 @@ class WeatherService {
             throw new WeatherError("INVALID_STATION", { cause: error });
           throw error;
         }
-        return { station: normalizeStation(raw, null), updatedAt: new Date().toISOString() };
+        return { station: normalizeStation(raw, null), updatedAt: this.now().toISOString() };
       });
     }
 
     const feed = await this.cache.get("feed", POLICY.feed, async () => ({
       data: trimFeed(await this.request(URLS.feed)),
-      updatedAt: new Date().toISOString(),
+      updatedAt: this.now().toISOString(),
     }));
     const origin = roundLocation(location);
     const nearest = findNearestStation(feed.data, origin);
@@ -154,7 +154,7 @@ class WeatherService {
     const place = await this.getPlace(location);
     const forecast = await this.cache.get(`forecast:${place.id}`, POLICY.forecast, async () => ({
       data: trimForecast(await this.request(`${URLS.forecast}${place.id}`)),
-      updatedAt: new Date().toISOString(),
+      updatedAt: this.now().toISOString(),
     }));
     // Filtered at read time: cached data fetched before midnight must not start with yesterday.
     const days = normalizeForecastDays(forecast.data, count, amsterdamDate(this.now()));

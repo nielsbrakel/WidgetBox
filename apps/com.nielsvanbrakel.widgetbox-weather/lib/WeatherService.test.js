@@ -196,6 +196,25 @@ describe("WeatherService.getForecast", () => {
   });
 });
 
+describe("update times", () => {
+  it("stamps every response with the service's clock", async () => {
+    const now = new Date("2026-10-03T10:00:00Z");
+    const { service } = createService((url) => {
+      if (url.startsWith(URLS.raintext)) return textResponse("109|12:00");
+      if (url.startsWith(URLS.geoLocation)) return jsonResponse({ id: 1, name: "Utrecht" });
+      if (url.startsWith(URLS.forecast))
+        return jsonResponse({ days: [{ date: "2026-10-03T00:00:00", mintemperature: 8 }] });
+      if (url.startsWith(URLS.observation)) return jsonResponse({ stationid: 6260 });
+      return jsonResponse(FEED);
+    }, now);
+    const stamp = now.toISOString();
+    expect((await service.getRainForecast(UTRECHT)).updatedAt).toBe(stamp);
+    expect((await service.getStation({ location: UTRECHT })).updatedAt).toBe(stamp);
+    expect((await service.getStation({ stationId: "6260" })).updatedAt).toBe(stamp);
+    expect((await service.getForecast(UTRECHT, 3)).updatedAt).toBe(stamp);
+  });
+});
+
 describe("upstream limits", () => {
   it("refuses redirects, so data only comes from the Buienradar hosts", async () => {
     const { service, fetchImpl } = createService(() => jsonResponse(FEED));
