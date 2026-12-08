@@ -51,6 +51,10 @@
       "javascript": { "globals": ["WidgetKit"] }
     },
     {
+      "includes": ["apps/*/widgets/analog-clock/public/index.html"],
+      "javascript": { "globals": ["WidgetKit", "AnalogClock"] }
+    },
+    {
       "includes": ["apps/*/widgets/binary-clock/public/index.html"],
       "javascript": { "globals": ["WidgetKit", "BinaryClock"] }
     },
