@@ -21,7 +21,13 @@ function App() {
   settingsRef.current = settingsValues;
   const mockRef = useRef(null);
   const [key, setKey] = useState(0);
-  const [theme, setTheme] = useState(localStorage.getItem("sandbox-theme") || "dark");
+  const [theme, setTheme] = useState(() => {
+    try {
+      return localStorage.getItem("sandbox-theme") || "dark";
+    } catch {
+      return "dark"; // storage can be blocked in sandboxed frames (static build)
+    }
+  });
   const [activeScenario, setActiveScenario] = useState(DEFAULT_SCENARIO);
   const [language, setLanguage] = useState(
     () => new URLSearchParams(window.location.search).get("lang") ?? "en",
@@ -90,7 +96,9 @@ function App() {
   // Theme effect
   useEffect(() => {
     document.body.dataset.theme = theme;
-    localStorage.setItem("sandbox-theme", theme);
+    try {
+      localStorage.setItem("sandbox-theme", theme);
+    } catch {}
 
     if (iframeRef.current?.contentDocument) {
       setIframeTheme(iframeRef.current.contentDocument, theme);
