@@ -5,8 +5,8 @@
   "scripts": {
     "lint": "biome check .",
     "lint:fix": "biome check --write .",
-    "format": "biome format --write . && prettier --ignore-path .gitignore --ignore-path .prettierignore --ignore-path .git/info/exclude --write '**/*.{md,yml,yaml}'",
-    "format:check": "biome format . && prettier --ignore-path .gitignore --ignore-path .prettierignore --ignore-path .git/info/exclude --check '**/*.{md,yml,yaml}'",
+    "format": "biome format --write . && prettier --ignore-path .gitignore --ignore-path .prettierignore --write '**/*.{md,yml,yaml}'",
+    "format:check": "prettier --ignore-path .gitignore --ignore-path .prettierignore --check '**/*.{md,yml,yaml}'",
     "check": "pnpm check:static && pnpm test:coverage && pnpm validate",
     "check:static": "pnpm typecheck && biome ci --error-on-warnings . && pnpm format:check && knip && pnpm kit:check",
     "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.js.json",

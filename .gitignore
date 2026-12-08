@@ -29,3 +29,6 @@ design/store-images/.cache/
 # Mutation testing (pnpm mutation)
 reports/
 .stryker-tmp/
+
+# Local scratch of an agent plugin; never committed
+.superpowers/
