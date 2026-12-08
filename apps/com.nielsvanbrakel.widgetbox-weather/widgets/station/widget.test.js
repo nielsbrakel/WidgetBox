@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { loadWidget } from "../../test/loadWidget.js";
+import { loadWidget } from "../../../../tests/helpers/loadWidget.js";
 
 const STATION = {
   station: {
@@ -23,7 +23,10 @@ describe("station widget", () => {
   afterEach(() => vi.useRealTimers());
 
   async function load(options = {}) {
-    const widget = loadWidget("station", { api: vi.fn().mockResolvedValue(STATION), ...options });
+    const widget = loadWidget(import.meta.dirname, {
+      api: vi.fn().mockResolvedValue(STATION),
+      ...options,
+    });
     await vi.advanceTimersByTimeAsync(0);
     return widget;
   }

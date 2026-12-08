@@ -1,12 +1,12 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { loadWidget } from "../../test/loadWidget.js";
+import { loadWidget } from "../../../../tests/helpers/loadWidget.js";
 
 describe("weather-map widget", () => {
   beforeEach(() => vi.useFakeTimers());
   afterEach(() => vi.useRealTimers());
 
   async function load(options = {}) {
-    const widget = loadWidget("weather-map", {
+    const widget = loadWidget(import.meta.dirname, {
       api: vi.fn().mockResolvedValue({ latitude: 52.09, longitude: 5.12 }),
       ...options,
     });

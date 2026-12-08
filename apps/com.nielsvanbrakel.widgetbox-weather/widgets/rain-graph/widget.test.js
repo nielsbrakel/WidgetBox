@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { loadWidget } from "../../test/loadWidget.js";
+import { loadWidget } from "../../../../tests/helpers/loadWidget.js";
 
 function forecast(values, start = "10:00") {
   const [h, m] = start.split(":").map(Number);
@@ -30,7 +30,10 @@ describe("rain-graph widget", () => {
   });
 
   async function load(options = {}) {
-    const widget = loadWidget("rain-graph", { api: vi.fn().mockResolvedValue(RAIN), ...options });
+    const widget = loadWidget(import.meta.dirname, {
+      api: vi.fn().mockResolvedValue(RAIN),
+      ...options,
+    });
     await vi.advanceTimersByTimeAsync(0);
     return widget;
   }

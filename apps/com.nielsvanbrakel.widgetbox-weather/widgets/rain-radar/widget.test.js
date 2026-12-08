@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { loadWidget } from "../../test/loadWidget.js";
+import { loadWidget } from "../../../../tests/helpers/loadWidget.js";
 
 describe("rain-radar widget", () => {
   let images;
@@ -11,7 +11,7 @@ describe("rain-radar widget", () => {
   afterEach(() => vi.useRealTimers());
 
   function load() {
-    return loadWidget("rain-radar", {
+    return loadWidget(import.meta.dirname, {
       beforeReady(window) {
         window.Image = function createImage() {
           const image = window.document.createElement("img");

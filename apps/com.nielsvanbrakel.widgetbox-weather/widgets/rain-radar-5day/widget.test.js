@@ -1,12 +1,12 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { loadWidget } from "../../test/loadWidget.js";
+import { loadWidget } from "../../../../tests/helpers/loadWidget.js";
 
 describe("rain-radar-5day widget", () => {
   beforeEach(() => vi.useFakeTimers());
   afterEach(() => vi.useRealTimers());
 
   function load(width = 300) {
-    return loadWidget("rain-radar-5day", {
+    return loadWidget(import.meta.dirname, {
       beforeReady(window) {
         Object.defineProperty(window.document.body, "clientWidth", { value: width });
       },
