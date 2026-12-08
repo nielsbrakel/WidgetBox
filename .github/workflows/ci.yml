@@ -146,7 +146,7 @@ jobs:
           HEAD: ${{ github.event.pull_request.head.sha }}
         run: pnpm exec commitlint --from "$BASE" --to "$HEAD" --verbose
 
-  # The only required status check (docs/releasing.md). Add every new job to `needs`.
+  # A required status check, with security-ok (docs/releasing.md). Add every new job to `needs`.
   ci-ok:
     name: ci-ok
     if: always()
