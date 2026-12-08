@@ -1,0 +1,284 @@
+/* Defined on body: Homey sets its theme variables on body, so they resolve per theme there. */
+body {
+  --accent: var(--homey-color-blue-700, #0066ad);
+  --on-accent: var(--homey-color-white, #fff);
+  --danger: var(--homey-color-red-600, #d93229);
+  --danger-text: var(--homey-text-color-danger, var(--homey-color-red-600, #d93229));
+  --surface: var(--homey-color-mono-050, #f2f2f2);
+  --text: var(--homey-text-color, #333);
+  /* 75% of the text colour keeps muted text at 4.5:1 or more on light and dark cards. */
+  --text-light: color-mix(in srgb, var(--text) 75%, transparent);
+  --line: var(--homey-line-light, 1px solid rgba(0, 0, 0, 0.05));
+}
+
+.homey-dark-mode {
+  --surface: rgba(255, 255, 255, 0.08);
+  --danger-text: var(--homey-text-color-danger, var(--homey-color-red-400, #ff5e5b));
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  background: transparent;
+}
+
+body {
+  font-family: var(
+    --homey-font-family,
+    -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    Roboto,
+    sans-serif
+  );
+  color: var(--text);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.item {
+  position: relative;
+  overflow: hidden;
+  padding: var(--homey-su-3, 12px) var(--homey-su-4, 16px);
+  border-bottom: var(--line);
+}
+
+.narrow .item {
+  padding: var(--homey-su-3, 12px) var(--homey-su-2, 8px);
+}
+
+.item:last-child {
+  border-bottom: none;
+}
+
+.list:not(:last-child) .item:last-child {
+  border-bottom: var(--line);
+}
+
+.item.is-new {
+  animation: fade-in 0.25s ease-out;
+}
+
+.item.finished::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--danger);
+  opacity: 0.12;
+  pointer-events: none;
+  animation: pulse 2s ease-in-out 30;
+}
+
+.progress {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 3px;
+  background: var(--accent);
+  transform-origin: left;
+  transition: transform 1s linear;
+}
+
+.row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--homey-su-3, 12px);
+}
+
+.narrow .row {
+  flex-direction: column;
+  gap: var(--homey-su-2, 8px);
+}
+
+.display {
+  flex: 1;
+  min-width: 0;
+}
+
+.countdown {
+  font-size: clamp(30px, 9vw, 56px);
+  font-weight: 300;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.narrow .countdown {
+  text-align: center;
+  font-size: clamp(28px, 17vw, 56px);
+}
+
+.finished .countdown {
+  color: var(--danger-text);
+}
+
+.status {
+  font-size: var(--homey-font-size-small, 14px);
+  font-weight: var(--homey-font-weight-bold, 700);
+  color: var(--danger-text);
+}
+
+.narrow .status {
+  text-align: center;
+}
+
+.stepper {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.narrow .stepper {
+  justify-content: center;
+}
+
+.unit {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 44px;
+}
+
+.unit-value {
+  font-size: 28px;
+  font-weight: 400;
+  line-height: 32px;
+  font-variant-numeric: tabular-nums;
+}
+
+.unit-label {
+  font-size: 12px;
+  line-height: 14px;
+  color: var(--text-light);
+}
+
+.separator {
+  align-self: center;
+  width: 8px;
+  text-align: center;
+  font-size: 24px;
+  color: var(--text-light);
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: var(--homey-su-2, 8px);
+  flex-shrink: 0;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: var(--surface);
+}
+
+.btn-primary {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.finished .btn-primary {
+  background: var(--danger);
+}
+
+.btn-ghost,
+.btn-step {
+  width: 44px;
+  height: 44px;
+  background: transparent;
+  color: var(--text-light);
+}
+
+.btn-step {
+  height: 36px;
+  border-radius: var(--homey-border-radius-small, 8px);
+  color: var(--text);
+}
+
+.btn-step:active:not(:disabled) {
+  background: var(--surface);
+}
+
+.icon {
+  width: 24px;
+  height: 24px;
+  fill: currentColor;
+  pointer-events: none;
+}
+
+.btn-ghost .icon {
+  width: 20px;
+  height: 20px;
+}
+
+.add {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--homey-su-1, 4px);
+  min-height: 44px;
+  margin: var(--homey-su-2, 8px) auto;
+  padding: 0 var(--homey-su-4, 16px);
+  border-radius: 22px;
+  background: transparent;
+  color: var(--accent);
+  font-weight: var(--homey-font-weight-bold, 700);
+  font-size: var(--homey-font-size-small, 14px);
+}
+
+.homey-dark-mode .add {
+  color: var(--homey-color-blue-400, #1a9eff);
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+
+@keyframes pulse {
+  50% {
+    opacity: 0.28;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .item.is-new,
+  .item.finished::before {
+    animation: none;
+  }
+
+  .progress {
+    transition: none;
+  }
+}

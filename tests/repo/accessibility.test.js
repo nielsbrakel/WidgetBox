@@ -1,15 +1,23 @@
 // Accessibility rules that hold in source. The axe sweep in tests/e2e/accessibility.spec.ts
 // checks the rendered widgets; this keeps motion opt-out from regressing in any widget.
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { allWidgets } from "./workspace.js";
 
 const MOTION = /animation:|transition:|@keyframes|\.animate\(|scroll-behavior:\s*smooth/;
 
+// A widget page with the stylesheets and scripts next to it (not the vendored kit).
+const pageSource = (dir) =>
+  readdirSync(path.join(dir, "public"))
+    .filter((file) => /\.(html|css|js)$/.test(file))
+    .sort()
+    .map((file) => readFileSync(path.join(dir, "public", file), "utf8"))
+    .join("\n");
+
 const pages = allWidgets().map((widget) => ({
   widget: `${widget.app.short}/${widget.id}`,
-  source: readFileSync(path.join(widget.dir, "public/index.html"), "utf8"),
+  source: pageSource(widget.dir),
 }));
 
 describe("Accessibility: motion", () => {

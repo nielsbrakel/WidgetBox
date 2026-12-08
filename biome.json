@@ -51,6 +51,10 @@
       "javascript": { "globals": ["WidgetKit"] }
     },
     {
+      "includes": ["apps/*/widgets/timer/public/index.html"],
+      "javascript": { "globals": ["WidgetKit", "Timer"] }
+    },
+    {
       "includes": ["apps/*/widgets/word-clock-grid/public/index.html"],
       "javascript": { "globals": ["WidgetKit", "WordClockGrid"] }
     },
