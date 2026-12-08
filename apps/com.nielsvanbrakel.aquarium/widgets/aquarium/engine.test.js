@@ -511,7 +511,7 @@ describe("aquarium actions", () => {
     expect(E.apply(save, { type: "hatch", tank: "pond", id: "nope" }, now).error).toBe("gone");
     expect(E.apply(save, { type: "hatch", tank: lock(save), id: "e1" }, now).error).toBe("invalid");
     while (E.usedSpace(pond) < E.capacity(pond))
-      E.apply(save, { type: "buyFish", tank: "pond", s: "guppy" }, now);
+      expect(E.apply(save, { type: "buyFish", tank: "pond", s: "guppy" }, now).ok).toBe(true);
     expect(E.apply(save, { type: "hatch", tank: "pond", id: "e1" }, now).error).toBe("full");
     const sold = E.apply(save, { type: "hatch", tank: "pond", id: "e1", sell: true }, now);
     expect(sold.ok).toBe(true);
@@ -542,7 +542,7 @@ describe("aquarium actions", () => {
       "eggsFull",
     );
     while (E.usedSpace(pond) < E.capacity(pond))
-      E.apply(save, { type: "buyFish", tank: "pond", s: "guppy" }, now);
+      expect(E.apply(save, { type: "buyFish", tank: "pond", s: "guppy" }, now).ok).toBe(true);
     expect(E.apply(save, { type: "buyFish", tank: "pond", s: "guppy" }, now).error).toBe("space");
     save.tanks.reef.up.size = 5;
     E.apply(save, { type: "buyFish", tank: "reef", s: "moray" }, now);
@@ -587,7 +587,7 @@ describe("aquarium actions", () => {
 });
 
 describe("aquarium cleanup crew", () => {
-  it("lets algae eaters graze and debris eaters tidy up, feeding the hungriest one", () => {
+  it("lets algae eaters graze and debris eaters tidy up", () => {
     const save = richSave();
     const pond = save.tanks.pond;
     E.apply(save, { type: "buyFish", tank: "pond", s: "snail" }, T0);
@@ -604,6 +604,26 @@ describe("aquarium cleanup crew", () => {
     E.simulate(save, T0 + 24 * H);
     expect(amazon.debris.find((d) => d.id === "w1")).toBeUndefined();
   });
+
+  it("feeds only the hungriest crew member for each bite", () => {
+    const run = (algae) => {
+      const save = richSave();
+      const pond = save.tanks.pond;
+      for (let i = 0; i < 2; i++)
+        expect(E.apply(save, { type: "buyFish", tank: "pond", s: "snail" }, T0).ok).toBe(true);
+      const [full, hungry] = pond.fish.filter((f) => f.s === "snail");
+      full.fed = 60;
+      hungry.fed = 20;
+      pond.algae = algae;
+      E.simulate(save, T0 + 4 * H);
+      return { full: full.fed, hungry: hungry.fed, algae: pond.algae };
+    };
+    const grazed = run([{ id: "a1", x: 0.3, y: 0.3, hp: 1, max: 1, at: T0 }]);
+    const control = run([]);
+    expect(grazed.algae).toEqual([]);
+    expect(grazed.hungry).toBeCloseTo(control.hungry + 12);
+    expect(grazed.full).toBeCloseTo(control.full);
+  });
 });
 
 describe("aquarium read models", () => {
@@ -611,9 +631,16 @@ describe("aquarium read models", () => {
     const save = richSave();
     const fish = save.tanks.pond.fish[0];
     const info = E.fishInfo(save, "pond", fish.id, T0);
-    expect(info).toMatchObject({ fish, stage: "juvenile", playful: false });
-    expect(info.happiness).toBeGreaterThanOrEqual(0);
-    expect(info.growPct).toBeGreaterThanOrEqual(0);
+    expect(info).toMatchObject({ fish, stage: "juvenile", playful: false, growPct: 0 });
+    // 50 base, +5 for half fed, +14 for water with one algae patch, +8 for a fish with no likes.
+    expect(info.happiness).toBe(77);
+    expect(info.reasons).toEqual([
+      { k: "fed", v: 5 },
+      { k: "water", v: 14 },
+      { k: "decor", v: 8 },
+    ]);
+    fish.growth = C.SPECIES[fish.s].grow / 2;
+    expect(E.fishInfo(save, "pond", fish.id, T0).growPct).toBe(0.5);
     expect(E.fishInfo(save, "pond", "nope", T0)).toBeNull();
     expect(E.fishInfo(save, "lake", fish.id, T0)).toBeNull();
     fish.stage = E.STAGE.ADULT;
