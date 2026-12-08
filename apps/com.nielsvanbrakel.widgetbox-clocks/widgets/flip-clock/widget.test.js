@@ -1,0 +1,58 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { loadWidget } from "../../../../tests/helpers/loadWidget.js";
+
+describe("flip clock widget", () => {
+  beforeEach(() => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date(2026, 9, 2, 22, 15, 10));
+  });
+  afterEach(() => vi.useRealTimers());
+
+  const load = (options) => loadWidget(import.meta.dirname, options);
+  const cardTexts = ({ $$ }) =>
+    $$(".card > .top:not(.flap) > span").map((span) => span.textContent);
+
+  it("shows hours and minutes on cards and the time as its label", () => {
+    const widget = load();
+    expect(cardTexts(widget)).toEqual(["2", "2", "1", "5"]);
+    expect(widget.$("#flip-clock").getAttribute("aria-label")).toBe("22:15");
+    expect(widget.$("#app").className).toBe("size-medium color-default align-center ");
+    expect(widget.Homey.ready).toHaveBeenCalledOnce();
+  });
+
+  it("adds seconds and the period on a 12-hour clock", () => {
+    const widget = load({ settings: { clockFormat: "12", showSeconds: true } });
+    expect(cardTexts(widget)).toEqual(["1", "0", "1", "5", "1", "0", "PM"]);
+    expect(widget.$("#seconds-group")).not.toBeNull();
+    expect(widget.$(".period-sizer").textContent).toBe("AM");
+  });
+
+  it("flips a card with two flaps when the digit changes", () => {
+    const widget = load();
+    vi.advanceTimersByTime(60000);
+    expect(cardTexts(widget)).toEqual(["2", "2", "1", "6"]);
+    expect(widget.$$(".flap")).toHaveLength(2);
+    expect(widget.$("#flip-clock").getAttribute("aria-label")).toBe("22:16");
+  });
+
+  it("changes the digits without flaps when motion is reduced", () => {
+    const widget = load({ reducedMotion: true });
+    vi.advanceTimersByTime(60000);
+    expect(cardTexts(widget)[3]).toBe("6");
+    expect(widget.$$(".flap")).toHaveLength(0);
+  });
+
+  it("rebuilds for a changed setting", () => {
+    const widget = load();
+    widget.setSetting("showColons", false);
+    expect(widget.$("#app").classList.contains("hide-colons")).toBe(true);
+    widget.setSetting("clockFormat", "12");
+    expect(cardTexts(widget).at(-1)).toBe("PM");
+  });
+
+  it("reads the time in Dutch", () => {
+    const widget = load({ language: "nl", settings: { clockFormat: "12" } });
+    expect(widget.document.documentElement.lang).toBe("nl");
+    expect(cardTexts(widget).at(-1)).toBe("PM");
+  });
+});
