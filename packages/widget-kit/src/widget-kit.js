@@ -175,12 +175,71 @@
     return { flush, isSaving, load, now, receive, saveSoon };
   };
 
+  /**
+   * Loads a widget's data now (`refresh()`) and again `intervalMs()` after every load, while the
+   * page is visible. `load()` resolves to the data; `onData(data)` shows it, and `onError(error)`
+   * runs when the load, or showing its data, failed. A hidden page waits; shown again, it loads at
+   * once when the interval has passed, and otherwise calls `onShow()` and waits for the rest.
+   * `schedule()` reads `intervalMs()` again, for a setting that changed it.
+   */
+  const createPoller = ({ load, onData, onError, intervalMs, onShow = () => {} }) => {
+    /** @type {ReturnType<typeof setTimeout> | null} */
+    let timer = null;
+    let lastLoad = 0;
+    const isHidden = () => document.visibilityState === "hidden";
+    const stop = () => {
+      if (timer !== null) clearTimeout(timer);
+      timer = null;
+    };
+    const schedule = () => {
+      stop();
+      if (isHidden()) return;
+      timer = setTimeout(refresh, Math.max(lastLoad + intervalMs() - Date.now(), 0));
+    };
+    const refresh = async () => {
+      stop();
+      lastLoad = Date.now();
+      try {
+        onData(await load());
+      } catch (error) {
+        onError(error);
+      }
+      schedule();
+    };
+    document.addEventListener("visibilitychange", () => {
+      if (isHidden()) {
+        stop();
+      } else if (Date.now() - lastLoad >= intervalMs()) {
+        refresh();
+      } else {
+        schedule();
+        onShow();
+      }
+    });
+    return { refresh, schedule };
+  };
+
+  /**
+   * The translation key in `keys` (error code → key) for the first code the error's message
+   * contains, or null. Widget APIs reject with a short code (`LOCATION_REQUIRED`) as the message.
+   * @param {unknown} error
+   * @param {Record<string, string>} keys
+   * @returns {string | null}
+   */
+  const errorKey = (error, keys) => {
+    const message = String(/** @type {{ message?: unknown }} */ (error)?.message ?? "");
+    const code = Object.keys(keys).find((candidate) => message.includes(candidate));
+    return code === undefined ? null : keys[code];
+  };
+
   return {
     contentWidth,
     createHeightReporter,
+    createPoller,
     createStateSync,
     createTicker,
     createTranslator,
+    errorKey,
     readClock,
   };
 });

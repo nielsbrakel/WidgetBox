@@ -361,3 +361,181 @@ describe("readClock", () => {
     expect(WidgetKit.readClock(at("2026-10-02T13:00:00Z")).hours).toBe(15);
   });
 });
+
+describe("createPoller", () => {
+  const MINUTE = 60 * 1000;
+
+  beforeEach(() => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date("2026-10-02T10:00:00Z"));
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+    setVisibility("visible");
+  });
+
+  const setVisibility = (state) => {
+    Object.defineProperty(document, "visibilityState", { configurable: true, value: state });
+    document.dispatchEvent(new Event("visibilitychange"));
+  };
+
+  const setup = ({ load = vi.fn(async () => "data"), interval = 5 * MINUTE } = {}) => {
+    let intervalMs = interval;
+    const onData = vi.fn();
+    const onError = vi.fn();
+    const onShow = vi.fn();
+    const options = { load, onData, onError, onShow, intervalMs: () => intervalMs };
+    const poller = WidgetKit.createPoller(options);
+    const setInterval = (ms) => {
+      intervalMs = ms;
+    };
+    return { poller, ...options, setInterval };
+  };
+
+  it("loads on refresh and hands the data to onData", async () => {
+    const { poller, load, onData, onError } = setup();
+    await poller.refresh();
+    expect(load).toHaveBeenCalledTimes(1);
+    expect(onData).toHaveBeenCalledWith("data");
+    expect(onError).not.toHaveBeenCalled();
+  });
+
+  it("hands a failed load to onError and still tries again on schedule", async () => {
+    const failure = new Error("UPSTREAM");
+    const load = vi.fn().mockRejectedValueOnce(failure).mockResolvedValue("data");
+    const { poller, onData, onError } = setup({ load });
+    await poller.refresh();
+    expect(onError).toHaveBeenCalledWith(failure);
+    expect(onData).not.toHaveBeenCalled();
+    await vi.advanceTimersByTimeAsync(5 * MINUTE);
+    expect(onData).toHaveBeenCalledWith("data");
+  });
+
+  it("treats an error thrown while showing the data as a failed load", async () => {
+    const { poller, onData, onError } = setup();
+    const failure = new Error("render");
+    onData.mockImplementation(() => {
+      throw failure;
+    });
+    await poller.refresh();
+    expect(onError).toHaveBeenCalledWith(failure);
+  });
+
+  it("loads again one interval after the last load", async () => {
+    const { poller, load } = setup();
+    await poller.refresh();
+    await vi.advanceTimersByTimeAsync(5 * MINUTE - 1);
+    expect(load).toHaveBeenCalledTimes(1);
+    await vi.advanceTimersByTimeAsync(1);
+    expect(load).toHaveBeenCalledTimes(2);
+  });
+
+  it("reads the interval again when rescheduled, counting from the last load", async () => {
+    const { poller, load, setInterval } = setup();
+    await poller.refresh();
+    await vi.advanceTimersByTimeAsync(2 * MINUTE);
+    setInterval(15 * MINUTE);
+    poller.schedule();
+    await vi.advanceTimersByTimeAsync(13 * MINUTE - 1);
+    expect(load).toHaveBeenCalledTimes(1);
+    await vi.advanceTimersByTimeAsync(1);
+    expect(load).toHaveBeenCalledTimes(2);
+  });
+
+  it("loads at once when rescheduled past the interval", async () => {
+    const { poller, load, setInterval } = setup({ interval: 15 * MINUTE });
+    await poller.refresh();
+    await vi.advanceTimersByTimeAsync(10 * MINUTE);
+    setInterval(5 * MINUTE);
+    poller.schedule();
+    await vi.advanceTimersByTimeAsync(0);
+    expect(load).toHaveBeenCalledTimes(2);
+  });
+
+  it("a refresh replaces the pending one instead of adding a timer", async () => {
+    const { poller, load } = setup();
+    await poller.refresh();
+    await poller.refresh();
+    await vi.advanceTimersByTimeAsync(5 * MINUTE);
+    expect(load).toHaveBeenCalledTimes(3);
+  });
+
+  it("waits while the page is hidden", async () => {
+    const { poller, load } = setup();
+    await poller.refresh();
+    setVisibility("hidden");
+    await vi.advanceTimersByTimeAsync(60 * MINUTE);
+    expect(load).toHaveBeenCalledTimes(1);
+  });
+
+  it("does not schedule a load that finishes while the page is hidden", async () => {
+    const { poller, load } = setup();
+    setVisibility("hidden");
+    await poller.refresh();
+    await vi.advanceTimersByTimeAsync(60 * MINUTE);
+    expect(load).toHaveBeenCalledTimes(1);
+  });
+
+  it("loads at once when shown after the interval", async () => {
+    const { poller, load, onShow } = setup();
+    await poller.refresh();
+    setVisibility("hidden");
+    await vi.advanceTimersByTimeAsync(5 * MINUTE);
+    setVisibility("visible");
+    expect(load).toHaveBeenCalledTimes(2);
+    expect(onShow).not.toHaveBeenCalled();
+  });
+
+  it("calls onShow and waits for the rest of the interval when shown early", async () => {
+    const { poller, load, onShow } = setup();
+    await poller.refresh();
+    setVisibility("hidden");
+    await vi.advanceTimersByTimeAsync(4 * MINUTE);
+    setVisibility("visible");
+    expect(load).toHaveBeenCalledTimes(1);
+    expect(onShow).toHaveBeenCalledTimes(1);
+    await vi.advanceTimersByTimeAsync(MINUTE - 1);
+    expect(load).toHaveBeenCalledTimes(1);
+    await vi.advanceTimersByTimeAsync(1);
+    expect(load).toHaveBeenCalledTimes(2);
+  });
+
+  it("works without onShow", async () => {
+    const load = vi.fn(async () => "data");
+    const poller = WidgetKit.createPoller({
+      load,
+      onData() {},
+      onError() {},
+      intervalMs: () => 5 * MINUTE,
+    });
+    await poller.refresh();
+    setVisibility("hidden");
+    expect(() => setVisibility("visible")).not.toThrow();
+    expect(load).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("errorKey", () => {
+  const KEYS = {
+    LOCATION_REQUIRED: "common.locationRequired",
+    OUT_OF_RANGE: "widgets.rain-graph.outOfRange",
+  };
+
+  it.each([
+    ["LOCATION_REQUIRED", "common.locationRequired"],
+    ["OUT_OF_RANGE", "widgets.rain-graph.outOfRange"],
+    ["Error: OUT_OF_RANGE", "widgets.rain-graph.outOfRange"],
+    ["UPSTREAM_UNAVAILABLE", null],
+    ["", null],
+  ])("maps the error %j to %j", (message, key) => {
+    expect(WidgetKit.errorKey(new Error(message), KEYS)).toBe(key);
+  });
+
+  it("reads errors without a message", () => {
+    expect(WidgetKit.errorKey(undefined, KEYS)).toBeNull();
+    expect(WidgetKit.errorKey("LOCATION_REQUIRED", KEYS)).toBeNull();
+    expect(WidgetKit.errorKey({ message: "OUT_OF_RANGE" }, KEYS)).toBe(
+      "widgets.rain-graph.outOfRange",
+    );
+  });
+});
