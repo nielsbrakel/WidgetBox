@@ -28,7 +28,7 @@ export default {
     "!apps/com.nielsvanbrakel.aquarium/widgets/aquarium/public/catalog.js",
     // Canvas drawing and DOM wiring, driven by tests/e2e/aquarium.spec.ts instead; what the
     // interface shows is decided in views.js and icons.js, which are mutated.
-    "!apps/com.nielsvanbrakel.aquarium/widgets/aquarium/public/{art,scene,ui,main}.js",
+    "!apps/com.nielsvanbrakel.aquarium/widgets/aquarium/public/{art*,scene,ui,main}.js",
     // Git hook installer and bundle check: no unit tests, run in CI as they are.
     "!scripts/{check-bundles,install-hooks}.mjs",
     // Command-line shells around apps/sandbox/scripts/registry.js: they write files and run Vite.

@@ -15,7 +15,11 @@ apps/com.nielsvanbrakel.aquarium/widgets/aquarium/
   widget.compose.json    GET / and POST /, settings dayNight and motion
   public/catalog.js      all content and balance numbers (AquaCatalog, UMD)
   public/engine.js       pure, deterministic rules (AquaEngine, UMD)
-  public/art.js          procedural Canvas 2D drawings keyed by catalog ids (AquaArt)
+  public/art-kit.js      colour helpers, art pixel size, seeded randomness (AquaArtKit)
+  public/art-biomes.js   backgrounds, light rays, caustics per biome (AquaArtBiomes)
+  public/art-fish.js     fish definitions, sprites, fins, special bodies (AquaArtFish)
+  public/art-decor.js    decor drawers, glow, outlines (AquaArtDecor)
+  public/art.js          coins, algae, eggs, food, previews; assembles AquaArt
   public/scene.js        animated tank: agents, food, effects, hit tests (AquaScene)
   public/icons.js        pixel icon grids and their SVG shapes (AquaIcons, UMD)
   public/views.js        what the HUD, tray, cards, sheets and messages show, as data (AquaViews, UMD)
@@ -27,7 +31,8 @@ widgets/aquarium/*.test.js (in the aquarium app)  Vitest: engine, api, views, ic
 tests/e2e/aquarium.spec.ts, tests/pages/AquariumPage.ts   Playwright in the sandbox
 ```
 
-Scripts load in this order: catalog, engine, art, scene, icons, views, ui, main. There is no
+Scripts load in this order: catalog, engine, art-kit, art-biomes, art-fish, art-decor, art,
+scene, icons, views, ui, main. There is no
 bundler. A new decision about what the interface shows goes in `views.js` with a test in
 `views.test.js`; `ui.js` only turns views into elements, with `textContent` and `createElement`,
 never `innerHTML`.
@@ -36,7 +41,7 @@ never `innerHTML`.
 
 - **Deterministic engine.** Never use `Math.random` or `Date.now()` in `engine.js`. Use `rand(save.seed, id, salt)` and the `now` argument. The client and the server must reach the same save.
 - **Every state change is an action** in `ACTIONS` (engine.js). Validate everything first and return an error code string _before_ mutating. Tests check that failed actions leave the save untouched.
-- **Content is data.** New species, decor, food, goals or achievements go in `catalog.js`. Add the art in `art.js` (`FISH`/`SPECIAL` for fish, `DECOR` drawers for decor) and the strings in both `locales/en.json` and `locales/nl.json` under `widgets.aquarium`.
+- **Content is data.** New species, decor, food, goals or achievements go in `catalog.js`. Add the art in `art-fish.js` (`FISH`/`SPECIAL`) or `art-decor.js` (`DECOR` drawers) and the strings in both `locales/en.json` and `locales/nl.json` under `widgets.aquarium`.
 - **Removing content is safe.** `migrate()` drops unknown ids. Changing the save shape means adding defaults in `migrate()`. A breaking change bumps `SAVE_VERSION`.
 - **Taps only.** No swipe or drag gestures: the dashboard eats them. New interactions are a tap, or a mode from the dock followed by a tap.
 - **Fit 4:3** from 280 px wide. Sheets page instead of scrolling. Check 320 px and 480 px.

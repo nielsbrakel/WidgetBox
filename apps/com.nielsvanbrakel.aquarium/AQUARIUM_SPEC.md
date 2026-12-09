@@ -43,7 +43,8 @@ widgets/aquarium/
     catalog.js        content and balance (UMD: AquaCatalog)
     engine.js         pure rules: createSave, migrate, simulate, apply, read models (UMD: AquaEngine)
     server.js         request handling and persistence, shared with the sandbox (UMD: AquaServer)
-    art.js            procedural Canvas 2D art: biomes, 22 fish, 28 decor items, props (AquaArt)
+    art-*.js, art.js  procedural Canvas 2D art in ordered scripts: kit, biomes, fish, decor, then
+                      props and previews in art.js, which assembles AquaArt
     scene.js          the living tank: agents, behaviours, food physics, effects, hit testing (AquaScene)
     icons.js          pixel icon grids and their SVG shapes (UMD: AquaIcons)
     views.js          what the HUD, tray, cards, sheets and messages show, as data (UMD: AquaViews)

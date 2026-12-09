@@ -34,7 +34,7 @@ export default defineConfig({
         // Aquarium modules that only draw on a canvas or wire the DOM; jsdom has no canvas, and
         // tests/e2e/aquarium.spec.ts drives them in a browser. Game rules (engine.js, catalog.js,
         // server.js) and what the interface shows (views.js, icons.js) are counted.
-        "apps/com.nielsvanbrakel.aquarium/widgets/aquarium/public/art.js", // pixel-art sprites
+        "apps/com.nielsvanbrakel.aquarium/widgets/aquarium/public/art*.js", // pixel-art sprites
         "apps/com.nielsvanbrakel.aquarium/widgets/aquarium/public/scene.js", // canvas renderer
         "apps/com.nielsvanbrakel.aquarium/widgets/aquarium/public/ui.js", // builds views.js's views
         "apps/com.nielsvanbrakel.aquarium/widgets/aquarium/public/main.js", // Homey wiring
