@@ -1,10 +1,10 @@
 # Aquarium widget, v2 specification
 
-**App:** `com.nielsvanbrakel.aquarium` · **Widget:** `aquarium` · **Spec version:** 2.0.0 (2026-10-02)
+**App:** `com.nielsvanbrakel.aquarium` · **Widget:** `aquarium`
 
 The aquarium is a cozy idle game on the Homey dashboard. You keep up to four tanks, from a garden
 pond to the deep abyss. Fish earn coins while you are away, so a visit or two a day keeps the tanks
-thriving. Long-term goals are completing the Fishdex (22 species in 3 colours each), unlocking every
+thriving. Long-term goals are completing the Fishdex (24 species in 3 colours each), unlocking every
 tank and reaching aquarist level 30.
 
 Version 2 is a full rebuild. Version 1 relied on swipes, which the Homey dashboard swallows, and its
@@ -21,7 +21,7 @@ is not migrated; first-version players get a fresh tank plus a welcome gift (+25
 | Widget height is fixed by `widget.compose.json` (`height: "75%"`, so 4:3) | Every layout is built for 4:3 from 280 px up to tablet width, with `clamp()` sizing. Sheets page with arrow buttons instead of scrolling.                                     |
 | No build step and no modules in widget pages                              | Plain scripts that set globals, loaded in a fixed order. Shared files are UMD so Node can `require` them.                                                                     |
 | Widget state lives in app settings (`homey.settings`)                     | One small JSON save per widget instance (about 2–4 KB) under `aquarium2_<widgetId>`.                                                                                          |
-| Homey Pro is a small device                                               | The server does no rendering and simulates in half-hour steps. Reads only write back when something changed (see §3).                                                         |
+| Homey Pro is a small device                                               | The server does no rendering and simulates on a 10-minute grid. Reads only write back when something changed (see §3).                                                        |
 | Widgets are always on                                                     | The page drops to 30 fps after 20 s without input and stops drawing while hidden. A "battery" motion setting caps it at 30 fps.                                               |
 
 ## 2. Design principles
@@ -102,7 +102,7 @@ Tank = {
 | Visit (1–3 min) | Clear chores, feed, play, hatch eggs, buy a fish or decor    | Daily goals, the coach hint, chips in the HUD                     |
 | Day             | Finish three daily goals (+2 pearls, streak)                 | Coin chest fills in 6–24 h; eggs hatch after 2 h                  |
 | Week            | Unlock the next tank, upgrade, breed adults                  | 7-day streak bonus (+5 pearls)                                    |
-| Months          | Collect all 66 Fishdex entries, max every tank               | Rare colours only come from eggs; golden eggs target missing ones |
+| Months          | Collect all 72 Fishdex entries, max every tank               | Rare colours only come from eggs; golden eggs target missing ones |
 
 ## 6. Systems
 
@@ -144,7 +144,7 @@ Tank = {
 
 Everything is drawn with Canvas 2D, procedurally, so it needs no image assets. The look is high-resolution pixel art with fairly realistic fish and plants.
 
-- **Pixel pipeline:** the tank is painted into a small buffer of about 180 rows (`PIXEL_ROWS`), using a whole number of device pixels per art pixel. Decor and fish are drawn on scratch layers whose anti-aliased edges are snapped to whole pixels (`hardenEdges`). The frame is then reduced to 20 levels per channel with 4×4 ordered dithering and scaled up with hard edges. Outlines are one art pixel wide. Shop and Fishdex previews use the same treatment on a 56-pixel grid.
+- **Pixel pipeline:** the tank is painted into a small buffer of about 110 rows (`PIXEL_ROWS`), using a whole number of device pixels per art pixel. Decor and fish are drawn on scratch layers whose anti-aliased edges are snapped to whole pixels (`hardenEdges`). The frame is then reduced to 20 levels per channel with 4×4 ordered dithering and scaled up with hard edges. Outlines are one art pixel wide. Shop and Fishdex previews use the same treatment on a 56-pixel grid.
 
 - **Layers (back to front):** cached biome background (gradient, far silhouettes, sand) → light rays → back decor → back-decor glows → fish (sorted by depth `z`) → front decor → coins, algae, debris, eggs → food → caustics, bubbles, particles → effects.
 - **Fish:** the body is a cached sprite per species, colour and size, and the tail and fins are drawn live with a swim phase. Species have their own movement: swim, school, bottom, crawl, hover, jelly pulse and eel. Schools steer towards the group's centre and leader, match its heading and keep a body length apart, so they move as one cloud; shoaling species (`school: n`) lose happiness below a group of n and gain some above it.
