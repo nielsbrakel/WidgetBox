@@ -1,9 +1,11 @@
+import { useEffect, useRef } from "react";
 import { SCENARIOS } from "../lib/scenarios";
 import { BugIcon, CloseIcon, SettingsIcon } from "./Icons";
 
 /**
  * The widget's settings. A column on tablet and desktop; on a phone a panel docked above the
- * bottom bar (`onClose` given) that leaves the preview in view while a setting changes.
+ * bottom bar (`onClose` given) that leaves the preview in view while a setting changes. Opening
+ * the docked panel moves focus to its heading, so the next Tab reaches its first control.
  */
 export default function SettingsPanel({
   selectedWidget,
@@ -16,6 +18,12 @@ export default function SettingsPanel({
   onClose,
 }) {
   const hasScenarios = selectedWidget && SCENARIOS[selectedWidget.id];
+  const headingRef = useRef(null);
+  const docked = Boolean(onClose);
+
+  useEffect(() => {
+    if (docked && !hidden) headingRef.current?.focus();
+  }, [docked, hidden]);
 
   return (
     <section
@@ -27,7 +35,7 @@ export default function SettingsPanel({
     >
       <div className="sidebar-header">
         <SettingsIcon />
-        <h2 id="settings-panel-title" className="panel-title">
+        <h2 id="settings-panel-title" className="panel-title" ref={headingRef} tabIndex={-1}>
           Configuration
         </h2>
         {onClose && (

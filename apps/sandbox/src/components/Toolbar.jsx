@@ -31,22 +31,18 @@ export default function Toolbar({
   const toolbarRef = useRef(null);
   const toolsToggleRef = useRef(null);
 
-  // Like any menu, the open overflow panel closes on a tap outside it and on Escape.
+  // Like any menu, the open overflow panel closes on Escape, and on a tap outside it (the scrim
+  // App renders under it, which also catches taps on the widget's iframe).
   useEffect(() => {
     if (!toolsOpen) return;
-    const onPointerDown = (event) => {
-      if (!toolbarRef.current?.contains(event.target)) onCloseTools();
-    };
     const onKeyDown = (event) => {
       if (event.key !== "Escape") return;
       const hadFocus = toolbarRef.current?.contains(document.activeElement);
       onCloseTools();
       if (hadFocus) toolsToggleRef.current?.focus();
     };
-    document.addEventListener("pointerdown", onPointerDown);
     document.addEventListener("keydown", onKeyDown);
     return () => {
-      document.removeEventListener("pointerdown", onPointerDown);
       document.removeEventListener("keydown", onKeyDown);
     };
   }, [toolsOpen, onCloseTools]);

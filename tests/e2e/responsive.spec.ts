@@ -145,9 +145,14 @@ for (const { name, viewport, touch } of VIEWPORTS) {
         await expect(sandbox.toolsMenu).toBeHidden();
         await expect(toggle).toBeFocused();
 
+        // A tap on the widget, which fills most of a phone, closes it without reaching the widget.
         await toggle.click();
-        await page.locator(".preview-content").click({ position: { x: 5, y: 5 } });
+        await expect(sandbox.toolsMenu).toBeVisible();
+        const frame = await page.locator(WIDGET_FRAME).boundingBox();
+        if (!frame) throw new Error("The widget frame is not on screen");
+        await page.touchscreen.tap(frame.x + frame.width / 2, frame.y + frame.height / 2);
         await expect(sandbox.toolsMenu).toBeHidden();
+        await expect(toggle).toHaveAttribute("aria-expanded", "false");
       });
     }
 
@@ -159,8 +164,27 @@ for (const { name, viewport, touch } of VIEWPORTS) {
         await expect(toggle).toHaveAttribute("aria-expanded", "true");
         await expect(sandbox.settingsPanel).toBeInViewport();
         await expect(sandbox.digitalTime).toBeInViewport();
+      });
 
-        await sandbox.settingsPanel.locator("select").first().focus();
+      test("moves focus into the settings and back to their toggle", async ({ page }) => {
+        const toggle = page.locator('[aria-controls="settings-panel"]');
+        const heading = sandbox.settingsPanel.locator("#settings-panel-title");
+        await toggle.click();
+        await expect(heading).toBeFocused();
+        await page.keyboard.press("Escape");
+        await expect(sandbox.settingsPanel).toBeHidden();
+        await expect(toggle).toBeFocused();
+
+        // Opened from the keyboard, the next Tab reaches the panel's first control.
+        await page.keyboard.press("Enter");
+        await expect(heading).toBeFocused();
+        await page.keyboard.press("Tab");
+        await expect(
+          sandbox.settingsPanel.getByRole("button", { name: "Close settings" }),
+        ).toBeFocused();
+
+        // Escape on the toggle itself closes the open panel too.
+        await toggle.focus();
         await page.keyboard.press("Escape");
         await expect(sandbox.settingsPanel).toBeHidden();
         await expect(toggle).toBeFocused();

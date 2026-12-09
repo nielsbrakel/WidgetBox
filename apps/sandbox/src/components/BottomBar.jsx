@@ -1,7 +1,7 @@
 import { CubeIcon, SettingsIcon } from "./Icons";
 
 /** The phone's thumb bar: opens the widget list sheet and the settings panel. */
-export default function BottomBar({ panel, onToggle, settingsToggleRef }) {
+export default function BottomBar({ panel, onToggle, onCloseSettings, settingsToggleRef }) {
   return (
     <nav className="bottom-bar" aria-label="Editor panels">
       <button
@@ -22,6 +22,9 @@ export default function BottomBar({ panel, onToggle, settingsToggleRef }) {
         aria-expanded={panel === "settings"}
         aria-controls="settings-panel"
         onClick={() => onToggle("settings")}
+        onKeyDown={(event) => {
+          if (event.key === "Escape" && panel === "settings") onCloseSettings();
+        }}
       >
         <SettingsIcon />
         <span>Settings</span>

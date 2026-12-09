@@ -255,7 +255,18 @@ function App() {
       />
 
       {isPhone && (
-        <BottomBar panel={panel} onToggle={togglePanel} settingsToggleRef={settingsToggleRef} />
+        <BottomBar
+          panel={panel}
+          onToggle={togglePanel}
+          onCloseSettings={closeSettings}
+          settingsToggleRef={settingsToggleRef}
+        />
+      )}
+
+      {tools && (
+        // Under the open overflow: a tap anywhere else, the widget included, only closes it.
+        // Pointer only; Escape closes the menu from the keyboard (Toolbar.jsx).
+        <div className="menu-scrim" aria-hidden="true" onClick={closeTools} />
       )}
     </div>
   );

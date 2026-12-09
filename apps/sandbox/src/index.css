@@ -469,6 +469,11 @@ input[type="checkbox"] {
   color: inherit;
 }
 
+/* Focused by script when the phone's settings open; keyboard users still see the ring */
+.panel-title:focus:not(:focus-visible) {
+  outline: none;
+}
+
 .panel-close {
   margin-left: auto;
 }
@@ -593,6 +598,13 @@ input[type="checkbox"] {
     border-radius: var(--radius-lg);
     box-shadow: 0 12px 32px rgba(0, 0, 0, 0.3);
     box-sizing: border-box;
+  }
+
+  /* Under the open overflow (App.jsx); the toolbar (z-index 2) stays above it */
+  .menu-scrim {
+    position: fixed;
+    inset: 0;
+    z-index: 1;
   }
 
   .toolbar-menu > .toolbar-btn {
