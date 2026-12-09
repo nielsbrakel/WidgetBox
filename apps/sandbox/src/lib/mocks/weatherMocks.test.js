@@ -164,9 +164,10 @@ describe("live data scenario", () => {
       respond({
         actual: {
           stationmeasurements: [
-            station("Near", 52.1, 5.1, 12),
             station("Far", 53, 6, 10),
+            station("Near", 52.1, 5.1, 12),
             station("Nearest", 52.09, 5.12, null),
+            station("Further", 51, 4, 11),
           ],
         },
       }),
