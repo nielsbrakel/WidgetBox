@@ -1,6 +1,13 @@
 const Homey = require("homey");
-const { WeatherError, WeatherService, widgetError } = require("./lib/WeatherService");
-const { homeyLocation, isBlank, parseLocation } = require("./lib/location");
+const { WeatherService } = require("./lib/WeatherService");
+const { homeyLocation } = require("./lib/location");
+const {
+  answerWidget,
+  forecastDays,
+  requestLocation,
+  stationQuery,
+  widgetLocation,
+} = require("./lib/widgetRequest");
 
 class WidgetBoxWeather extends Homey.App {
   async onInit() {
@@ -20,11 +27,8 @@ class WidgetBoxWeather extends Homey.App {
     }
   }
 
-  /** Uses the widget's latitude/longitude settings, falling back to the Homey location. */
-  resolveLocation(query = {}) {
-    const location = parseLocation(query.latitude, query.longitude) ?? this.getHomeyLocation();
-    if (!location) throw new WeatherError("LOCATION_REQUIRED");
-    return location;
+  resolveLocation(query) {
+    return requestLocation(query, () => this.getHomeyLocation());
   }
 
   async getRainForecast(query) {
@@ -32,39 +36,24 @@ class WidgetBoxWeather extends Homey.App {
   }
 
   async getStation(query = {}) {
-    return this.handle(() => {
-      const stationId = isBlank(query.stationId) ? null : String(query.stationId).trim();
-      const location = stationId ? null : this.resolveLocation(query);
-      return this.weather.getStation({ location, stationId });
-    });
+    return this.handle(() =>
+      this.weather.getStation(stationQuery(query, () => this.resolveLocation(query))),
+    );
   }
 
   async getForecast(query = {}) {
     return this.handle(() =>
-      this.weather.getForecast(this.resolveLocation(query), Number(query.days)),
+      this.weather.getForecast(this.resolveLocation(query), forecastDays(query)),
     );
   }
 
   /** Lets widgets that run in the browser (the weather map) use the Homey location. */
   async getLocation() {
-    const location = this.getHomeyLocation();
-    return location ? { latitude: location.lat, longitude: location.lon } : null;
+    return widgetLocation(this.getHomeyLocation());
   }
 
-  /** Logs unexpected failures and passes a short error code on to the widget. */
-  async handle(task) {
-    try {
-      return await task();
-    } catch (error) {
-      const { code, log } = widgetError(error);
-      if (log) {
-        this.error(
-          code === "UNKNOWN" ? "Unexpected weather error" : "Buienradar request failed",
-          error,
-        );
-      }
-      throw new Error(code);
-    }
+  handle(task) {
+    return answerWidget(task, (line, error) => this.error(line, error));
   }
 }
 

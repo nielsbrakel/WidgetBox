@@ -42,19 +42,6 @@ class WeatherError extends Error {
   }
 }
 
-/**
- * What a widget is told about a failure (D-006): the short code of a weather error or an
- * invalid location setting, `UNKNOWN` for anything else, so no upstream or internal message
- * reaches a widget. `log` is true for the failures worth a line in the app's log.
- * @returns {{ code: string, log: boolean }}
- */
-function widgetError(error) {
-  if (error instanceof WeatherError || error?.code === "INVALID_LOCATION") {
-    return { code: error.code, log: error.code === "UPSTREAM_UNAVAILABLE" };
-  }
-  return { code: "UNKNOWN", log: true };
-}
-
 /** Reads a response body as text, giving up as soon as it passes `maxBytes`. */
 async function readLimited(response, maxBytes) {
   const declared = Number(response.headers.get("content-length"));
@@ -186,4 +173,4 @@ class WeatherService {
   }
 }
 
-module.exports = { WeatherError, WeatherService, URLS, widgetError };
+module.exports = { WeatherError, WeatherService, URLS };

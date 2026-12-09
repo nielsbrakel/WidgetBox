@@ -2,8 +2,7 @@ import { createRequire } from "node:module";
 import { describe, expect, it, vi } from "vitest";
 
 const require = createRequire(import.meta.url);
-const { WeatherError, WeatherService, URLS, widgetError } = require("./WeatherService");
-const { parseLocation } = require("./location");
+const { WeatherService, URLS } = require("./WeatherService");
 
 const UTRECHT = { lat: 52.0907, lon: 5.1214 };
 
@@ -457,44 +456,5 @@ describe("cache footprint", () => {
 
   it("holds at most 20 locations", () => {
     expect(new WeatherService().cache.maxEntries).toBe(20);
-  });
-});
-
-describe("widgetError", () => {
-  const thrown = (fn) => {
-    try {
-      fn();
-    } catch (error) {
-      return error;
-    }
-    throw new Error("did not throw");
-  };
-
-  it.each([
-    ["LOCATION_REQUIRED", false],
-    ["OUT_OF_RANGE", false],
-    ["INVALID_STATION", false],
-    ["NO_DATA", false],
-    ["NOT_FOUND", false],
-    ["UPSTREAM_UNAVAILABLE", true],
-  ])("passes the weather error %s on, logged: %s", (code, log) => {
-    expect(widgetError(new WeatherError(code))).toEqual({ code, log });
-  });
-
-  it("passes an invalid location setting on without logging it", () => {
-    const error = thrown(() => parseLocation("abc", "5"));
-    expect(widgetError(error)).toEqual({ code: "INVALID_LOCATION", log: false });
-  });
-
-  it("hides anything else behind UNKNOWN and logs it", () => {
-    for (const error of [
-      new TypeError("Cannot read properties of undefined"),
-      Object.assign(new Error("socket hang up"), { code: "ECONNRESET" }),
-      "a string",
-      null,
-      undefined,
-    ]) {
-      expect(widgetError(error)).toEqual({ code: "UNKNOWN", log: true });
-    }
   });
 });
