@@ -286,7 +286,8 @@ test.describe("Sandbox editor on a phone in landscape", () => {
 
     await sandbox.openSettings();
     await expect(sandbox.settingsPanel.locator("select").first()).toBeInViewport();
-    await expect(sandbox.digitalTime).toBeInViewport({ ratio: 1 });
+    // The scaled clock sits at fractional pixels, so "whole" is measured as 0.99.
+    await expect(sandbox.digitalTime).toBeInViewport({ ratio: 0.99 });
     const preview = await page.locator(".preview-content").boundingBox();
     const settings = await sandbox.settingsPanel.boundingBox();
     if (!preview || !settings) throw new Error("The preview or the settings are not on screen");
