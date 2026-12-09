@@ -1,5 +1,5 @@
-// Layout rules of the sandbox editor. The stylesheet (index.css) switches layouts at the same
-// widths: phone below 720 px, tablet from 720 px, desktop from 1100 px.
+// Layout rules of the sandbox editor: phone below 720 px, tablet from 720 px, desktop from
+// 1100 px. The stylesheet (index.css) switches layouts with the same media queries.
 
 /** @typedef {"phone" | "tablet" | "desktop"} Breakpoint */
 /** @typedef {"widgets" | "settings" | "tools"} Panel */
@@ -14,7 +14,16 @@
  *   | { type: "breakpoint", breakpoint: Breakpoint }} LayoutAction
  */
 
-export const MEDIA = { tablet: "(min-width: 720px)", desktop: "(min-width: 1100px)" };
+/**
+ * The layout widths, used as they are by the `@media` rules of index.css (a unit test holds the
+ * stylesheet to them). `compact` is the phone and the tablet together.
+ */
+export const MEDIA = {
+  phone: "(width < 720px)",
+  tablet: "(720px <= width < 1100px)",
+  desktop: "(width >= 1100px)",
+  compact: "(width < 1100px)",
+};
 
 /**
  * Panels that open on demand at each breakpoint; anything else is always on screen there.

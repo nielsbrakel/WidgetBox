@@ -1,24 +1,34 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { breakpointFor, MEDIA, panelReducer, previewScale } from "./layout.js";
+
+/** Every width condition in the stylesheet's `@media` rules, such as `(width < 720px)`. */
+function stylesheetWidths() {
+  const css = readFileSync(new URL("../index.css", import.meta.url), "utf8");
+  const preludes = [...css.matchAll(/@media([^{]+)\{/g)].map((match) => match[1]);
+  return new Set(preludes.flatMap((prelude) => prelude.match(/\([^()]*width[^()]*\)/g) ?? []));
+}
 
 describe("breakpointFor", () => {
   const matcher = (/** @type {string[]} */ matching) => (/** @type {string} */ query) =>
     matching.includes(query);
 
-  it("is a phone when no wider query matches", () => {
-    expect(breakpointFor(matcher([]))).toBe("phone");
+  it("is a phone below the tablet width", () => {
+    expect(breakpointFor(matcher([MEDIA.phone, MEDIA.compact]))).toBe("phone");
   });
 
   it("is a tablet from the tablet width", () => {
-    expect(breakpointFor(matcher([MEDIA.tablet]))).toBe("tablet");
+    expect(breakpointFor(matcher([MEDIA.tablet, MEDIA.compact]))).toBe("tablet");
   });
 
   it("is a desktop from the desktop width", () => {
-    expect(breakpointFor(matcher([MEDIA.tablet, MEDIA.desktop]))).toBe("desktop");
+    expect(breakpointFor(matcher([MEDIA.desktop]))).toBe("desktop");
   });
 
-  it("uses the widths the stylesheet uses", () => {
-    expect(MEDIA).toEqual({ tablet: "(min-width: 720px)", desktop: "(min-width: 1100px)" });
+  it("is the single source of the stylesheet's layout widths", () => {
+    // The desktop is the stylesheet's base, outside any @media rule.
+    const { desktop: _base, ...overrides } = MEDIA;
+    expect(stylesheetWidths()).toEqual(new Set(Object.values(overrides)));
   });
 });
 

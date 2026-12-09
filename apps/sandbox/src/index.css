@@ -529,10 +529,11 @@ input[type="checkbox"] {
 }
 
 /*
- * Phone and tablet (below 1100 px, MEDIA in lib/layout.js). Spacing steps: 4, 8, 12, 16, 24 px.
+ * Phone and tablet (MEDIA.compact in lib/layout.js; every width query here is one of MEDIA).
+ * Spacing steps: 4, 8, 12, 16, 24 px.
  * Every control is at least 44 px; inputs use 16 px text so iOS does not zoom on focus.
  */
-@media (max-width: 1099.98px) {
+@media (width < 1100px) {
   .app-container {
     padding: 0 env(safe-area-inset-right) 0 env(safe-area-inset-left);
     box-sizing: border-box;
@@ -671,7 +672,7 @@ input[type="checkbox"] {
 }
 
 /* Phone: preview first, settings docked above a bottom bar, widget list as a bottom sheet */
-@media (max-width: 719.98px) {
+@media (width < 720px) {
   .app-container {
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: minmax(0, 1fr) auto auto;
@@ -736,7 +737,7 @@ input[type="checkbox"] {
 }
 
 /* Tablet: preview and settings side by side, widget list as a drawer from the left */
-@media (min-width: 720px) and (max-width: 1099.98px) {
+@media (720px <= width < 1100px) {
   .app-container {
     --settings-width: 288px;
     grid-template-columns: minmax(0, 1fr) var(--settings-width);
@@ -759,7 +760,7 @@ input[type="checkbox"] {
   }
 }
 
-@media (prefers-reduced-motion: no-preference) and (min-width: 720px) {
+@media (prefers-reduced-motion: no-preference) and (720px <= width < 1100px) {
   .widgets-sheet[open] {
     animation-name: drawer-in;
   }
