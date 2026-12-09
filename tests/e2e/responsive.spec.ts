@@ -186,6 +186,22 @@ for (const { name, viewport, touch } of VIEWPORTS) {
         await expect(page.locator('[aria-controls="widgets-sheet"]')).toBeFocused();
       });
 
+      test("closes the widget list on a tap beside it", async ({ page }) => {
+        await sandbox.openWidgetList();
+        await page.evaluate(() =>
+          Promise.allSettled(document.getAnimations().map((a) => a.finished)),
+        );
+        const sheet = await sandbox.widgetsSheet.boundingBox();
+        if (!sheet) throw new Error("The widget list is not on screen");
+        // The phone's sheet leaves the top of the screen free, the tablet's drawer the right.
+        const spot =
+          name === "phone"
+            ? { x: viewport.width / 2, y: sheet.y / 2 }
+            : { x: (sheet.x + sheet.width + viewport.width) / 2, y: viewport.height / 2 };
+        await page.touchscreen.tap(spot.x, spot.y);
+        await expect(sandbox.widgetsSheet).toBeHidden();
+      });
+
       test("closes the toolbar's overflow with Escape and on a tap outside", async ({ page }) => {
         const toggle = page.getByRole("button", { name: "More controls" });
         await toggle.click();
