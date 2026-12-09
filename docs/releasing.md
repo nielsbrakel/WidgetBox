@@ -12,9 +12,9 @@ it starts, and nothing is tagged that was not uploaded.
 2. **Merging to `main`** runs [release.yml](../.github/workflows/release.yml). It opens or updates
    a pull request called **Release: version apps** that bumps each changed app's version and
    writes its store changelog into `.homeychangelog.json` (`pnpm release:version`, which runs
-   `changeset version` and then `scripts/sync-homey-versions.mjs`).
+   `changeset version` and then `widget-release sync-versions`).
 3. **Merging the version pull request** puts the new versions on `main`. Every app whose version
-   has no tag yet and that is not on hold (`scripts/release-plan.mjs`) is validated and then waits
+   has no tag yet and that is not on hold (`widget-release plan`; `releaseHold` in `homey-widgets.config.json` while `HOMEY_RELEASE_HOLD` is unset) is validated and then waits
    in the **homey-app-store** environment for your approval.
 4. **After approval** the job first checks that the `HOMEY_PAT` secret is there, then the Homey CLI
    uploads the build (`homey app publish`, headless). Only after the upload does the job tag the

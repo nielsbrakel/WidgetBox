@@ -1,7 +1,7 @@
 // Mutation testing of the logic modules (docs/decisions.md D-025). Runs on pushes to `main` that
 // change what it measures (.github/workflows/mutation.yml, whose `paths` mirror `mutate` below)
 // and locally with `pnpm mutation`; narrow a local run with
-// `pnpm mutation --mutate scripts/sync-kit.mjs`. Below a 90 % mutation score the run fails (D-035).
+// `pnpm mutation --mutate tooling/kit/src/sync.mjs`. Below a 90 % mutation score the run fails (D-035).
 
 export default {
   packageManager: "pnpm",
@@ -19,11 +19,9 @@ export default {
     "apps/*/lib/**/*.js",
     "apps/*/widgets/*/api.js",
     "apps/*/widgets/*/public/*.js",
-    "apps/sandbox/src/lib/**/*.js",
-    "apps/sandbox/scripts/*.js",
-    "packages/*/src/**/*.js",
-    "scripts/*.mjs",
-    "!**/*.test.js",
+    "apps/*/sandbox/**/*.js",
+    "tooling/*/{src,scripts}/**/*.{js,mjs}",
+    "!**/*.test.{js,mjs}",
     // Game data (species, prices, colours), not logic; like SiteMark's public-suffix list.
     "!apps/com.nielsvanbrakel.aquarium/widgets/aquarium/public/catalog.js",
     // Canvas drawing and DOM wiring, driven by tests/e2e/aquarium.spec.ts instead; what the
@@ -31,12 +29,8 @@ export default {
     // scene-geometry.js, and how saves sync and what a tap does in sync.js and controls.js,
     // which are mutated.
     "!apps/com.nielsvanbrakel.aquarium/widgets/aquarium/public/{art*,scene,ui,main}.js",
-    // Git hook installer: no unit tests, run as it is by `pnpm install`.
-    "!scripts/install-hooks.mjs",
-    // Command-line shells around apps/sandbox/scripts/registry.js: they write files and run Vite.
-    "!apps/sandbox/scripts/{build-static,generate-registry}.js",
-    // The aquarium's debug saves: sandbox fixtures, loaded one by one in aquariumMocks.test.js.
-    "!apps/sandbox/src/lib/mocks/aquariumScenarios.js",
+    // The aquarium's debug saves: sandbox fixtures, loaded one by one in aquarium-mocks.test.js.
+    "!apps/com.nielsvanbrakel.aquarium/sandbox/aquarium-scenarios.js",
   ],
   // Mutants in module-level data (word clock grids, constant tables) can't be traced to a test, so
   // each one reruns the whole suite: they took half the run time, spent on table entries. This

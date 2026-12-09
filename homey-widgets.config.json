@@ -1,0 +1,18 @@
+{
+  "$comment": "Settings for the @homey-widgets tools (tooling/). Bundle budgets are upper bounds in KB for what `homey app build` ships per app; lower them when images shrink, raise only with a reason in the PR.",
+  "appsDir": "apps",
+  "languages": ["en", "nl"],
+  "stripPrefixes": ["widgetbox-"],
+  "bundleBudgetsKb": {
+    "default": 1024,
+    "com.nielsvanbrakel.aquarium": 900,
+    "com.nielsvanbrakel.widgetbox-clocks": 2300,
+    "com.nielsvanbrakel.widgetbox-layout": 620,
+    "com.nielsvanbrakel.widgetbox-video": 360,
+    "com.nielsvanbrakel.widgetbox-weather": 2150
+  },
+  "releaseHold": ["weather", "aquarium"],
+  "sandbox": {
+    "defaultWidget": "digital-clock"
+  }
+}

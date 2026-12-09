@@ -1,5 +1,5 @@
+import { breakpointFor, MEDIA } from "@homey-widgets/sandbox/layout";
 import { expect, type FrameLocator, type Locator, type Page } from "@playwright/test";
-import { breakpointFor, MEDIA } from "../../apps/sandbox/src/lib/layout.js";
 
 type Breakpoint = ReturnType<typeof breakpointFor>;
 

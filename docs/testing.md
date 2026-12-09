@@ -21,14 +21,14 @@ Work reaches `dev` after `pnpm check` and `pnpm test:e2e` pass locally; CI runs 
 
 ## Layers
 
-| Layer    | Where                                                                                                       | Use it for                                                                                                   |
-| -------- | ----------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
-| Unit     | `<id>.test.js` next to a widget, `lib/*.test.js`, `scripts/`, `packages/widget-kit`, `apps/sandbox/src/lib` | Logic modules (D-009, D-030): table tests of `readConfig`, `view` and the maths, in Node                     |
-| Page     | `widgets/<id>/widget.test.js`                                                                               | The real `index.html` in jsdom with a mocked Homey (`tests/helpers/loadWidget.js`): wiring, timers, settings |
-| Repo     | `tests/repo/`                                                                                               | Rules over every app read as files: manifests, translations, locale keys, security, motion, requirement ids  |
-| E2E      | `tests/e2e/*.spec.ts`, page objects in `tests/pages/`                                                       | Widgets in a real browser in the sandbox: layout, CSS, iframes, accessibility (axe), the widget contract     |
-| Mutation | `pnpm mutation`, `mutation.yml` on `main`                                                                   | Whether the unit tests notice a changed line; fails below a 90 % score (D-035)                               |
-| Manual   | [Release checklist](#release-checklist)                                                                     | What only a Homey can show: the Homey app on Android and iOS, sound, real data                               |
+| Layer    | Where                                                                                        | Use it for                                                                                                  |
+| -------- | -------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| Unit     | `<id>.test.js` next to a widget, `lib/*.test.js`, `sandbox/*.test.js` of an app, `tooling/*` | Logic modules (D-009, D-030): table tests of `readConfig`, `view` and the maths, in Node                    |
+| Page     | `widgets/<id>/widget.test.js`                                                                | The real `index.html` in jsdom with a mocked Homey (`@homey-widgets/test`): wiring, timers, settings        |
+| Repo     | `tests/repo/`                                                                                | Rules over every app read as files: manifests, translations, locale keys, security, motion, requirement ids |
+| E2E      | `tests/e2e/*.spec.ts`, page objects in `tests/pages/`                                        | Widgets in a real browser in the sandbox: layout, CSS, iframes, accessibility (axe), the widget contract    |
+| Mutation | `pnpm mutation`, `mutation.yml` on `main`                                                    | Whether the unit tests notice a changed line; fails below a 90 % score (D-035)                              |
+| Manual   | [Release checklist](#release-checklist)                                                      | What only a Homey can show: the Homey app on Android and iOS, sound, real data                              |
 
 The [quality gates](#quality-gates) below say where each of these runs.
 
@@ -40,7 +40,7 @@ The [quality gates](#quality-gates) below say where each of these runs.
 - **Time is passed in.** Modules take `now`; page tests use `vi.useFakeTimers()`, e2e tests
   `page.clock`. Unit tests run in `Europe/Amsterdam` (`vitest.config.js`), so a summer-time case
   names its instant. E2E tests never sleep: they wait for a state.
-- **The fake Homey** (`apps/sandbox/src/lib/MockHomey.js`) translates from the app's locales,
+- **The fake Homey** (`tooling/sandbox/src/lib/MockHomey.js`) translates from the app's locales,
   records missing keys and counts `Homey.ready()` calls; `tests/e2e/widget-contract.spec.ts`
   fails a widget that misses a key, calls ready twice or throws, in English and Dutch.
 - **Page tests** only inline `<script src="…"></script>` tags (`loadWidget` throws on other

@@ -1,0 +1,19 @@
+{
+  "name": "@homey-widgets/workspace",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Finds the Homey apps and widgets in a repository and reads their manifests. Shared by the other @homey-widgets tools.",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.js",
+    "./short-name": "./src/short-name.js"
+  },
+  "files": [
+    "src/index.js",
+    "src/short-name.js"
+  ],
+  "engines": {
+    "node": ">=22"
+  }
+}

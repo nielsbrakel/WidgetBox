@@ -17,7 +17,7 @@ else here or that we replaced.
   config, preference.
 - **Shared setting**: a setting with the same id, values and labels in every widget that has it:
   size, color, horizontal alignment, font weight, time format.
-- **Widget kit**: the small shared helpers in `packages/widget-kit`, copied into widgets as
+- **Widget kit**: the small shared helpers in `tooling/kit` (`@homey-widgets/kit`), copied into widgets as
   **vendored** files. _Avoid_: framework, library.
 - **Sandbox**: the local browser preview of every widget with a **fake Homey**. A **scenario** is
   one canned situation (no data, an error, rain) a widget can be previewed in.

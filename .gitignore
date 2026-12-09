@@ -18,8 +18,7 @@ blob-report/
 .homeybuild/
 
 # Sandbox build output and generated registry
-apps/sandbox/dist/
-apps/sandbox/src/registry.json
+sandbox-dist/
 
 # OS and editor
 .DS_Store

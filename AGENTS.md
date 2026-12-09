@@ -1,7 +1,9 @@
 # WidgetBox: notes for AI assistants
 
-Homey Pro dashboard widgets, grouped into five self-contained Homey apps under `apps/`, plus a
-browser sandbox (`apps/sandbox`) that previews every widget with a fake Homey API. Read
+Homey Pro dashboard widgets (the Pane widgets), grouped into five self-contained Homey apps under
+`apps/`, and the developer tools in `tooling/` (sandbox, widget kit, test helper, release scripts)
+that are kept free of this repository so they can be published later (D-036,
+[tooling/README.md](tooling/README.md)). Read
 [docs/CONTEXT.md](docs/CONTEXT.md) (the words we use), [docs/architecture.md](docs/architecture.md)
 (where code lives), [docs/conventions.md](docs/conventions.md) (how it is written) and
 [docs/decisions.md](docs/decisions.md) (D-xxx) before changing code;
@@ -12,7 +14,7 @@ widgetbox, aquarium-widget-dev) point into these for widget work.
 ## Ground rules
 
 - **Self-contained apps (D-003).** An app folder never imports from outside itself and has no
-  runtime `dependencies`. Shared widget helpers live in `packages/widget-kit` and are copied into
+  runtime `dependencies`. Shared widget helpers live in `tooling/kit` and are copied into
   each widget's `public/vendor/` by `pnpm kit:sync`; never edit a vendored copy.
 - **Test-first.** New logic starts with a failing Vitest test. Logic lives in modules that tests
   can load: `lib/` on the Homey side and `widgets/<id>/public/*.js` next to a widget (D-009). Inline

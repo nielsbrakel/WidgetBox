@@ -25,10 +25,10 @@ WidgetBox/
 │   ├── com.nielsvanbrakel.widgetbox-weather/
 │   ├── com.nielsvanbrakel.widgetbox-layout/
 │   ├── com.nielsvanbrakel.widgetbox-video/
-│   ├── com.nielsvanbrakel.aquarium/
-│   └── sandbox/             # Local preview of every widget with a mocked Homey API
-├── packages/widget-kit/     # Shared widget helpers, copied into each widget (pnpm kit:sync)
-├── scripts/                 # Release, kit sync and bundle checks
+│   └── com.nielsvanbrakel.aquarium/
+├── tooling/                 # Developer tools, publishable on their own: sandbox, widget kit,
+│                            # test helper, release scripts (see tooling/README.md)
+├── scripts/                 # Repo-only scripts
 ├── tests/                   # Repo-wide checks and Playwright end-to-end tests
 ├── docs/                    # Requirements, glossary, architecture, conventions, testing, decisions
 ├── pnpm-workspace.yaml      # pnpm workspace configuration

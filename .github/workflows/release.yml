@@ -5,7 +5,8 @@ name: Release
 # 1. On every push to main, changesets/action opens or updates a "Release: version apps" pull
 #    request that bumps each changed app and writes its en/nl store changelog.
 # 2. Every app whose checked-in version has no tag yet, and that is not on hold
-#    (scripts/release-plan.mjs: weather and the aquarium while HOMEY_RELEASE_HOLD is unset), is
+#    (`widget-release plan`: `releaseHold` of homey-widgets.config.json, weather and the aquarium,
+#    while HOMEY_RELEASE_HOLD is unset), is
 #    validated and uploaded with the Homey CLI from the protected `homey-app-store` environment,
 #    which waits for the owner's approval and holds HOMEY_PAT. Without the token it stops first.
 # 3. Only after a successful upload is the version tagged (<app id>@x.y.z) with a GitHub
@@ -78,16 +79,18 @@ jobs:
         with:
           persist-credentials: false
           fetch-depth: 0 # all tags: a tagged version was uploaded already
+      - uses: pnpm/action-setup@ea17c68df8912ef543352723c149a84f56e3d413 # v6.1.0
       - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
         with:
           node-version-file: .nvmrc
           package-manager-cache: false
-      # Plain Node: the script has no dependencies.
+      # Only the release tools and the root: the plan needs no app or test dependencies.
+      - run: pnpm install --frozen-lockfile --filter "@homey-widgets/release..." --filter .
       - id: plan
         env:
           APP: ${{ inputs.app }}
           HOLD: ${{ vars.HOMEY_RELEASE_HOLD }}
-        run: TAGS="$(git tag --list)" node scripts/release-plan.mjs >> "$GITHUB_OUTPUT"
+        run: TAGS="$(git tag --list)" pnpm exec widget-release plan >> "$GITHUB_OUTPUT"
 
   validate:
     name: validate (${{ matrix.app.short }} ${{ matrix.app.version }})
@@ -118,7 +121,7 @@ jobs:
           HOMEY_SKIP_STARTUP_NOTIFIERS: "1"
         run: |
           pnpm --filter "./apps/$APP_ID" run homey:validate
-          node scripts/check-bundles.mjs "$APP_ID"
+          pnpm exec widget-release check-bundles "$APP_ID"
 
   publish:
     name: publish (${{ matrix.app.short }} ${{ matrix.app.version }})

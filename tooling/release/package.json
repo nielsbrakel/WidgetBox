@@ -1,0 +1,27 @@
+{
+  "name": "@homey-widgets/release",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Release tools for Homey apps in a changesets monorepo: copy versions and release notes into the Homey manifests, plan which apps a workflow publishes, and check built bundles against size budgets.",
+  "license": "MIT",
+  "type": "module",
+  "bin": {
+    "widget-release": "./bin/widget-release.js"
+  },
+  "exports": {
+    "./release-plan": "./src/release-plan.js",
+    "./sync-homey-versions": "./src/sync-homey-versions.js",
+    "./check-bundles": "./src/check-bundles.js"
+  },
+  "files": [
+    "bin",
+    "src/*.js",
+    "!src/*.test.js"
+  ],
+  "dependencies": {
+    "@homey-widgets/workspace": "workspace:*"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

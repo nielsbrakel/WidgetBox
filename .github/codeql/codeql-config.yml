@@ -1,5 +1,5 @@
 # Tests build regexes, HTML and URLs from fixed literals to check the code under test, and the
-# vendored widget-kit copies duplicate packages/widget-kit. None of it adds findings that the
+# vendored widget-kit copies duplicate tooling/kit. None of it adds findings that the
 # shipped sources don't already get, so CodeQL skips it.
 paths-ignore:
   - "**/*.test.js"

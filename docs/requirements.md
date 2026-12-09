@@ -30,7 +30,7 @@ test names an id that is not here, and when a test names a Planned one.
 | REQ-PLAT-011 | Settings and remote data reach a page as text or through a fixed lookup, never as HTML, and no shipped file turns a string into code.                                                 | Active |
 | REQ-PLAT-012 | Apps and widgets contact only a fixed list of hosts, over https; embedded frames get a referrer policy and new windows open without an opener.                                        | Active |
 | REQ-PLAT-013 | A widget API refuses a malformed id, body or action before it stores anything, and caps what it stores.                                                                               | Active |
-| REQ-PLAT-014 | Each app ships on its own: no runtime dependencies and no code from outside its folder; the shared widget code in it is an unedited copy of `packages/widget-kit` (D-003, D-014).     | Active |
+| REQ-PLAT-014 | Each app ships on its own: no runtime dependencies and no code from outside its folder; the shared widget code in it is an unedited copy of `tooling/kit` (D-003, D-014).             | Active |
 | REQ-PLAT-015 | A widget does no periodic work while the dashboard is hidden, and catches up as soon as it is shown again.                                                                            | Active |
 | REQ-PLAT-016 | Every interaction is a tap; nothing needs hover, a swipe or a drag, which the dashboard takes for scrolling. Timer, stopwatch and video buttons are at least 44 px.                   | Active |
 | REQ-PLAT-017 | Every widget works on a real Homey Pro, in the Homey app on Android and iOS and in the web app, in light and dark. Manual: the [release checklist](testing.md#release-checklist).     | Manual |
