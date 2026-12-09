@@ -62,8 +62,9 @@ A test proves a requirement by naming its id from [requirements.md](requirements
 
 `tests/repo/requirements.test.js` reads both from the source text and fails when an Active
 requirement has no test, a test names an unknown or Planned id, or a Manual requirement does not
-say how to check it. A new requirement gets the next free number in its group and stays Planned
-until a test names it.
+say how to check it. A skipped, todo or fixme test names nothing, and a test file may not skip,
+focus (`.only`) or mark a test fixme at all. A new requirement gets the next free number in its
+group and stays Planned until a test names it.
 
 ## Quality gates
 
