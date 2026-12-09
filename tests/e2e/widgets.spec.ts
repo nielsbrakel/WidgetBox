@@ -12,13 +12,15 @@ test.describe("Widget Sandbox", () => {
     await expect(widgetList.locator(".widget-item")).not.toHaveCount(0);
   });
 
-  // This test assumes at least one widget exists. Adjust based on available widgets.
+  test("should open the digital clock when the URL names no widget", async ({ page }) => {
+    await expect(page.locator(".preview-toolbar")).toContainText("Digital Clock");
+    await expect(page).toHaveURL(/widget=digital-clock/);
+  });
+
   test("should load a widget in the iframe when selected", async ({ page }) => {
-    // Find the first widget item and click it
-    const firstWidget = page.locator(".widget-item").first();
-    const widgetNamePromise = firstWidget.locator(".widget-name").textContent();
-    await firstWidget.click();
-    const widgetName = await widgetNamePromise;
+    const widget = page.locator(".widget-item").filter({ hasText: "Binary Clock" });
+    const widgetName = await widget.locator(".widget-name").textContent();
+    await widget.click();
 
     // Verify the preview area updates
     await expect(page.locator(".preview-toolbar")).toContainText(widgetName || "");

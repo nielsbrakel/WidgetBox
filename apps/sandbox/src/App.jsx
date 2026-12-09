@@ -9,6 +9,9 @@ import { DEFAULT_SCENARIO } from "./lib/scenarios";
 import registry from "./registry.json";
 import "./index.css";
 
+// Opened when the URL names no widget: light and quick to start, unlike the aquarium game.
+const DEFAULT_WIDGET_ID = "digital-clock";
+
 function App() {
   const [selectedWidget, setSelectedWidget] = useState(null);
   const [mockHomeyInstance, setMockHomeyInstance] = useState(null);
@@ -69,18 +72,11 @@ function App() {
     const params = new URLSearchParams(window.location.search);
     const widgetId = params.get("widget");
 
-    if (widgetId) {
-      const widget = registry.find((w) => w.id === widgetId);
-      if (widget) {
-        selectWidget(widget);
-        return;
-      }
-    }
-
-    // Default to first widget if no valid ID in URL
-    if (registry.length > 0 && !selectedWidget) {
-      selectWidget(registry[0]);
-    }
+    const widget =
+      registry.find((w) => w.id === widgetId) ??
+      registry.find((w) => w.id === DEFAULT_WIDGET_ID) ??
+      registry[0];
+    if (widget) selectWidget(widget);
   }, []);
 
   // Update URL when widget changes
