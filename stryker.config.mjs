@@ -42,7 +42,7 @@ export default {
   // each one reruns the whole suite: they took half the run time, spent on table entries. This
   // leaves module-level constants and regexes in the logic modules unmeasured.
   ignoreStatic: true,
-  thresholds: { high: 80, low: 60, break: 90 },
+  thresholds: { high: 90, low: 60, break: 90 },
   // Reuses earlier results for unchanged code and tests; git-ignored, like the reports, and
   // cached between CI runs by mutation.yml.
   incremental: true,

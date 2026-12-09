@@ -88,6 +88,23 @@ A new requirement gets the next free number in its group and stays Planned until
 | CodeQL, gitleaks  | `security.yml` (`security-ok`)                      | JavaScript and workflow security flaws, secrets in the git history (D-026)                      |
 | OpenSSF Scorecard | `scorecard.yml`, weekly                             | supply-chain practices of the repository (D-026)                                                |
 
+### Mutation runs
+
+- **The gate is the whole run.** `pnpm mutation`, as `mutation.yml` runs it, fails when the score
+  over every mutated file together is below 90 (`break`, D-035). The per-file colours in
+  `reports/mutation/mutation.html` only mark files: green from 90 (`high`), red below 60 (`low`).
+- **A narrowed run scores only its files.** `pnpm mutation --mutate <file>` fails when the files
+  named are below 90 together. It is the quick check for a change, not a stand-in for the gate:
+  a whole run can pass with one file under 90, and a narrowed run that passes says nothing about
+  the other files. Look at each changed file's own score in the report.
+- **A fresh score needs `--force`.** The incremental file (`reports/mutation/`) reuses results
+  for code and tests that did not change, and can keep an old "Survived" for a static mutant. A
+  score that goes into D-035 comes from a run with `--force` (or with the file deleted).
+- **Delete `.stryker-tmp/` after an interrupted run.** Stryker copies the repository there
+  (git-ignored) and removes it only when it finishes. A leftover copy holds every test and page,
+  so a repo test that walks the tree, or a sandbox started from the wrong folder, can read stale
+  files and pass when it should not.
+
 ## Release checklist
 
 Before an app goes to Live (D-016, REQ-PLAT-017), install it on a Homey Pro
