@@ -32,10 +32,8 @@ test.describe("Aquarium widget", () => {
 
     await aq.dock("feed").click();
     await expect(aq.tray).toBeVisible();
-    const box = await aq.canvas.boundingBox();
-    if (!box) throw new Error("no canvas");
-    await aq.tapCanvas({ x: box.width * 0.4, y: box.height * 0.2 });
-    await aq.tapCanvas({ x: box.width * 0.55, y: box.height * 0.2 });
+    await aq.tapWater(0.2);
+    await aq.tapWater(0.2);
     await expect.poll(() => aq.state((g) => g.save.tut), { timeout: 15000 }).toBe(2);
 
     // Chores stay tappable while the feeding tray is open.

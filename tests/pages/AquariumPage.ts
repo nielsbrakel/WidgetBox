@@ -112,6 +112,30 @@ export class AquariumPage extends SandboxPage {
     await this.tapCanvas(p as Point);
   }
 
+  /**
+   * Taps open water at `y` (a fraction of the tank's height): a spot without a coin, egg, algae
+   * or litter, which the game would take as a chore instead. Chores sit where the save's seed
+   * put them, and a fresh save's seed comes from the clock.
+   */
+  async tapWater(y: number) {
+    const point = await this.frame().evaluate((fy) => {
+      const { scene } = (
+        window as unknown as {
+          __aquarium: {
+            scene: { W: number; H: number; hitTest: (x: number, y: number) => { type: string } };
+          };
+        }
+      ).__aquarium;
+      for (let fx = 0.3; fx <= 0.7; fx += 0.05) {
+        const p = { x: fx * scene.W, y: fy * scene.H };
+        if (!["drop", "egg", "algae", "debris"].includes(scene.hitTest(p.x, p.y).type)) return p;
+      }
+      return null;
+    }, y);
+    expect(point, "no open water to tap").not.toBeNull();
+    await this.tapCanvas(point as Point);
+  }
+
   async closeWelcome() {
     if (await this.modal.isVisible()) await this.modal.locator(".btn.primary").first().click();
     await expect(this.modal).toBeHidden();
