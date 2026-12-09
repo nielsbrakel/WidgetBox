@@ -133,13 +133,40 @@ describe("REQ-TMR-001 REQ-TMR-005 REQ-TMR-006 REQ-PLAT-015 stopwatch widget", ()
       state: { items: [{ id: "x", elapsedMs: 5000, startedAt: null, laps: [] }], serverNow: NOW },
     });
     expect(time(widget)).toBe("00:05.00");
+
+    widget.emit("stopwatch:state", { widgetId: "other", state: { items: [] } });
+    expect(widget.$$("section.item")).toHaveLength(1);
   });
 
-  it("fixes the count when adding is turned off", async () => {
+  it("fixes the count when adding is turned off, and saves it", async () => {
     const widget = await load({ settings: { maxStopwatches: 3 } });
     click(widget, ".add");
+    await vi.advanceTimersByTimeAsync(300);
     widget.setSetting("allowAddingStopwatches", false);
     expect(widget.$$("section.item")).toHaveLength(1);
     expect(widget.$(".add")).toBeNull();
+    await vi.advanceTimersByTimeAsync(300);
+    const [method, , body] = widget.Homey.api.mock.calls.at(-1);
+    expect(method).toBe("PUT");
+    expect(body.items).toHaveLength(1);
+  });
+
+  it("does nothing for a disabled button", async () => {
+    const widget = await load();
+    expect(widget.$('[data-action="reset"]').disabled).toBe(true);
+    click(widget, '[data-action="reset"]');
+    expect(widget.Homey.hapticFeedback).not.toHaveBeenCalled();
+    click(widget, '[data-action="toggle"]');
+    expect(widget.Homey.hapticFeedback).toHaveBeenCalledOnce();
+  });
+
+  it("switches to the stacked layout on a narrow widget", async () => {
+    const widthOf = (px) => (window) => {
+      Object.defineProperty(window.HTMLElement.prototype, "clientWidth", { get: () => px });
+    };
+    const narrow = await load({ beforeReady: widthOf(300) });
+    expect(narrow.document.body.classList.contains("narrow")).toBe(true);
+    const wide = await load({ beforeReady: widthOf(400) });
+    expect(wide.document.body.classList.contains("narrow")).toBe(false);
   });
 });

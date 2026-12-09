@@ -40,5 +40,7 @@ describe("REQ-CLK-003 REQ-CLK-008 REQ-PLAT-007 word clock grid widget", () => {
     expect(widget.$("#spoken-time").textContent).toBe("het is tien over twee");
     widget.setSetting("language", "en");
     expect(widget.$("#spoken-time").textContent).toBe("it is ten past two");
+    expect(lit(widget)).toBe("ITISTENPASTTWO");
+    expect(widget.document.documentElement.lang).toBe("en");
   });
 });

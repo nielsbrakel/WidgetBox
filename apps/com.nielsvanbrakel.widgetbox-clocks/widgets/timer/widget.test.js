@@ -94,6 +94,68 @@ describe("REQ-TMR-002 REQ-TMR-003 REQ-TMR-004 REQ-TMR-005 REQ-TMR-006 REQ-TMR-00
     expect(widget.$(".item").classList.contains("finished")).toBe(false);
   });
 
+  it("beeps three times three when time is up, unless sound is off", async () => {
+    /** Audio that starts on the first tap, recording when each tone starts. */
+    const withAudio = (starts) => (window) => {
+      window.AudioContext = class {
+        state = "suspended";
+        currentTime = 0;
+        destination = {};
+        resume() {
+          this.state = "running";
+        }
+        createOscillator() {
+          return {
+            frequency: {},
+            connect: (node) => node,
+            start: (at) => starts.push(at),
+            stop() {},
+          };
+        }
+        createGain() {
+          const ramp = () => {};
+          return {
+            gain: { setValueAtTime: ramp, exponentialRampToValueAtTime: ramp },
+            connect: (node) => node,
+          };
+        }
+      };
+    };
+    const beeps = [];
+    const widget = await load({ beforeReady: withAudio(beeps) });
+    click(widget, '[data-action="toggle"]');
+    await vi.advanceTimersByTimeAsync(300010);
+    expect(beeps.map((at) => Math.round(at * 100) / 100)).toEqual([
+      0.05, 0.25, 0.45, 1.05, 1.25, 1.45, 2.05, 2.25, 2.45,
+    ]);
+
+    // Sound turned off after the tap that started the audio.
+    const silent = [];
+    const quiet = await load({ beforeReady: withAudio(silent) });
+    click(quiet, '[data-action="toggle"]');
+    quiet.setSetting("playSound", false);
+    await vi.advanceTimersByTimeAsync(300010);
+    expect(quiet.$(".item").classList.contains("finished")).toBe(true);
+    expect(silent).toEqual([]);
+  });
+
+  it("shrinks the progress bar as time runs out", async () => {
+    const widget = await load();
+    click(widget, '[data-action="toggle"]');
+    expect(widget.$(".progress").style.transform).toBe("scaleX(1)");
+    await vi.advanceTimersByTimeAsync(150010);
+    expect(widget.$(".progress").style.transform).toBe("scaleX(0.5)");
+  });
+
+  it("does not offer start for a duration of zero", async () => {
+    const widget = await load({ settings: { defaultMinutes: 1 } });
+    const down = widget.$('[data-action="step"][data-field="minutes"][data-delta="-1"]');
+    expect(widget.$('[data-action="toggle"]').disabled).toBe(false);
+    down.dispatchEvent(new widget.window.MouseEvent("click", { bubbles: true, detail: 0 }));
+    expect(widget.$('.unit-value[data-field="minutes"]').textContent).toBe("00");
+    expect(widget.$('[data-action="toggle"]').disabled).toBe(true);
+  });
+
   it("does not alert for a timer that finished while nobody was watching", async () => {
     const vibrate = vi.fn();
     const items = [
@@ -134,6 +196,26 @@ describe("REQ-TMR-002 REQ-TMR-003 REQ-TMR-004 REQ-TMR-005 REQ-TMR-006 REQ-TMR-00
     expect(minutes()).toBe("08");
     await vi.advanceTimersByTimeAsync(400);
     expect(widget.Homey.api.mock.calls.at(-1)[2].items[0].durationMs).toBe(8 * 60000);
+  });
+
+  it("steps only for the main button, and stops a held stepper when the page hides", async () => {
+    const widget = await load();
+    const up = widget.$('[data-action="step"][data-field="minutes"][data-delta="1"]');
+    const minutes = () => widget.$('.unit-value[data-field="minutes"]').textContent;
+    up.dispatchEvent(new widget.window.MouseEvent("pointerdown", { bubbles: true, button: 2 }));
+    await vi.advanceTimersByTimeAsync(1000);
+    expect(minutes()).toBe("05");
+
+    up.dispatchEvent(new widget.window.MouseEvent("pointerdown", { bubbles: true, button: 0 }));
+    expect(minutes()).toBe("06");
+    Object.defineProperty(widget.document, "hidden", { configurable: true, get: () => true });
+    Object.defineProperty(widget.document, "visibilityState", {
+      configurable: true,
+      get: () => "hidden",
+    });
+    widget.document.dispatchEvent(new widget.window.Event("visibilitychange"));
+    await vi.advanceTimersByTimeAsync(1000);
+    expect(minutes()).toBe("06");
   });
 
   it("stops ticking and saves at once while hidden, and catches up when shown", async () => {
