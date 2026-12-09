@@ -11,7 +11,7 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-describe("weather mocks", () => {
+describe("REQ-SBX-004 weather mocks", () => {
   it("gives the Homey a location, except in the no-location scenario", async () => {
     expect(await handleWeatherApi("weather-map", mock("default"), "/location")).toEqual({
       latitude: 52.09,

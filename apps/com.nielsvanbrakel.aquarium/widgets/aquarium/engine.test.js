@@ -78,7 +78,7 @@ function tutorial(save, now) {
   expect(act({ type: "buyFish", tank: "pond", s: "guppy" }).ok).toBe(true);
 }
 
-describe("aquarium engine", () => {
+describe("REQ-AQ-002 REQ-AQ-003 REQ-AQ-004 REQ-AQ-008 aquarium engine", () => {
   it("creates a small, playable starter save", () => {
     const save = E.createSave(T0, 7);
     const pond = save.tanks.pond;

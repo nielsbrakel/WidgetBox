@@ -17,7 +17,7 @@ const widgets = allWidgets();
 const isTranslated = (text) =>
   LANGUAGES.every((lang) => typeof text?.[lang] === "string" && text[lang].trim() !== "");
 
-describe("Homey apps: versions and changelogs", () => {
+describe("REQ-REL-001 Homey apps: versions and changelogs", () => {
   it.each(apps)("$short has one version in package.json, compose and app.json", (app) => {
     expect(app.compose.version).toBe(app.pkg.version);
     expect(app.manifest.version).toBe(app.pkg.version);
@@ -41,7 +41,7 @@ describe("Homey apps: versions and changelogs", () => {
   });
 });
 
-describe("Homey apps: packaging", () => {
+describe("REQ-PLAT-014 Homey apps: packaging", () => {
   it.each(apps)("$short has no runtime dependencies", (app) => {
     // `homey app build` copies production dependencies with `npm ls`, which breaks on pnpm's
     // symlinked node_modules. Apps must stay dependency-free (docs/decisions.md D-003).
@@ -63,7 +63,7 @@ describe("Homey apps: packaging", () => {
   );
 });
 
-describe("Homey apps: store listing", () => {
+describe("REQ-REL-003 Homey apps: store listing", () => {
   it.each(apps)("$short name, description and tags are in en and nl", (app) => {
     expect(isTranslated(app.compose.name)).toBe(true);
     expect(isTranslated(app.compose.description)).toBe(true);
@@ -102,7 +102,7 @@ describe("Homey apps: store listing", () => {
   });
 });
 
-describe("Homey apps: translations", () => {
+describe("REQ-PLAT-004 Homey apps: translations", () => {
   it.each(apps)("$short locale files have the same non-empty keys", (app) => {
     const keys = LANGUAGES.map((lang) => {
       const file = path.join(app.dir, "locales", `${lang}.json`);
@@ -114,7 +114,7 @@ describe("Homey apps: translations", () => {
   });
 });
 
-describe("Widgets: files", () => {
+describe("REQ-REL-003 Widgets: files", () => {
   it.each(widgets)("$app.short/$id has public/index.html", (widget) => {
     expect(existsSync(path.join(widget.dir, "public/index.html"))).toBe(true);
   });
@@ -127,7 +127,7 @@ describe("Widgets: files", () => {
   });
 });
 
-describe("Widgets: settings", () => {
+describe("REQ-PLAT-004 Widgets: settings", () => {
   it.each(widgets)("$app.short/$id name and description are in en and nl", (widget) => {
     expect(isTranslated(widget.compose.name)).toBe(true);
     expect(isTranslated(widget.compose.description)).toBe(true);
@@ -143,6 +143,10 @@ describe("Widgets: settings", () => {
       expect(setting.id, `${where} is camelCase`).toMatch(/^[a-z][a-zA-Z0-9]*$/);
       expect(isTranslated(setting.label), `${where} label`).toBe(true);
       if (setting.hint) expect(isTranslated(setting.hint), `${where} hint`).toBe(true);
+      // A text or number field does not explain itself: say what goes in it.
+      if (["text", "number"].includes(setting.type)) {
+        expect(isTranslated(setting.hint), `${where} needs a hint`).toBe(true);
+      }
 
       if (setting.type === "dropdown") {
         const values = setting.values.map((option) => option.id);
@@ -167,7 +171,7 @@ describe("Widgets: settings", () => {
 // value may differ per widget.
 const SHARED_SETTINGS = ["size", "color", "horizontalAlignment", "fontWeight", "clockFormat"];
 
-describe("Widgets: shared settings", () => {
+describe("REQ-PLAT-006 Widgets: shared settings", () => {
   it.each(SHARED_SETTINGS)("%s has the same label and options in every widget", (id) => {
     const shapes = widgets.flatMap((widget) =>
       (widget.compose.settings ?? [])
@@ -184,7 +188,7 @@ const PROPER =
   /^(YouTube\S*|Homey\S*|[A-Z0-9/]+|Noord-Amerika|North|America|Wednesday|Wed|January|Jan)$/;
 const BRANDS = /youtube|buienradar|windy/i;
 
-describe("Widgets: names and labels", () => {
+describe("REQ-PLAT-005 REQ-REL-003 Widgets: names and labels", () => {
   const texts = widgets.flatMap((widget) => [
     { where: `${widget.id} name`, text: widget.compose.name },
     ...(widget.compose.settings ?? []).flatMap((setting) => [
@@ -231,7 +235,7 @@ describe("Widgets: API", () => {
   });
 });
 
-describe("Repository", () => {
+describe("REQ-REL-004 Repository", () => {
   it("the CI Playwright container matches @playwright/test", () => {
     const ci = readFileSync(path.join(ROOT, ".github/workflows/ci.yml"), "utf8");
     const pkg = readJson(path.join(ROOT, "package.json"));

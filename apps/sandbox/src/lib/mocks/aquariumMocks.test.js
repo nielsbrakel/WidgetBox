@@ -39,7 +39,7 @@ const load = (scenario) => handleAquariumApi("GET", undefined, scenario).save;
 const fishIn = (save) => Object.values(save.tanks).flatMap((tank) => tank.fish);
 const scenarioIds = Object.keys(SCENARIOS.aquarium);
 
-describe("aquarium scenarios", () => {
+describe("REQ-SBX-004 aquarium scenarios", () => {
   it("starts the default scenario as a brand-new widget, in the tutorial", () => {
     const state = handleAquariumApi("GET", undefined, "default");
     expect(state.created).toBe(true);

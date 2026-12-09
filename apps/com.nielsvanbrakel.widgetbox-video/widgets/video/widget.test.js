@@ -7,7 +7,7 @@ const PLAYLIST_ID = "PLrAXtmErZgOeiKm4sgNOknGvNjby9efdf";
 const load = (settings, options = {}) => loadWidget(import.meta.dirname, { settings, ...options });
 const embedUrl = (page) => new URL(page.$("iframe").src);
 
-describe("video widget", () => {
+describe("REQ-VID-002 REQ-VID-003 REQ-VID-004 REQ-VID-005 REQ-VID-006 REQ-VID-007 REQ-PLAT-002 REQ-PLAT-008 video widget", () => {
   beforeEach(() => vi.useFakeTimers());
   afterEach(() => vi.useRealTimers());
 

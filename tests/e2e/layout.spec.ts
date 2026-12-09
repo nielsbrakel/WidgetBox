@@ -1,7 +1,9 @@
 import { expect, test } from "@playwright/test";
 import { LayoutPage } from "../pages/LayoutPage";
 
-test.describe("Layout App", () => {
+test.describe("Layout App", {
+  tag: ["@REQ-LAY-001", "@REQ-LAY-002", "@REQ-LAY-003", "@REQ-PLAT-003"],
+}, () => {
   let layout: LayoutPage;
 
   test.beforeEach(async ({ page }) => {

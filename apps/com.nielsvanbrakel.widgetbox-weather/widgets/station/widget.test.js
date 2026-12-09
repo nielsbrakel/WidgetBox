@@ -18,7 +18,7 @@ const STATION = {
   updatedAt: "2026-10-02T21:12:00.000Z",
 };
 
-describe("station widget", () => {
+describe("REQ-WTH-001 REQ-WTH-003 REQ-WTH-004 REQ-WTH-006 REQ-PLAT-001 station widget", () => {
   beforeEach(() => vi.useFakeTimers());
   afterEach(() => vi.useRealTimers());
 

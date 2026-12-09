@@ -12,7 +12,7 @@ const homeyApi = ({ items = null, offsetMs = 0 } = {}) => {
   });
 };
 
-describe("stopwatch widget", () => {
+describe("REQ-TMR-001 REQ-TMR-005 REQ-TMR-006 REQ-PLAT-015 stopwatch widget", () => {
   beforeEach(() => {
     vi.useFakeTimers();
     vi.setSystemTime(NOW);

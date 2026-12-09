@@ -9,7 +9,7 @@ function stylesheetWidths() {
   return new Set(preludes.flatMap((prelude) => prelude.match(/\([^()]*width[^()]*\)/g) ?? []));
 }
 
-describe("breakpointFor", () => {
+describe("REQ-SBX-006 breakpointFor", () => {
   const matcher = (/** @type {string[]} */ matching) => (/** @type {string} */ query) =>
     matching.includes(query);
 
@@ -32,7 +32,7 @@ describe("breakpointFor", () => {
   });
 });
 
-describe("panelReducer", () => {
+describe("REQ-SBX-006 panelReducer", () => {
   const closed = (/** @type {any} */ breakpoint) => ({ breakpoint, panel: null, tools: false });
 
   it("opens a closed panel and closes it on a second toggle", () => {
@@ -129,7 +129,7 @@ describe("panelReducer", () => {
   });
 });
 
-describe("previewScale", () => {
+describe("REQ-SBX-006 previewScale", () => {
   it("shows a widget that fits at its real size", () => {
     expect(previewScale(480, 616)).toBe(1);
     expect(previewScale(480, 480)).toBe(1);

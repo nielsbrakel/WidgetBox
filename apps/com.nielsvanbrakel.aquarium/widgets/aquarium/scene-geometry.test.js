@@ -127,7 +127,7 @@ describe("debrisPos and eggPos", () => {
   });
 });
 
-describe("hitTest", () => {
+describe("REQ-AQ-009 hitTest", () => {
   const at = (type, id, x, y, r = 10) => ({ type, id, x, y, r });
 
   it("takes the nearest target within reach of the first group that has one", () => {

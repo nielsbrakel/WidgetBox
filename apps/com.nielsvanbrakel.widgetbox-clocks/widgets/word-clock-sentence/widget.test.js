@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { loadWidget } from "../../../../tests/helpers/loadWidget.js";
 
-describe("word clock sentence widget", () => {
+describe("REQ-CLK-008 REQ-PLAT-007 word clock sentence widget", () => {
   beforeEach(() => {
     vi.useFakeTimers();
     vi.setSystemTime(new Date(2026, 9, 2, 14, 9, 10));

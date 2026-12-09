@@ -55,7 +55,7 @@ describe("widget ids", () => {
   });
 });
 
-describe("request bodies", () => {
+describe("REQ-PLAT-013 request bodies", () => {
   it.each([
     ["nothing", undefined, "Invalid body"],
     ["false", false, "Invalid body"],
@@ -136,7 +136,7 @@ describe("loading a save", () => {
   });
 });
 
-describe("catching up idle time", () => {
+describe("REQ-AQ-003 catching up idle time", () => {
   it.each([
     [29, false],
     [30, true],
@@ -155,7 +155,7 @@ describe("catching up idle time", () => {
   });
 });
 
-describe("actions", () => {
+describe("REQ-AQ-002 actions", () => {
   it("catches up idle time before applying the actions", () => {
     const store = storeWithSave(NOW);
     const res = Server.doAction(store, query, { actions: [] }, NOW + 60 * MINUTE);

@@ -124,7 +124,7 @@ describe("appClasses", () => {
   });
 });
 
-describe("nextFit", () => {
+describe("REQ-CLK-007 nextFit", () => {
   it("shrinks the scale by the overflow, rounded down to a thousandth", () => {
     expect(BinaryClock.nextFit(1, 300, 400)).toBe(0.75);
     expect(BinaryClock.nextFit(1, 100, 300)).toBe(0.333);

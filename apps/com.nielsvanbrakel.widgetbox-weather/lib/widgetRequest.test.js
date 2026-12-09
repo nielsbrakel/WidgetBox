@@ -24,7 +24,7 @@ const thrown = (fn) => {
   throw new Error("did not throw");
 };
 
-describe("requestLocation", () => {
+describe("REQ-WTH-001 requestLocation", () => {
   it("uses the widget's location settings over the Homey's", () => {
     const homey = vi.fn(() => ({ lat: 1, lon: 2 }));
     expect(requestLocation({ latitude: "52,09", longitude: "5.12" }, homey)).toEqual(UTRECHT);
@@ -85,7 +85,7 @@ describe("widgetLocation", () => {
   });
 });
 
-describe("widgetError", () => {
+describe("REQ-WTH-002 widgetError", () => {
   it.each([
     ["LOCATION_REQUIRED", null],
     ["OUT_OF_RANGE", null],

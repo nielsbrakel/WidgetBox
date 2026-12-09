@@ -189,7 +189,7 @@ describe("view: the countdown", () => {
   });
 });
 
-describe("view: finished", () => {
+describe("REQ-TMR-003 view: finished", () => {
   it("is a running timer at or past zero, never an idle or paused one", () => {
     expect(shown(running("a"), T0 + 5 * MINUTE - 1).finished).toBe(false);
     expect(shown(running("a"), T0 + 5 * MINUTE).finished).toBe(true);
@@ -253,7 +253,7 @@ describe("view: names and the list", () => {
   });
 });
 
-describe("stepper and step", () => {
+describe("REQ-TMR-002 stepper and step", () => {
   it("splits a duration into the stepper's hours, minutes and seconds, two digits each", () => {
     expect(Timer.stepper(idle("a", 13 * HOUR + 2 * MINUTE + 3 * SECOND))).toEqual({
       units: [
@@ -301,7 +301,7 @@ describe("stepper and step", () => {
   });
 });
 
-describe("reconcileCount", () => {
+describe("REQ-TMR-006 reconcileCount", () => {
   const create = (cfg) => {
     let n = 0;
     return () => Timer.createTimer(`n${++n}`, cfg);
@@ -346,7 +346,7 @@ describe("reconcileCount", () => {
   });
 });
 
-describe("applyNewDefault", () => {
+describe("REQ-TMR-007 applyNewDefault", () => {
   it("moves idle timers that still show the old default to the new one", () => {
     const timers = [idle("a", 5 * MINUTE), idle("b", 7 * MINUTE), paused("c", MINUTE)];
     const next = Timer.applyNewDefault(timers, 5 * MINUTE, 10 * MINUTE);
@@ -516,7 +516,7 @@ describe("nextTickDelay", () => {
   });
 });
 
-describe("alerts", () => {
+describe("REQ-TMR-004 alerts", () => {
   it("on the first look, counts every finished timer as seen and alerts none", () => {
     const timers = [running("a"), running("b", { startedAt: T0 + HOUR }), idle("c")];
     expect(Timer.alerts(null, timers, T0 + 10 * MINUTE)).toEqual({

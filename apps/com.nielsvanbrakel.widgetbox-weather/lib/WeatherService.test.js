@@ -50,7 +50,7 @@ const FEED = {
   },
 };
 
-describe("WeatherService.getRainForecast", () => {
+describe("REQ-WTH-002 WeatherService.getRainForecast", () => {
   it("builds the URL with rounded coordinates and caches by rounded key", async () => {
     const { service, fetchImpl } = createService(() => textResponse("000|10:00\n109|10:05"));
 
@@ -215,7 +215,7 @@ describe("update times", () => {
   });
 });
 
-describe("upstream limits", () => {
+describe("REQ-WTH-002 upstream limits", () => {
   it("refuses redirects, so data only comes from the Buienradar hosts", async () => {
     const { service, fetchImpl } = createService(() => jsonResponse(FEED));
     await service.getStation({ location: UTRECHT });
@@ -362,7 +362,7 @@ describe("cache keys", () => {
   });
 });
 
-describe("body limits", () => {
+describe("REQ-WTH-002 body limits", () => {
   it("accepts a body of exactly the limit, announced or streamed", async () => {
     const body = "109|12:00";
     const exact = new Response(body, { headers: { "content-length": String(body.length) } });

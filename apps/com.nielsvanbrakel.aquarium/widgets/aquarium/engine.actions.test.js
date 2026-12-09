@@ -24,7 +24,7 @@ function quiet(edit = () => {}) {
 const act = (save, action, now = T0) => E.apply(save, action, now);
 const pondFish = (save) => save.tanks.pond.fish;
 
-describe("validation of actions from the network", () => {
+describe("REQ-PLAT-013 validation of actions from the network", () => {
   it("refuses what is not an action", () => {
     for (const action of [
       null,
@@ -615,7 +615,7 @@ describe("buying", () => {
   });
 });
 
-describe("hatching", () => {
+describe("REQ-AQ-004 hatching", () => {
   const ready = (save, egg) => {
     save.tanks.pond.eggs = [{ x: 0.5, ...egg, at: T0 - C.RULES.eggHatchHours * HOUR }];
   };

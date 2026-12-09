@@ -8,7 +8,9 @@ const WIDGET_FRAME = 'iframe[title="Widget Sandbox"]';
 
 for (const widget of widgets) {
   for (const theme of ["light", "dark"]) {
-    test(`${widget.name} (${theme}) has no accessibility violations`, async ({ page }) => {
+    test(`${widget.name} (${theme}) has no accessibility violations`, {
+      tag: ["@REQ-PLAT-010", "@REQ-PLAT-003"],
+    }, async ({ page }) => {
       await page.addInitScript((value) => localStorage.setItem("sandbox-theme", value), theme);
       await page.goto(`/?widget=${widget.id}`);
       const frame = page.frameLocator(WIDGET_FRAME);

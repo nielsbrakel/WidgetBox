@@ -18,7 +18,7 @@ function forecast(count) {
   };
 }
 
-describe("daily-forecast widget", () => {
+describe("REQ-WTH-001 REQ-WTH-003 REQ-WTH-004 REQ-WTH-007 daily-forecast widget", () => {
   beforeEach(() => {
     vi.useFakeTimers();
     vi.setSystemTime(new Date("2026-10-02T07:00:00Z"));

@@ -1,7 +1,18 @@
 import { expect, test } from "@playwright/test";
 import { TimersPage } from "../pages/TimersPage";
 
-test.describe("Clocks & Timers: stopwatch and timer", () => {
+test.describe("Clocks & Timers: stopwatch and timer", {
+  tag: [
+    "@REQ-TMR-001",
+    "@REQ-TMR-002",
+    "@REQ-TMR-003",
+    "@REQ-TMR-005",
+    "@REQ-TMR-006",
+    "@REQ-TMR-007",
+    "@REQ-TMR-009",
+    "@REQ-PLAT-016",
+  ],
+}, () => {
   let ui: TimersPage;
 
   test.beforeEach(async ({ page }) => {

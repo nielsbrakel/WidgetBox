@@ -528,7 +528,7 @@ describe("shopTab", () => {
   });
 });
 
-describe("shop", () => {
+describe("REQ-AQ-005 shop", () => {
   const body = (save, sheet, per = 99) =>
     V.sheetBody(save, { page: 0, sel: null, ...sheet }, layout(per), T0);
 
@@ -887,7 +887,7 @@ describe("upgrades", () => {
   });
 });
 
-describe("tanks", () => {
+describe("REQ-AQ-007 tanks", () => {
   it("shows the open tanks' fish and income and the locked tanks' price", () => {
     const save = fresh();
     save.coins = 0;
@@ -944,7 +944,7 @@ describe("menu", () => {
   });
 });
 
-describe("goals", () => {
+describe("REQ-AQ-005 goals", () => {
   it("lists the tutorial with progress on the current lesson", () => {
     const save = fresh();
     save.tut = 1;
@@ -999,7 +999,7 @@ describe("goals", () => {
   });
 });
 
-describe("dex", () => {
+describe("REQ-AQ-005 dex", () => {
   it("shows found species by name with their colours, others as silhouettes", () => {
     const save = fresh();
     save.dex = { guppy: 0b011 };

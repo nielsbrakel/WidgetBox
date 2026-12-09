@@ -4,7 +4,16 @@ import { VideoPage } from "../pages/VideoPage";
 const VIDEO_ID = "dQw4w9WgXcQ";
 const PLAYLIST_ID = "PLrAXtmErZgOeiKm4sgNOknGvNjby9efdf";
 
-test.describe("Video App", () => {
+test.describe("Video App", {
+  tag: [
+    "@REQ-VID-001",
+    "@REQ-VID-002",
+    "@REQ-VID-003",
+    "@REQ-VID-004",
+    "@REQ-VID-005",
+    "@REQ-PLAT-016",
+  ],
+}, () => {
   let video: VideoPage;
 
   test.beforeEach(async ({ page }) => {
@@ -187,7 +196,7 @@ test.describe("Video App", () => {
   });
 });
 
-test.describe("Video App — iOS", () => {
+test.describe("Video App — iOS", { tag: ["@REQ-VID-007"] }, () => {
   let video: VideoPage;
 
   test.beforeEach(async ({ page }) => {

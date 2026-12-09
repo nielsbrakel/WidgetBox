@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { TimersPage } from "../pages/TimersPage";
 
-test.describe("Sandbox Translations", () => {
+test.describe("Sandbox Translations", { tag: ["@REQ-SBX-003"] }, () => {
   let ui: TimersPage;
 
   test.beforeEach(async ({ page }) => {

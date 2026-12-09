@@ -10,7 +10,7 @@ const widgetIds = globSync("com.*/widgets/*/widget.compose.json", { cwd: APPS })
 // The weather mocks answer these with live Buienradar data (mocks/weatherMocks.js).
 const LIVE = ["rain-graph", "station", "daily-forecast"];
 
-describe("debug scenarios", () => {
+describe("REQ-SBX-004 debug scenarios", () => {
   it("are listed for widgets that exist", () => {
     expect(widgetIds.length).toBeGreaterThan(10);
     for (const id of Object.keys(SCENARIOS)) expect(widgetIds).toContain(id);

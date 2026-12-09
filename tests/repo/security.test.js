@@ -55,7 +55,7 @@ const ALLOWED_HOSTS = new Set([
   "www.w3.org",
 ]);
 
-describe("Security: no HTML or code from strings", () => {
+describe("REQ-PLAT-011 Security: no HTML or code from strings", () => {
   it("apps and the widget kit found to check", () => {
     expect(files.length).toBeGreaterThan(20);
     expect(files.map((f) => f.file)).toContain("packages/widget-kit/src/widget-kit.js");
@@ -96,7 +96,7 @@ describe("Security: no HTML or code from strings", () => {
   });
 });
 
-describe("Security: outbound hosts", () => {
+describe("REQ-PLAT-012 Security: outbound hosts", () => {
   it.each(files)("$file only references allowed hosts", ({ source }) => {
     const hosts = [...source.matchAll(/\bhttps?:\/\/([a-z0-9.-]+)/gi)].map((m) => m[1]);
     for (const host of hosts) expect(ALLOWED_HOSTS, `host ${host}`).toContain(host);
@@ -142,7 +142,7 @@ const writeRoutes = allWidgets().flatMap((widget) =>
     .map(([name]) => ({ widget: `${widget.app.short}/${widget.id}`, name, dir: widget.dir })),
 );
 
-describe("Security: widget API write routes", () => {
+describe("REQ-PLAT-013 Security: widget API write routes", () => {
   it.each(writeRoutes)(
     "$widget $name rejects malformed input and stores nothing",
     async (route) => {

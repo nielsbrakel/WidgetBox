@@ -11,7 +11,7 @@ const {
   roundLocation,
 } = require("./location");
 
-describe("location helpers", () => {
+describe("REQ-WTH-001 location helpers", () => {
   it("parses coordinates with a dot or a comma", () => {
     expect(parseCoordinate("52.1", 90)).toBe(52.1);
     expect(parseCoordinate(" 52,1 ", 90)).toBe(52.1);
@@ -63,7 +63,7 @@ describe("location helpers", () => {
   });
 });
 
-describe("homeyLocation", () => {
+describe("REQ-WTH-001 homeyLocation", () => {
   it.each([
     [52.09, 5.12, { lat: 52.09, lon: 5.12 }],
     [0, 5.12, { lat: 0, lon: 5.12 }],

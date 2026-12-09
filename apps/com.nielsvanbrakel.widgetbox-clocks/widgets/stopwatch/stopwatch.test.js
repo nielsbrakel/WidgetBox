@@ -233,7 +233,7 @@ describe("reconcileCount", () => {
 /** What the widget shows for `sw`, as the only stopwatch or within `list`. */
 const item = (sw, cfg = config(), list = [sw]) => Stopwatch.view(list, cfg).items[list.indexOf(sw)];
 
-describe("view: laps", () => {
+describe("REQ-TMR-001 view: laps", () => {
   const laps = config({ showLaps: true });
   const rows = (totals, cfg = laps) => item(stopped("a", 0, totals), cfg).laps;
 

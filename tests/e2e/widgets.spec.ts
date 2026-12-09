@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-test.describe("Widget Sandbox", () => {
+test.describe("Widget Sandbox", { tag: ["@REQ-SBX-001"] }, () => {
   test.beforeEach(async ({ page }) => {
     await page.goto("/");
   });

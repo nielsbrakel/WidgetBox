@@ -26,7 +26,7 @@ const CHANGELOG = `# com.nielsvanbrakel.widgetbox-clocks
   nl: Oudere fix.
 `;
 
-describe("releaseNotes", () => {
+describe("REQ-REL-001 releaseNotes", () => {
   it("joins the en and nl lines of every change in the version's section", () => {
     expect(releaseNotes(CHANGELOG, "0.2.0")).toEqual({
       en: "The timer beeps when it ends. Analog clock redraws after waking.",
@@ -53,7 +53,7 @@ describe("releaseNotes", () => {
   });
 });
 
-describe("syncApp", () => {
+describe("REQ-REL-001 syncApp", () => {
   let dir;
   const write = (file, value) => {
     mkdirSync(path.dirname(path.join(dir, file)), { recursive: true });

@@ -20,7 +20,7 @@ const pages = allWidgets().map((widget) => ({
   source: pageSource(widget.dir),
 }));
 
-describe("Accessibility: motion", () => {
+describe("REQ-PLAT-009 Accessibility: motion", () => {
   it.each(pages.filter((page) => MOTION.test(page.source)))(
     "$widget turns animation off for prefers-reduced-motion",
     ({ source }) => {
@@ -28,4 +28,11 @@ describe("Accessibility: motion", () => {
       expect(source).toMatch(/\(prefers-reduced-motion: reduce\)/);
     },
   );
+});
+
+describe("REQ-PLAT-003 Theme", () => {
+  it.each(pages)("$widget follows Homey's theme, not the system's", ({ source }) => {
+    // Homey sets the homey-dark-mode class and its CSS variables; the system setting can differ.
+    expect(source).not.toMatch(/prefers-color-scheme/);
+  });
 });

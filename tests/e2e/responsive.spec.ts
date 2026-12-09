@@ -45,7 +45,9 @@ async function expectTouchTargets(controls: Locator) {
 }
 
 for (const { name, viewport, touch } of VIEWPORTS) {
-  test.describe(`Sandbox editor on a ${name}`, () => {
+  test.describe(`Sandbox editor on a ${name}`, {
+    tag: ["@REQ-SBX-002", "@REQ-SBX-005", "@REQ-SBX-006", "@REQ-SBX-007"],
+  }, () => {
     test.use({ viewport, hasTouch: touch, isMobile: touch });
 
     let sandbox: ClocksPage;
@@ -275,7 +277,7 @@ for (const { name, viewport, touch } of VIEWPORTS) {
   });
 }
 
-test.describe("Sandbox editor on a phone in landscape", () => {
+test.describe("Sandbox editor on a phone in landscape", { tag: ["@REQ-SBX-006"] }, () => {
   test.use({ viewport: { width: 667, height: 375 }, hasTouch: true, isMobile: true });
 
   test("puts the settings beside the preview, which stays usable", async ({ page }) => {
@@ -297,7 +299,7 @@ test.describe("Sandbox editor on a phone in landscape", () => {
   });
 });
 
-test.describe("Sandbox editor in a narrow frame", () => {
+test.describe("Sandbox editor in a narrow frame", { tag: ["@REQ-SBX-006"] }, () => {
   // The static build is opened inside an app's webview or an iframe: the layout follows the
   // frame, not the screen around it.
   test("uses the phone layout inside a 360 px iframe on a wide screen", async ({

@@ -21,7 +21,7 @@ beforeEach(() => {
   write("apps/com.b/widgets/timer/public/index.html", `<body>${USES_KIT}</body>`);
 });
 
-describe("syncKit", () => {
+describe("REQ-PLAT-014 syncKit", () => {
   it("copies the kit, with a generated-file header, into every widget that loads it", () => {
     const result = syncKit(root);
     expect(result.map((r) => [r.file, r.status])).toEqual([

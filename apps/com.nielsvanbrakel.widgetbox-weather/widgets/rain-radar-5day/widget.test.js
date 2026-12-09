@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { loadWidget } from "../../../../tests/helpers/loadWidget.js";
 
-describe("rain-radar-5day widget", () => {
+describe("REQ-WTH-003 REQ-WTH-009 rain-radar-5day widget", () => {
   beforeEach(() => vi.useFakeTimers());
   afterEach(() => vi.useRealTimers());
 

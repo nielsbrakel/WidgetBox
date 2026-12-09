@@ -7,7 +7,9 @@ type HomeyProbe = { readyCount: number; missing: string[] } | null;
 
 for (const widget of widgets) {
   for (const lang of ["en", "nl"]) {
-    test(`${widget.name} (${lang}) is ready once and fully translated`, async ({ page }) => {
+    test(`${widget.name} (${lang}) is ready once and fully translated`, {
+      tag: ["@REQ-PLAT-001"],
+    }, async ({ page }) => {
       const errors: string[] = [];
       page.on("pageerror", (error) => errors.push(error.message));
 

@@ -13,7 +13,9 @@ test.describe("Aquarium widget", () => {
     expect(await aq.missingTranslations(), "missing translations").toEqual([]);
   });
 
-  test("loads a fresh tank with the welcome card and the first lesson", async () => {
+  test("loads a fresh tank with the welcome card and the first lesson", {
+    tag: ["@REQ-AQ-001"],
+  }, async () => {
     await aq.open();
     await expect(aq.canvas).toBeVisible();
     await expect(aq.coins).toHaveText("40");
@@ -23,7 +25,7 @@ test.describe("Aquarium widget", () => {
     await expect(aq.canvas).toHaveCSS("touch-action", "pan-y");
   });
 
-  test("plays the tutorial with taps only", async () => {
+  test("plays the tutorial with taps only", { tag: ["@REQ-AQ-001", "@REQ-PLAT-016"] }, async () => {
     await aq.open();
     await aq.closeWelcome();
 
@@ -74,7 +76,9 @@ test.describe("Aquarium widget", () => {
     expect(landed.every(Boolean)).toBe(true);
   });
 
-  test("stops blinking and bobbing when the system asks for reduced motion", async ({ page }) => {
+  test("stops blinking and bobbing when the system asks for reduced motion", {
+    tag: ["@REQ-PLAT-009"],
+  }, async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
     await aq.open();
     await aq.closeWelcome();
@@ -83,7 +87,7 @@ test.describe("Aquarium widget", () => {
     await expect(aq.iframe.locator("#goalDot")).toHaveCSS("animation-iteration-count", "1");
   });
 
-  test("sends queued taps to the widget api", async () => {
+  test("sends queued taps to the widget api", { tag: ["@REQ-AQ-002"] }, async () => {
     await aq.open();
     await aq.closeWelcome();
     await aq.tapThing("drop");
@@ -94,7 +98,7 @@ test.describe("Aquarium widget", () => {
     expect(stored.save.tut).toBe(1);
   });
 
-  test("opens the fish card and asks twice before selling", async () => {
+  test("opens the fish card and asks twice before selling", { tag: ["@REQ-AQ-006"] }, async () => {
     await aq.open("pond-day2");
     await aq.closeWelcome();
     const before = await aq.state((g) => g.save.tanks.pond.fish.length);
@@ -112,7 +116,9 @@ test.describe("Aquarium widget", () => {
     await expect.poll(() => aq.state((g) => g.save.tanks.pond.fish.length)).toBe(before - 1);
   });
 
-  test("pages through every sheet without raw translation keys", async () => {
+  test("pages through every sheet without raw translation keys", {
+    tag: ["@REQ-AQ-005"],
+  }, async () => {
     await aq.open("rich");
     await aq.closeWelcome();
     const sheets: Array<[string, string[]]> = [
@@ -140,7 +146,7 @@ test.describe("Aquarium widget", () => {
     await expect(aq.sheet).toContainText("2/");
   });
 
-  test("travels between tanks", async () => {
+  test("travels between tanks", { tag: ["@REQ-AQ-007"] }, async () => {
     await aq.open("rich");
     await aq.closeWelcome();
     await aq.dock("menu").click();
@@ -163,7 +169,7 @@ test.describe("Aquarium widget", () => {
     await expect.poll(() => aq.state((g) => g.scene.pointer)).toBeNull();
   });
 
-  test("welcomes the player back after a long absence", async () => {
+  test("welcomes the player back after a long absence", { tag: ["@REQ-AQ-003"] }, async () => {
     await aq.open("neglected");
     await expect(aq.modal).toBeVisible();
     await expect(aq.modal).toContainText("3d");

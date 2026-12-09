@@ -20,7 +20,7 @@ function fakeHomey(initial = {}) {
 
 const query = { widgetId: "w1" };
 
-describe("aquarium widget api", () => {
+describe("REQ-AQ-002 REQ-PLAT-013 aquarium widget api", () => {
   afterEach(() => vi.useRealTimers());
 
   it("creates and stores a save on first load", async () => {

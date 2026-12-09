@@ -4,7 +4,7 @@ import { loadWidget } from "../../../../tests/helpers/loadWidget.js";
 const load = (settings) => loadWidget(import.meta.dirname, { settings });
 const line = (page) => page.$("#line");
 
-describe("separator widget", () => {
+describe("REQ-LAY-002 REQ-PLAT-007 REQ-PLAT-008 separator widget", () => {
   it("draws a 1 px solid line in the theme grey with 16 px side margins by default", () => {
     const page = load({});
     expect(page.Homey.ready).toHaveBeenCalledTimes(1);

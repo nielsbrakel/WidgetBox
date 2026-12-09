@@ -44,7 +44,7 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-describe("translate", () => {
+describe("REQ-SBX-003 translate", () => {
   it.each([
     ["common.loading", undefined, "Loading…"],
     ["widgets.clock.title", undefined, "Clock"],
@@ -81,7 +81,7 @@ describe("translate", () => {
   });
 });
 
-describe("MockHomey", () => {
+describe("REQ-SBX-002 REQ-SBX-003 MockHomey", () => {
   const create = (options = {}) => new MockHomey({ widgetId: "clock", ...options });
 
   describe("ready and height", () => {

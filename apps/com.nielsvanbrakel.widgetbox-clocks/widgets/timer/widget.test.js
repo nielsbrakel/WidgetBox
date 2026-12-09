@@ -12,7 +12,7 @@ const homeyApi = ({ items = null, offsetMs = 0 } = {}) => {
   });
 };
 
-describe("timer widget", () => {
+describe("REQ-TMR-002 REQ-TMR-003 REQ-TMR-004 REQ-TMR-005 REQ-TMR-006 REQ-TMR-007 REQ-TMR-009 REQ-PLAT-015 timer widget", () => {
   beforeEach(() => {
     vi.useFakeTimers();
     vi.setSystemTime(NOW);

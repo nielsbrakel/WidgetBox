@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { WeatherPage } from "../pages/WeatherPage";
 
-test.describe("Weather map", () => {
+test.describe("Weather map", { tag: ["@REQ-WTH-001", "@REQ-WTH-010", "@REQ-WTH-012"] }, () => {
   let map: WeatherPage;
 
   test.beforeEach(async ({ page }) => {

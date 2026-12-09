@@ -1,7 +1,16 @@
 import { expect, test } from "@playwright/test";
 import { WeatherPage } from "../pages/WeatherPage";
 
-test.describe("Weather widgets", () => {
+test.describe("Weather widgets", {
+  tag: [
+    "@REQ-WTH-005",
+    "@REQ-WTH-006",
+    "@REQ-WTH-007",
+    "@REQ-WTH-008",
+    "@REQ-WTH-009",
+    "@REQ-WTH-011",
+  ],
+}, () => {
   let weather: WeatherPage;
 
   test.beforeEach(async ({ page }) => {
@@ -131,7 +140,7 @@ test.describe("Weather widgets", () => {
   });
 });
 
-test.describe("Rain radar offline", () => {
+test.describe("Rain radar offline", { tag: ["@REQ-WTH-003"] }, () => {
   test("shows an error instead of a broken image", async ({ page }) => {
     const weather = new WeatherPage(page);
     await weather.stubThirdParties({ radarImage: "fail" });

@@ -6,7 +6,7 @@ import { generateRegistry, staticCopies } from "./registry.js";
 
 const APPS = path.resolve(import.meta.dirname, "../..");
 
-describe("generateRegistry of a made-up repo", () => {
+describe("REQ-SBX-001 generateRegistry of a made-up repo", () => {
   let apps;
   const widget = (app, id, compose) => {
     const dir = path.join(apps, app, "widgets", id);
@@ -110,7 +110,7 @@ describe("generateRegistry of this repo", () => {
   });
 });
 
-describe("staticCopies", () => {
+describe("REQ-SBX-008 staticCopies", () => {
   const dist = "/dist";
 
   it("copies each app's locales once and each widget's public folder", () => {

@@ -18,7 +18,7 @@ const RAIN = forecast([
 ]);
 const DRY = forecast(Array(24).fill(0));
 
-describe("rain-graph widget", () => {
+describe("REQ-WTH-001 REQ-WTH-003 REQ-WTH-004 REQ-WTH-005 REQ-WTH-011 REQ-PLAT-002 rain-graph widget", () => {
   beforeEach(() => {
     vi.useFakeTimers();
     // 10:12 in Amsterdam (CEST), whatever the time zone of the test machine.

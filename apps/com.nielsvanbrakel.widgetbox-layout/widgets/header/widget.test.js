@@ -4,7 +4,7 @@ import { loadWidget } from "../../../../tests/helpers/loadWidget.js";
 const load = (settings) => loadWidget(import.meta.dirname, { settings });
 const header = (page) => page.$("#header");
 
-describe("header widget", () => {
+describe("REQ-LAY-001 REQ-PLAT-002 REQ-PLAT-007 REQ-PLAT-008 REQ-PLAT-011 header widget", () => {
   it("shows the text as text, never as markup", () => {
     const page = load({ text: "<b>Living room</b>" });
     expect(header(page).textContent).toBe("<b>Living room</b>");

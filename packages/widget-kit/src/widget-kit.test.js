@@ -11,7 +11,7 @@ const fakeHomey = (translations = {}) => ({
   __: vi.fn((key) => translations[key] ?? key),
 });
 
-describe("createHeightReporter", () => {
+describe("REQ-PLAT-002 createHeightReporter", () => {
   it("calls ready() with the first height and setHeight() for later changes", () => {
     const Homey = fakeHomey();
     let height = 120.2;
@@ -44,7 +44,7 @@ describe("createHeightReporter", () => {
   });
 });
 
-describe("createTicker", () => {
+describe("REQ-PLAT-015 createTicker", () => {
   beforeEach(() => {
     vi.useFakeTimers();
     vi.setSystemTime(new Date("2026-10-03T10:00:00.400Z"));
@@ -115,7 +115,7 @@ describe("createTicker", () => {
   });
 });
 
-describe("isHidden", () => {
+describe("REQ-PLAT-015 isHidden", () => {
   it.each([
     ["hidden", true],
     ["visible", false],
@@ -245,7 +245,7 @@ describe("formatClock", () => {
   });
 });
 
-describe("spokenTime", () => {
+describe("REQ-CLK-003 spokenTime", () => {
   it.each([
     ["2026-10-02T08:05:00Z", "en", false, "10:05"],
     ["2026-10-02T08:05:00Z", "en", true, "10:05 AM"],
@@ -270,7 +270,7 @@ describe("contentWidth", () => {
   });
 });
 
-describe("createStateSync", () => {
+describe("REQ-TMR-005 createStateSync", () => {
   const canonical = (items) => items.map(({ id, ms }) => ({ id, ms: Math.round(ms) }));
 
   const setup = ({ responses = {}, delayMs = 300 } = {}) => {
@@ -395,7 +395,7 @@ describe("createStateSync", () => {
   });
 });
 
-describe("readClock", () => {
+describe("REQ-CLK-001 REQ-CLK-002 readClock", () => {
   // Explicit instants in the Netherlands, where most Homeys are: DST starts on 29 March 2026
   // (02:00 becomes 03:00) and ends on 25 October 2026 (03:00 becomes 02:00 again).
   it("runs in the Netherlands' time zone (vitest.config.js)", () => {
@@ -487,7 +487,7 @@ describe("pad", () => {
   });
 });
 
-describe("createPoller", () => {
+describe("REQ-PLAT-015 REQ-WTH-004 createPoller", () => {
   const MINUTE = 60 * 1000;
 
   beforeEach(() => {
@@ -688,7 +688,7 @@ describe("createPoller", () => {
   });
 });
 
-describe("failureView", () => {
+describe("REQ-WTH-003 failureView", () => {
   const KEYS = { OUT_OF_RANGE: "widgets.rain-graph.outOfRange" };
 
   it.each([

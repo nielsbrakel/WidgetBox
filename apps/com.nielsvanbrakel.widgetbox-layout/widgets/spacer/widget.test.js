@@ -3,7 +3,7 @@ import { loadWidget } from "../../../../tests/helpers/loadWidget.js";
 
 const load = (settings) => loadWidget(import.meta.dirname, { settings });
 
-describe("spacer widget", () => {
+describe("REQ-LAY-003 REQ-PLAT-002 REQ-PLAT-007 spacer widget", () => {
   it("is ready once at the height setting", () => {
     const { Homey } = load({ height: 48 });
     expect(Homey.ready).toHaveBeenCalledTimes(1);

@@ -17,7 +17,7 @@ const viewOf = (settings, env = {}) =>
   Video.view(Video.readConfig(settings), { ios: false, origin: ORIGIN, ...env });
 const params = (src) => Object.fromEntries(new URL(src).searchParams);
 
-describe("readConfig: which video or playlist", () => {
+describe("REQ-VID-001 readConfig: which video or playlist", () => {
   it.each([
     [VIDEO_ID, ready(VIDEO_ID)],
     [`  ${VIDEO_ID}  `, ready(VIDEO_ID)],

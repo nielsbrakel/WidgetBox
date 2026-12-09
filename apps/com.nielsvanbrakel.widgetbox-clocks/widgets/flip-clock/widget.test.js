@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { loadWidget } from "../../../../tests/helpers/loadWidget.js";
 
-describe("flip clock widget", () => {
+describe("REQ-CLK-001 REQ-CLK-003 REQ-CLK-006 REQ-PLAT-007 REQ-PLAT-009 flip clock widget", () => {
   beforeEach(() => {
     vi.useFakeTimers();
     vi.setSystemTime(new Date(2026, 9, 2, 22, 15, 10));

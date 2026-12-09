@@ -8,7 +8,7 @@ const page = (bodyClass = "") => {
   return doc;
 };
 
-describe("setIframeTheme", () => {
+describe("REQ-SBX-005 setIframeTheme", () => {
   it("marks dark mode the way a Homey dashboard does", () => {
     const doc = page();
     setIframeTheme(doc, "dark");

@@ -170,7 +170,7 @@ describe("colours from eggs", () => {
   });
 });
 
-describe("happiness", () => {
+describe("REQ-AQ-004 happiness", () => {
   const info = (save, id) => E.fishInfo(save, save.active, id, T0);
 
   it("drops a fish without its home by 30 and says why", () => {
@@ -291,7 +291,7 @@ describe("timing edges", () => {
   });
 });
 
-describe("idle time", () => {
+describe("REQ-AQ-003 idle time", () => {
   it("lets the feeder feed a hungry tank from stock, at most its level a day", () => {
     const save = quiet((s) => {
       const tank = s.tanks.pond;
@@ -547,7 +547,7 @@ describe("trophy counts", () => {
   });
 });
 
-describe("migrate", () => {
+describe("REQ-AQ-008 migrate", () => {
   it("starts over for anything that is not a current save", () => {
     for (const bad of [null, 7, "x", {}, { v: 1, tanks: {} }, { v: E.SAVE_VERSION }]) {
       const save = E.migrate(bad, T0);

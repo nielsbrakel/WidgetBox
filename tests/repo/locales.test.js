@@ -49,7 +49,7 @@ const isRead = ({ code, patterns }, key) =>
       patterns.some((pattern) => pattern.test(name)),
   );
 
-describe("Homey apps: locale keys", () => {
+describe("REQ-PLAT-004 Homey apps: locale keys", () => {
   it.each(apps)("$short reads every key in its locales", (app) => {
     expect(app.keys.filter((key) => !isRead(app, key))).toEqual([]);
   });

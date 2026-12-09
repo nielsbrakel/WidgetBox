@@ -1,7 +1,17 @@
 import { expect, test } from "@playwright/test";
 import { ClocksPage } from "../pages/ClocksPage";
 
-test.describe("Clocks App", () => {
+test.describe("Clocks App", {
+  tag: [
+    "@REQ-CLK-001",
+    "@REQ-CLK-002",
+    "@REQ-CLK-004",
+    "@REQ-CLK-005",
+    "@REQ-CLK-006",
+    "@REQ-CLK-007",
+    "@REQ-CLK-008",
+  ],
+}, () => {
   let clocks: ClocksPage;
 
   test.beforeEach(async ({ page }) => {

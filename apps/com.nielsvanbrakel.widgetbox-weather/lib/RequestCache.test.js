@@ -9,7 +9,7 @@ function createClock(start = 1_000_000) {
   return { now: () => time, advance: (ms) => (time += ms) };
 }
 
-describe("RequestCache", () => {
+describe("REQ-WTH-002 RequestCache", () => {
   it("returns fresh entries without calling the loader again", async () => {
     const clock = createClock();
     const cache = new RequestCache({ now: clock.now });

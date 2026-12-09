@@ -7,7 +7,7 @@ const apps = [
   { id: "com.nielsvanbrakel.widgetbox-layout", version: "0.1.1" },
 ];
 
-describe("planRelease after a version merge", () => {
+describe("REQ-REL-002 planRelease after a version merge", () => {
   it("publishes every app changesets tagged", () => {
     const published = [
       { name: "com.nielsvanbrakel.widgetbox-clocks", version: "0.2.0" },
@@ -38,7 +38,7 @@ describe("planRelease after a version merge", () => {
   });
 });
 
-describe("planRelease for a manual run", () => {
+describe("REQ-REL-002 planRelease for a manual run", () => {
   it("publishes the chosen app at its checked-in version, even when on hold", () => {
     expect(planRelease({ apps, dispatchApp: "weather", hold: "weather" })).toEqual([
       { id: "com.nielsvanbrakel.widgetbox-weather", short: "weather", version: "0.1.0" },

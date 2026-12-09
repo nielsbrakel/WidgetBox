@@ -54,7 +54,7 @@ describe.each([
   });
 });
 
-describe("stopwatch state api", () => {
+describe("REQ-TMR-005 REQ-PLAT-013 stopwatch state api", () => {
   let homey;
   beforeEach(() => {
     homey = createFakeHomey();
@@ -145,7 +145,7 @@ describe("stopwatch state api", () => {
   });
 });
 
-describe("timer state api", () => {
+describe("REQ-TMR-005 REQ-PLAT-013 timer state api", () => {
   let homey;
   beforeEach(() => {
     homey = createFakeHomey();
@@ -179,7 +179,7 @@ describe("timer state api", () => {
   });
 });
 
-describe("pruneStaleStates", () => {
+describe("REQ-TMR-008 pruneStaleStates", () => {
   it("removes stale and malformed widget states and keeps everything else", () => {
     const homey = createFakeHomey();
     const now = Date.now();

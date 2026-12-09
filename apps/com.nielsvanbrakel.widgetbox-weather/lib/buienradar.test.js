@@ -183,7 +183,7 @@ describe("parseRaintext", () => {
   });
 });
 
-describe("normalizeStation", () => {
+describe("REQ-WTH-002 normalizeStation", () => {
   it("reads a feed station, without the 'Meetstation' prefix", () => {
     expect(normalizeStation(DE_BILT, null)).toEqual({
       id: 6260,
