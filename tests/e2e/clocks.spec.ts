@@ -166,6 +166,7 @@ test.describe("Clocks App", {
 
       await clocks.setSettingCheckbox("Show colons", false);
       await expect(clocks.app).toHaveClass(/hide-colons/);
+      await expect(clocks.flipClock.locator(".colon").first()).toBeHidden();
 
       await clocks.setSettingCheckbox("Show colons", true);
       await expect(clocks.app).not.toHaveClass(/hide-colons/);
@@ -209,6 +210,22 @@ test.describe("Clocks App", {
               box.right <= document.documentElement.clientWidth - padX + 1 &&
               box.bottom <= window.innerHeight - padY + 1
             );
+          }),
+        )
+        .toBe(true);
+    });
+
+    test("should shrink an extra large clock to a narrow card", async ({ page }) => {
+      await clocks.setSettingSelect("Size", { value: "xlarge" });
+      await page.locator(".device-frame").evaluate((frame) => {
+        frame.style.width = "200px";
+      });
+      await expect
+        .poll(() =>
+          clocks.binaryClock.evaluate((clock) => {
+            // Once the card is narrow (its own width lags the frame's), the clock fits in it.
+            const width = document.documentElement.clientWidth;
+            return width <= 200 && clock.getBoundingClientRect().right <= width;
           }),
         )
         .toBe(true);
@@ -266,6 +283,16 @@ test.describe("Clocks App", {
         (matrix) => matrix.getBoundingClientRect().right - document.documentElement.clientWidth,
       );
       expect(overflow).toBeLessThanOrEqual(0);
+      // Every letter stays inside its own cell.
+      await expect
+        .poll(() =>
+          clocks.wordGridCells.evaluateAll(
+            (cells) =>
+              cells.filter((c) => c.scrollWidth > c.clientWidth || c.scrollHeight > c.clientHeight)
+                .length,
+          ),
+        )
+        .toBe(0);
     });
   });
 
