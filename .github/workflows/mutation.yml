@@ -45,11 +45,13 @@ jobs:
           persist-credentials: false
       - uses: ./.github/actions/setup
       # Results of the latest run; Stryker reuses them for code and tests that did not change.
+      # Keyed on the config too: Stryker keeps reporting files from the incremental file that
+      # `mutate` no longer names, so a changed config starts from scratch.
       - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: reports/mutation/stryker-incremental.json
-          key: stryker-incremental-${{ github.sha }}
-          restore-keys: stryker-incremental-
+          key: stryker-incremental-${{ hashFiles('stryker.config.mjs') }}-${{ github.sha }}
+          restore-keys: stryker-incremental-${{ hashFiles('stryker.config.mjs') }}-
       # Fails below a 60 % mutation score (stryker.config.mjs).
       - run: pnpm mutation
       # Saved also when the score fails, so the next run after a fix starts from these results.
@@ -57,7 +59,7 @@ jobs:
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: reports/mutation/stryker-incremental.json
-          key: stryker-incremental-${{ github.sha }}
+          key: stryker-incremental-${{ hashFiles('stryker.config.mjs') }}-${{ github.sha }}
       - if: ${{ !cancelled() }}
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
