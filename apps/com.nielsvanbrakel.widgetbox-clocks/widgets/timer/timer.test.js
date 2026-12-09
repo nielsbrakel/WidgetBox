@@ -66,6 +66,11 @@ describe("readConfig", () => {
     ],
     ["negative values, clamped to zero", { defaultMinutes: -5, defaultSeconds: -1 }, 0],
     [
+      "null and empty text, as the default",
+      { defaultHours: null, defaultMinutes: "", defaultSeconds: null },
+      5 * MINUTE,
+    ],
+    [
       "text that is no number, as the default",
       { defaultHours: "x", defaultMinutes: "y", defaultSeconds: "z" },
       5 * MINUTE,
@@ -90,6 +95,9 @@ describe("readConfig", () => {
     ["text", "4", "6", 4, 6],
     ["zero, as 1", 0, 0, 1, 1],
     ["below 1, as 1", 0.4, -2, 1, 1],
+    ["null, as the default", null, null, 1, 3],
+    ["empty text, as the default", "", " ", 1, 3],
+    ["an object or true, as the default", {}, true, 1, 3],
     ["not a number, as the default", "x", "y", 1, 3],
     ["above 10, clamped", 50, 50, 10, 10],
     ["fractions, rounded", 1.6, 2.4, 2, 2],

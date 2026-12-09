@@ -24,9 +24,17 @@
    * @typedef {{ now: number, config: Config, createId: () => string }} Context
    */
 
-  /** A whole number from min to max; anything that is not a number gives the fallback. */
-  const clampInt = (value, min, max, fallback) =>
-    Math.min(max, Math.max(min, Number.isFinite(Number(value)) ? Math.round(value) : fallback));
+  /**
+   * A whole number from min to max. A number, or text that holds one, is rounded and clamped;
+   * anything else (null, undefined, empty text, true, an object) gives the fallback.
+   */
+  const clampInt = (value, min, max, fallback) => {
+    const number =
+      typeof value === "number" || (typeof value === "string" && value.trim() !== "")
+        ? Number(value)
+        : Number.NaN;
+    return Math.min(max, Math.max(min, Number.isFinite(number) ? Math.round(number) : fallback));
+  };
 
   // --- Settings ---
 
