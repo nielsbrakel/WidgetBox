@@ -27,7 +27,7 @@ Work reaches `dev` after `pnpm check` and `pnpm test:e2e` pass locally; CI runs 
 | Page     | `widgets/<id>/widget.test.js`                                                                               | The real `index.html` in jsdom with a mocked Homey (`tests/helpers/loadWidget.js`): wiring, timers, settings |
 | Repo     | `tests/repo/`                                                                                               | Rules over every app read as files: manifests, translations, locale keys, security, motion, requirement ids  |
 | E2E      | `tests/e2e/*.spec.ts`, page objects in `tests/pages/`                                                       | Widgets in a real browser in the sandbox: layout, CSS, iframes, accessibility (axe), the widget contract     |
-| Mutation | `pnpm mutation`, `mutation.yml` on `main`                                                                   | Whether the unit tests notice a changed line; fails below a 60 % score (D-025)                               |
+| Mutation | `pnpm mutation`, `mutation.yml` on `main`                                                                   | Whether the unit tests notice a changed line; fails below a 90 % score (D-035)                               |
 | Manual   | [Release checklist](#release-checklist)                                                                     | What only a Homey can show: the Homey app on Android and iOS, sound, real data                               |
 
 The [quality gates](#quality-gates) below say where each of these runs.
@@ -79,7 +79,7 @@ group and stays Planned until a test names it.
 | Kit drift         | `pnpm kit:check`                                    | edited or stale vendored copies                                                          |
 | Playwright        | `pnpm test:e2e`                                     | widgets in the sandbox, light and dark, accessibility                                    |
 | Workflow lint     | CI                                                  | actionlint, zizmor                                                                       |
-| Stryker           | `pnpm mutation`, `mutation.yml` on `main`           | tests that run code without checking it; fails below a 60 % score (D-025)                |
+| Stryker           | `pnpm mutation`, `mutation.yml` on `main`           | tests that run code without checking it; fails below a 90 % score (D-035)                |
 | Dependency audit  | nightly                                             | known advisories in every dependency, development tools included (D-026)                 |
 | CodeQL, gitleaks  | `security.yml` (`security-ok`)                      | JavaScript and workflow security flaws, secrets in the git history (D-026)               |
 | OpenSSF Scorecard | `scorecard.yml`, weekly                             | supply-chain practices of the repository (D-026)                                         |

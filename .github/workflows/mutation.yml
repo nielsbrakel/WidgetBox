@@ -52,7 +52,7 @@ jobs:
           path: reports/mutation/stryker-incremental.json
           key: stryker-incremental-${{ hashFiles('stryker.config.mjs') }}-${{ github.sha }}
           restore-keys: stryker-incremental-${{ hashFiles('stryker.config.mjs') }}-
-      # Fails below a 60 % mutation score (stryker.config.mjs).
+      # Fails below a 90 % mutation score (stryker.config.mjs, D-035).
       - run: pnpm mutation
       # Saved also when the score fails, so the next run after a fix starts from these results.
       - if: ${{ !cancelled() && hashFiles('reports/mutation/stryker-incremental.json') != '' }}

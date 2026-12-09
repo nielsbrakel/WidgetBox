@@ -1,7 +1,7 @@
 // Mutation testing of the logic modules (docs/decisions.md D-025). Runs on pushes to `main` that
 // change what it measures (.github/workflows/mutation.yml, whose `paths` mirror `mutate` below)
 // and locally with `pnpm mutation`; narrow a local run with
-// `pnpm mutation --mutate scripts/sync-kit.mjs`. Below a 60 % mutation score the run fails.
+// `pnpm mutation --mutate scripts/sync-kit.mjs`. Below a 90 % mutation score the run fails (D-035).
 
 export default {
   packageManager: "pnpm",
@@ -41,7 +41,7 @@ export default {
   // each one reruns the whole suite: they took half the run time, spent on table entries. This
   // leaves module-level constants and regexes in the logic modules unmeasured.
   ignoreStatic: true,
-  thresholds: { high: 80, low: 60, break: 60 },
+  thresholds: { high: 80, low: 60, break: 90 },
   // Reuses earlier results for unchanged code and tests; git-ignored, like the reports, and
   // cached between CI runs by mutation.yml.
   incremental: true,
