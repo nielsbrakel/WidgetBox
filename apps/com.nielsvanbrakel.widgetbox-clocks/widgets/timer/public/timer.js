@@ -100,9 +100,8 @@
 
   // --- Duration stepper ---
 
-  /** An idle timer cannot start without a duration. */
-  const startDisabled = (/** @type {TimerState} */ timer) =>
-    timer.status === "idle" && timer.durationMs === 0;
+  /** A timer without a duration cannot start; only an idle one can have none. */
+  const startDisabled = (/** @type {TimerState} */ timer) => timer.durationMs === 0;
 
   /**
    * What the duration stepper shows: two digits for each unit, and whether start is disabled.
