@@ -116,6 +116,18 @@ describe("REQ-WTH-001 REQ-WTH-003 REQ-WTH-004 REQ-WTH-005 REQ-WTH-011 REQ-PLAT-0
     expect(now.style.left).toBe(before);
   });
 
+  it("does not move the now line when it starts on a hidden page", async () => {
+    const { document } = await load({
+      settings: { refreshInterval: "1800" },
+      beforeReady: (window) => {
+        Object.defineProperty(window.document, "visibilityState", { get: () => "hidden" });
+      },
+    });
+    const before = document.querySelector("#now").style.left;
+    await vi.advanceTimersByTimeAsync(10 * 60 * 1000);
+    expect(document.querySelector("#now").style.left).toBe(before);
+  });
+
   it("uses Amsterdam time for the now line, whatever the viewer's time zone", async () => {
     // Raintext times are Amsterdam wall-clock; 09:12 UTC is 11:12 CEST.
     vi.setSystemTime(new Date("2026-10-02T09:12:00Z"));
