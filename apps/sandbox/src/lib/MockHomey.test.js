@@ -232,6 +232,13 @@ describe("REQ-SBX-002 REQ-SBX-003 MockHomey", () => {
       expect(await homey.api("GET", STATE)).toBeNull();
     });
 
+    it("leaves the state alone on a method it does not know", async () => {
+      const homey = create({ widgetId: "timer" });
+      await homey.api("PUT", STATE, { n: 1 });
+      expect(await homey.api("POST", STATE, { n: 2 })).toBeNull();
+      expect((await homey.api("GET", STATE)).n).toBe(1);
+    });
+
     it("keeps working in the API error scenario", async () => {
       const homey = create({ widgetId: "rain-graph" });
       homey.setScenario("error");
@@ -278,6 +285,20 @@ describe("REQ-SBX-002 REQ-SBX-003 MockHomey", () => {
       expect((await homey.api("GET", "/?widgetId=x")).save.tanks.amazon.unlocked).toBe(false);
       homey.setScenario("amazon");
       expect((await homey.api("GET", "/?widgetId=x")).save.tanks.amazon.unlocked).toBe(true);
+    });
+
+    it("starts in the default scenario, so choosing it keeps the aquarium's progress", async () => {
+      const homey = create({ widgetId: "aquarium" });
+      expect((await homey.api("GET", "/?widgetId=x")).created).toBe(true);
+      homey.setScenario("default");
+      expect((await homey.api("GET", "/?widgetId=x")).created).toBe(false);
+    });
+
+    it("answers a widget without debug scenarios with a placeholder", async () => {
+      expect(await create({ widgetId: "no-scenarios" }).api("GET", "/anything")).toEqual({
+        mock: true,
+        message: "Mock response",
+      });
     });
 
     it("answers any other widget with a placeholder, also for an unknown scenario", async () => {

@@ -19,6 +19,7 @@ describe("REQ-SBX-004 weather mocks", () => {
     });
     expect(await handleWeatherApi("weather-map", mock("no-location"), "/location")).toBeNull();
     expect(await handleWeatherApi("weather-map", mock("default"), "/other")).toBeNull();
+    expect(await handleWeatherApi("weather-map", mock("default"), "/other/location")).toBeNull();
   });
 
   it.each([
@@ -122,13 +123,15 @@ describe("live data scenario", () => {
 
   it("reads Buienradar's rain text for the rounded location", async () => {
     const fetch = vi.fn(async () =>
-      respond("000|10:00\r\n109|10:05\n141|10:10\nbad|line\n077|10:15 \n200\n"),
+      respond(
+        "000|10:00\r\n109|10:05\n141|10:10\nbad|line\n077|10:15 \n200\n100|110:20\n100|10:205\n",
+      ),
     );
     vi.stubGlobal("fetch", fetch);
     const result = await handleWeatherApi(
       "rain-graph",
       real,
-      "/rain?latitude=52,123&longitude=5.126",
+      "/rain?latitude=52,123&longitude=5,126",
     );
     expect(fetch).toHaveBeenCalledWith(
       "https://gpsgadget.buienradar.nl/data/raintext/?lat=52.12&lon=5.13",
@@ -157,20 +160,40 @@ describe("live data scenario", () => {
       lon,
       temperature,
     });
-    vi.stubGlobal("fetch", async () =>
+    const fetch = vi.fn(async () =>
       respond({
         actual: {
           stationmeasurements: [
-            station("Far", 53, 6, 10),
             station("Near", 52.1, 5.1, 12),
+            station("Far", 53, 6, 10),
             station("Nearest", 52.09, 5.12, null),
           ],
         },
       }),
     );
+    vi.stubGlobal("fetch", fetch);
     const result = await handleWeatherApi("station", real, "/station");
+    expect(fetch).toHaveBeenCalledWith("https://data.buienradar.nl/2.0/feed/json");
     expect(result.station).toMatchObject({ id: "Near", name: "Near", temperature: 12 });
     expect(result.station.distanceKm).toBe(2);
+  });
+
+  it("drops only a leading 'Meetstation' from the station's name", async () => {
+    const named = (stationname) => ({
+      stationid: "x",
+      stationname,
+      lat: 52,
+      lon: 5,
+      temperature: 9,
+    });
+    const nameOf = async (stationname) => {
+      vi.stubGlobal("fetch", async () =>
+        respond({ actual: { stationmeasurements: [named(stationname)] } }),
+      );
+      return (await handleWeatherApi("station", real, "/station")).station.name;
+    };
+    expect(await nameOf("Meetstation  De Bilt")).toBe("De Bilt");
+    expect(await nameOf("Hoek Meetstation Oost")).toBe("Hoek Meetstation Oost");
   });
 
   it("fails the station when Buienradar is down", async () => {

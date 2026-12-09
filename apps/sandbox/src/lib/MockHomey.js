@@ -106,7 +106,7 @@ class MockHomey {
   async api(method, endpoint, body) {
     if (endpoint.startsWith("/state")) return this.stateApi(method, endpoint, body);
 
-    const scenario = SCENARIOS[this.widgetId]?.[this.activeScenario] ?? { type: "mock" };
+    const scenario = SCENARIOS[this.widgetId]?.[this.activeScenario] ?? {};
     if (scenario.type === "error") throw new Error("Simulated API Error (Debug Scenario)");
 
     if (WEATHER_WIDGETS.includes(this.widgetId)) {

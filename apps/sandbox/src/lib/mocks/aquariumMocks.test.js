@@ -78,6 +78,17 @@ describe("REQ-SBX-004 aquarium scenarios", () => {
     },
   );
 
+  it("starts over without a returning player's gift when the stored save is unreadable", () => {
+    const fresh = load("default");
+    localStorage.setItem(
+      "aquarium2_sandbox",
+      JSON.stringify({ scenario: "default", save: { v: fresh.v, tanks: [] } }),
+    );
+    const state = handleAquariumApi("GET", undefined, "default");
+    expect(state.created).toBe(true);
+    expect(state.save.coins).toBe(fresh.coins);
+  });
+
   it("recovers from a stored value that is not JSON", () => {
     localStorage.setItem("aquarium2_sandbox", "{broken");
     expect(load("reef").tanks.reef.unlocked).toBe(true);

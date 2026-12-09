@@ -26,8 +26,8 @@ function rainIntensity(scenario, index) {
   if (scenario === "no-rain") return 0;
   if (scenario === "light-rain") return 0.1 + ((index * 7) % 5) / 10;
   if (scenario === "heavy-rain") return 3 + ((index * 13) % 9);
-  if (index > 3 && index < 15) return Math.max(0, 5 - (index - 9) ** 2 * 0.2);
-  return 0;
+  // A shower peaking at 5 mm/h at step 9; it is dry before step 5 and after step 13.
+  return Math.max(0, 5 - (index - 9) ** 2 * 0.2);
 }
 
 function mockRainForecast(scenario) {
@@ -84,7 +84,7 @@ function mockForecast(days = 5) {
 }
 
 function readQuery(endpoint) {
-  return new URLSearchParams(endpoint.split("?")[1] ?? "");
+  return new URLSearchParams(endpoint.split("?")[1]);
 }
 
 function queryLocation(endpoint) {
@@ -104,10 +104,10 @@ async function fetchRealRain(endpoint) {
   const points = (await response.text())
     .split(/\r?\n/)
     .map((line) => line.split("|"))
-    .filter(([value, time]) => value && /^\d{2}:\d{2}$/.test(time?.trim() ?? ""))
+    .filter(([value, time]) => value && /^\d{2}:\d{2}$/.test(String(time).trim()))
     .map(([value, time]) => {
-      const intensity = Number.parseInt(value, 10);
-      const mm = intensity > 0 ? 10 ** ((intensity - 109) / 32) : 0;
+      // Dry (0) comes out at 0.0004 mm/h, which rounds to 0.
+      const mm = 10 ** ((Number.parseInt(value, 10) - 109) / 32);
       return { time: time.trim(), mmPerHour: Math.round(mm * 100) / 100 };
     });
   return { points, updatedAt: new Date().toISOString() };
@@ -171,7 +171,7 @@ const REAL_HANDLERS = {
 
 /** Answers an API call of a weather widget (one of WEATHER_WIDGETS) in a debug scenario. */
 export async function handleWeatherApi(widgetId, scenario, endpoint) {
-  if (endpoint.startsWith("/location")) {
+  if (endpoint === "/location") {
     return scenario.id === "no-location" ? null : MOCK_LOCATION;
   }
   if (scenario.id === "no-location") throw new Error("LOCATION_REQUIRED");
