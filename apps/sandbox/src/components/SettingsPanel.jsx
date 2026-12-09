@@ -6,6 +6,8 @@ import { BugIcon, CloseIcon, SettingsIcon } from "./Icons";
  * The widget's settings. A column on tablet and desktop; on a phone a panel docked above the
  * bottom bar (`onClose` given) that leaves the preview in view while a setting changes. Opening
  * the docked panel moves focus to its heading, so the next Tab reaches its first control.
+ * A `compact` (phone or tablet) panel is too narrow for a long hint as a placeholder, so a text
+ * setting's hint shows in full under the field instead.
  */
 export default function SettingsPanel({
   selectedWidget,
@@ -16,6 +18,7 @@ export default function SettingsPanel({
   onReload,
   hidden,
   onClose,
+  compact,
 }) {
   const hasScenarios = selectedWidget && SCENARIOS[selectedWidget.id];
   const headingRef = useRef(null);
@@ -144,7 +147,10 @@ export default function SettingsPanel({
                       type="text"
                       value={settingsValues[setting.id] || ""}
                       onChange={(e) => onUpdateSetting(setting.id, e.target.value)}
-                      placeholder={setting.hint?.en}
+                      placeholder={compact ? undefined : setting.hint?.en}
+                      aria-describedby={
+                        compact && setting.hint?.en ? `setting-${setting.id}-hint` : undefined
+                      }
                     />
                   )}
                   {setting.type === "number" && (
@@ -175,8 +181,10 @@ export default function SettingsPanel({
               )}
 
               {/* Hint text */}
-              {setting.hint?.en && setting.type !== "text" && (
-                <div className="setting-hint">{setting.hint.en}</div>
+              {setting.hint?.en && (setting.type !== "text" || compact) && (
+                <div id={`setting-${setting.id}-hint`} className="setting-hint">
+                  {setting.hint.en}
+                </div>
               )}
             </div>
           ))

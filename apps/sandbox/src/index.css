@@ -672,6 +672,12 @@ input[type="checkbox"] {
     margin-bottom: 1rem;
   }
 
+  /* The divider under the debug scenarios sits in the usual 1rem gap between settings */
+  .debug-section {
+    padding-bottom: 0.5rem;
+    margin-bottom: 0.5rem;
+  }
+
   .checkbox-row {
     min-height: 44px;
     padding: 0;
@@ -708,8 +714,10 @@ input[type="checkbox"] {
     box-sizing: border-box;
   }
 
+  /* Settings fade out above the bottom bar: no field meets its border, and more is below */
   .settings-content {
-    padding-bottom: 1rem;
+    padding-bottom: 1.5rem;
+    mask-image: linear-gradient(to bottom, #000 calc(100% - 1.5rem), transparent);
   }
 
   .bottom-bar {

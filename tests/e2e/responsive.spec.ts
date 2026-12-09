@@ -238,6 +238,30 @@ for (const { name, viewport, touch } of VIEWPORTS) {
         await expect(toggle).toBeFocused();
       });
 
+      test("shows a long hint in full and spaces the settings evenly", async () => {
+        await sandbox.selectWidget("Rain forecast graph");
+        await sandbox.openSettings();
+        const hint = "Leave empty to use the location of your Homey. Example: 52.09";
+        const latitude = sandbox.settingsPanel.getByLabel("Latitude");
+        await expect(latitude).toHaveAccessibleDescription(hint);
+        await expect(latitude).not.toHaveAttribute("placeholder");
+        await expect(sandbox.settingsPanel.getByText(hint)).toBeVisible();
+
+        // The debug scenarios end with a divider, which adds no more room than the gap between
+        // two settings (Graph style and Color here, neither with a hint under it).
+        const bottom = async (locator: Locator) => {
+          const box = await locator.boundingBox();
+          return (box?.y ?? 0) + (box?.height ?? 0);
+        };
+        const top = async (locator: Locator) => (await locator.boundingBox())?.y ?? 0;
+        const groups = sandbox.settingsPanel.locator(".setting-group");
+        const afterDebug =
+          (await top(groups.nth(1))) - (await bottom(groups.nth(0).locator("select")));
+        const betweenSettings =
+          (await top(groups.nth(4))) - (await bottom(groups.nth(3).locator("select")));
+        expect(Math.abs(afterDebug - betweenSettings)).toBeLessThanOrEqual(1);
+      });
+
       test("keeps the settings open while the toolbar changes the width", async ({ page }) => {
         await sandbox.openSettings();
         await sandbox.setPreviewPreset("XS");

@@ -252,6 +252,7 @@ function App() {
         onReload={reloadWidget}
         hidden={isPhone && panel !== "settings"}
         onClose={isPhone ? closeSettings : undefined}
+        compact={breakpoint !== "desktop"}
       />
 
       {isPhone && (
