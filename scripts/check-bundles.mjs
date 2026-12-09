@@ -6,6 +6,7 @@ import { execFileSync } from "node:child_process";
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { shortName } from "./release-plan.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const APPS = path.join(ROOT, "apps");
@@ -26,7 +27,6 @@ const walk = (dir, base = dir) =>
     return entry.isDirectory() ? walk(full, base) : [path.relative(base, full)];
   });
 
-const shortName = (id) => id.replace(/^com\.nielsvanbrakel\.(widgetbox-)?/, "");
 const only = process.argv.slice(2);
 const all = readdirSync(APPS).filter((name) => name.startsWith("com."));
 const unknown = only.filter((arg) => !all.some((id) => arg === id || arg === shortName(id)));

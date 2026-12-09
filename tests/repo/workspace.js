@@ -2,6 +2,7 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { shortName } from "../../scripts/release-plan.mjs";
 
 export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 export const APPS_DIR = path.join(ROOT, "apps");
@@ -18,7 +19,7 @@ export const homeyApps = () =>
       return {
         id,
         dir,
-        short: id.replace(/^com\.nielsvanbrakel\.(widgetbox-)?/, ""),
+        short: shortName(id),
         pkg: readJson(path.join(dir, "package.json")),
         compose: readJson(path.join(dir, ".homeycompose/app.json")),
         manifest: readJson(path.join(dir, "app.json")),

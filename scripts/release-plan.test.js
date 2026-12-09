@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { main, planRelease } from "./release-plan.mjs";
+import { main, planRelease, shortName } from "./release-plan.mjs";
 
 const apps = [
   { id: "com.nielsvanbrakel.widgetbox-clocks", version: "0.2.0" },
@@ -65,5 +65,15 @@ describe("release-plan main", () => {
 
   it("plans nothing for a push without tags", () => {
     expect(main({ PUBLISHED: "[]" })).toBe("apps=[]");
+  });
+});
+
+describe("shortName", () => {
+  it.each([
+    ["com.nielsvanbrakel.widgetbox-clocks", "clocks"],
+    ["com.nielsvanbrakel.widgetbox-weather", "weather"],
+    ["com.nielsvanbrakel.aquarium", "aquarium"],
+  ])("%s is %s", (id, short) => {
+    expect(shortName(id)).toBe(short);
   });
 });

@@ -8,8 +8,10 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 // Short names drop the publisher and the family prefix: "clocks", "weather", ..., "aquarium".
+// The one definition: scripts/check-bundles.mjs and the repo tests import it.
 const PREFIX = "com.nielsvanbrakel.";
-const shortName = (id) => id.slice(PREFIX.length).replace(/^widgetbox-/, "");
+/** @param {string} id */
+export const shortName = (id) => id.slice(PREFIX.length).replace(/^widgetbox-/, "");
 
 const toEntry = (app) => ({ id: app.id, short: shortName(app.id), version: app.version });
 
