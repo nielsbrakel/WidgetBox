@@ -408,6 +408,145 @@ describe("idle time", () => {
   });
 });
 
+describe("idle edges", () => {
+  const STEP = 10 * 60000;
+  const calm = (edit) =>
+    quiet((s) => {
+      const tank = s.tanks.pond;
+      tank.algae = [];
+      tank.debris = [];
+      tank.nextAlgae = T0 + 100 * DAY;
+      tank.nextDebris = T0 + 100 * DAY;
+      edit(s);
+    });
+
+  it("turns food left in the water into waste two minutes after the last drop", () => {
+    const left = calm((s) => {
+      s.tanks.pond.bits = 6;
+      s.tanks.pond.waste = 0;
+      s.tanks.pond.bitsAt = T0 + STEP - 2 * 60000 - 1;
+    });
+    E.simulate(left, T0 + STEP);
+    expect(left.tanks.pond.bits).toBe(0);
+    expect(left.tanks.pond.debris).toHaveLength(2);
+    expect(left.tanks.pond.waste).toBe(0);
+    const fresh = calm((s) => {
+      s.tanks.pond.bits = 6;
+      s.tanks.pond.bitsAt = T0 + STEP - 2 * 60000;
+    });
+    E.simulate(fresh, T0 + STEP);
+    expect(fresh.tanks.pond.bits).toBe(6);
+  });
+
+  it("turns every three waste into debris until the sand is full", () => {
+    const save = calm((s) => {
+      s.tanks.pond.waste = 7;
+    });
+    E.apply(save, { type: "waste", tank: "pond", n: 0 }, T0);
+    expect(save.tanks.pond.debris).toHaveLength(2);
+    expect(save.tanks.pond.waste).toBe(1);
+    const full = calm((s) => {
+      s.tanks.pond.debris = Array.from({ length: C.RULES.maxDebris }, (_, i) => ({
+        id: `w${i}`,
+        x: 0.5,
+      }));
+      s.tanks.pond.waste = 50;
+    });
+    E.apply(full, { type: "waste", tank: "pond", n: 0 }, T0);
+    expect(full.tanks.pond.debris).toHaveLength(C.RULES.maxDebris);
+    expect(full.tanks.pond.waste).toBe(3);
+  });
+
+  it("grows a fed young fish to the next stage, not a hungry one or an adult", () => {
+    const sp = C.SPECIES.guppy;
+    const run = (extra) => {
+      const save = calm((s) => {
+        s.tanks.pond.fish = [fish("guppy", { id: "y", stage: E.STAGE.FRY, ...extra })];
+        s.tanks.pond.up.feeder = 0;
+      });
+      const ev = [];
+      E.simulate(save, T0 + STEP, ev);
+      return { f: save.tanks.pond.fish[0], ev };
+    };
+    const grown = run({ fed: 100, growth: sp.grow - 0.1 });
+    expect(grown.f).toMatchObject({ stage: E.STAGE.JUVENILE, growth: 0 });
+    expect(grown.ev).toContainEqual({
+      t: "grow",
+      tank: "pond",
+      fish: "y",
+      stage: E.STAGE.JUVENILE,
+    });
+    const hungry = run({ fed: 30, growth: sp.grow - 0.1 });
+    expect(hungry.f).toMatchObject({ stage: E.STAGE.FRY, growth: sp.grow - 0.1 });
+    const adult = run({ fed: 100, growth: 0, stage: E.STAGE.ADULT });
+    expect(adult.f).toMatchObject({ stage: E.STAGE.ADULT, growth: 0 });
+  });
+
+  it("does not lay a second clutch of a species or past the clutch limit", () => {
+    const pair = (eggs) =>
+      calm((s) => {
+        s.tanks.pond.up.size = C.UPGRADES.size.cost.length;
+        s.tanks.pond.fish = [fish("guppy", { id: "a" }), fish("guppy", { id: "b" })];
+        s.tanks.pond.eggs = eggs;
+        s.tanks.pond.breed = { guppy: C.SPECIES.guppy.breed };
+      });
+    const own = pair([{ id: "g", s: "guppy", at: T0, x: 0.5 }]);
+    E.simulate(own, T0 + STEP);
+    expect(own.tanks.pond.eggs).toHaveLength(1);
+    expect(own.tanks.pond.breed.guppy).toBe(C.SPECIES.guppy.breed);
+    const other = Object.keys(C.SPECIES).find((s) => s !== "guppy");
+    const full = pair(
+      Array.from({ length: C.RULES.maxEggClutches }, (_, i) => ({
+        id: `o${i}`,
+        s: other,
+        at: T0,
+        x: 0.5,
+      })),
+    );
+    E.simulate(full, T0 + STEP);
+    expect(full.tanks.pond.eggs).toHaveLength(C.RULES.maxEggClutches);
+    const ready = pair([]);
+    const ev = [];
+    E.simulate(ready, T0 + STEP, ev);
+    expect(ev).toContainEqual({ t: "eggs", tank: "pond", s: "guppy" });
+    expect(ready.tanks.pond.breed.guppy).toBe(0);
+  });
+});
+
+describe("feeding points", () => {
+  it.each([
+    [100, 20],
+    [60, 20],
+    [59.9, 5],
+    [30, 5],
+    [29.9, -15],
+    [10, -15],
+    [9.9, -35],
+  ])("gives a fish fed %s happiness %s for food", (fed, pts) => {
+    const save = quiet();
+    const f = save.tanks.pond.fish[0];
+    f.fed = fed;
+    expect(E.fishInfo(save, "pond", f.id, T0).reasons).toContainEqual({ k: "fed", v: pts });
+  });
+});
+
+describe("trophy counts", () => {
+  it("counts fish, open tanks, species and rare colours found, and the level", () => {
+    const save = quiet((s) => {
+      s.dex = { guppy: 0b111, neon: 0b001, tetra: 0, platy: 0b100 };
+      s.tanks.amazon.unlocked = true;
+      s.stats.fed = 9;
+    });
+    expect(E.statValue(save, "speciesFound")).toBe(3);
+    expect(E.statValue(save, "raresFound")).toBe(3);
+    expect(E.statValue(save, "fishOwned")).toBe(2);
+    expect(E.statValue(save, "tanksUnlocked")).toBe(2);
+    expect(E.statValue(save, "level")).toBe(C.RULES.maxLevel);
+    expect(E.statValue(save, "fed")).toBe(9);
+    expect(E.statValue(save, "nothing")).toBe(0);
+  });
+});
+
 describe("migrate", () => {
   it("starts over for anything that is not a current save", () => {
     for (const bad of [null, 7, "x", {}, { v: 1, tanks: {} }, { v: E.SAVE_VERSION }]) {
