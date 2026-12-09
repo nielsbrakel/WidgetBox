@@ -29,11 +29,10 @@
   ],
   "exclude": [
     "**/*.test.*",
-    // Aquarium canvas drawing and DOM wiring, also outside unit coverage (vitest.config.js):
-    // ~270 errors, all unchecked canvas contexts and element lookups, no real findings.
+    // Aquarium canvas drawing and page wiring, also outside unit coverage (vitest.config.js):
+    // ~200 errors, all unchecked canvas contexts and element lookups, no real findings.
     "apps/com.nielsvanbrakel.aquarium/widgets/aquarium/public/art.js",
     "apps/com.nielsvanbrakel.aquarium/widgets/aquarium/public/scene.js",
-    "apps/com.nielsvanbrakel.aquarium/widgets/aquarium/public/ui.js",
     "apps/com.nielsvanbrakel.aquarium/widgets/aquarium/public/main.js"
   ]
 }

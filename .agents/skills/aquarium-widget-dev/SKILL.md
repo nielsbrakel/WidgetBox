@@ -17,15 +17,20 @@ apps/com.nielsvanbrakel.aquarium/widgets/aquarium/
   public/engine.js       pure, deterministic rules (AquaEngine, UMD)
   public/art.js          procedural Canvas 2D drawings keyed by catalog ids (AquaArt)
   public/scene.js        animated tank: agents, food, effects, hit tests (AquaScene)
-  public/ui.js           HUD, dock, tray, cards, sheets, i18n (AquaUI)
+  public/icons.js        pixel icon grids and their SVG shapes (AquaIcons, UMD)
+  public/views.js        what the HUD, tray, cards, sheets and messages show, as data (AquaViews, UMD)
+  public/ui.js           builds those views as elements, routes taps, i18n (AquaUI)
   public/main.js         Game: Homey wiring, optimistic actions, sync, tap routing
 apps/sandbox/src/lib/mocks/aquariumMocks.js   real engine against localStorage
 apps/sandbox/src/lib/mocks/aquariumScenarios.js  named scenarios as saves
-widgets/aquarium/*.test.js (in the aquarium app)  Vitest: engine, api, pacing bot
+widgets/aquarium/*.test.js (in the aquarium app)  Vitest: engine, api, views, icons, pacing bot
 tests/e2e/aquarium.spec.ts, tests/pages/AquariumPage.ts   Playwright in the sandbox
 ```
 
-Scripts load in this order: catalog, engine, art, scene, ui, main. There is no bundler.
+Scripts load in this order: catalog, engine, art, scene, icons, views, ui, main. There is no
+bundler. A new decision about what the interface shows goes in `views.js` with a test in
+`views.test.js`; `ui.js` only turns views into elements, with `textContent` and `createElement`,
+never `innerHTML`.
 
 ## Rules that keep the game correct
 

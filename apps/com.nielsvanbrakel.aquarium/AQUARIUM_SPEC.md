@@ -45,7 +45,9 @@ widgets/aquarium/
     server.js         request handling and persistence, shared with the sandbox (UMD: AquaServer)
     art.js            procedural Canvas 2D art: biomes, 22 fish, 28 decor items, props (AquaArt)
     scene.js          the living tank: agents, behaviours, food physics, effects, hit testing (AquaScene)
-    ui.js             HUD, dock, tray, cards, sheets, toasts, translations (AquaUI)
+    icons.js          pixel icon grids and their SVG shapes (UMD: AquaIcons)
+    views.js          what the HUD, tray, cards, sheets and messages show, as data (UMD: AquaViews)
+    ui.js             builds those views as elements, routes taps, translations (AquaUI)
     main.js           Game class: Homey wiring, action queue, sync, tick, tap routing
     index.html, style.css
 ```

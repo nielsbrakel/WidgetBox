@@ -32,9 +32,6 @@ const files = shippedFiles().map((file) => ({
 const HTML_SINK_ALLOWANCE = {
   "com.nielsvanbrakel.widgetbox-clocks/widgets/stopwatch/public/index.html": 1,
   "com.nielsvanbrakel.widgetbox-clocks/widgets/timer/public/index.html": 1,
-  // The aquarium UI templates hold icons, catalog ids, numbers and translations; text passes
-  // through esc(). They render the save, which only the app's engine writes (server.js).
-  "com.nielsvanbrakel.aquarium/widgets/aquarium/public/ui.js": 15,
 };
 const HTML_SINK = /\.(innerHTML|outerHTML)\s*=|insertAdjacentHTML|document\.write|srcdoc/g;
 const CODE_FROM_STRING = /\beval\s*\(|new\s+Function\s*\(|set(Timeout|Interval)\s*\(\s*["'`]/g;
