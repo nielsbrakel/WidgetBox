@@ -24,18 +24,13 @@ const toEntry = (app) => ({ id: app.id, short: shortName(app.id), version: app.v
  * @param {{ apps: { id: string, version: string }[], tags?: string[], dispatchApp?: string, hold?: string }} input
  * @returns {{ id: string, short: string, version: string }[]}
  */
-export const planRelease = ({ apps, tags = [], dispatchApp, hold = "" }) => {
+export const planRelease = ({ apps, tags, dispatchApp, hold = DEFAULT_HOLD }) => {
   if (dispatchApp) {
     const app = apps.find((candidate) => shortName(candidate.id) === dispatchApp);
     if (!app) throw new Error(`Unknown app "${dispatchApp}"`);
     return [toEntry(app)];
   }
-  const onHold = new Set(
-    hold
-      .split(",")
-      .map((name) => name.trim().toLowerCase())
-      .filter(Boolean),
-  );
+  const onHold = new Set(hold.split(",").map((name) => name.trim().toLowerCase()));
   const tagged = new Set(tags);
   return apps
     .filter((app) => !tagged.has(`${app.id}@${app.version}`))
@@ -53,12 +48,14 @@ export const main = (env = process.env, appsDir = APPS_DIR) => {
     .map((pkg) => ({ id: pkg.name, version: pkg.version }));
   const plan = planRelease({
     apps,
-    tags: (env.TAGS ?? "").split("\n").map((tag) => tag.trim()),
+    tags: env.TAGS?.split("\n").map((tag) => tag.trim()),
     dispatchApp: env.APP || undefined,
     // An unset repository variable reaches the workflow as "".
-    hold: env.HOLD || DEFAULT_HOLD,
+    hold: env.HOLD || undefined,
   });
   return `apps=${JSON.stringify(plan)}`;
 };
 
+// Stryker disable all: the command-line entry; the tests call main() and a CI step runs the command.
 if (process.argv[1] === fileURLToPath(import.meta.url)) console.log(main());
+// Stryker restore all

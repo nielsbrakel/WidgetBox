@@ -28,6 +28,14 @@ describe("REQ-REL-002 planRelease after a push to main", () => {
     ]);
   });
 
+  it("holds weather and the aquarium unless told otherwise", () => {
+    const withAquarium = [...apps, { id: "com.nielsvanbrakel.aquarium", version: "0.1.0" }];
+    expect(planRelease({ apps: withAquarium, tags: [] }).map((app) => app.short)).toEqual([
+      "clocks",
+      "layout",
+    ]);
+  });
+
   it("ignores tags of packages that are not Homey apps", () => {
     const tags = ["@widgetbox/widget-kit@0.0.0", "com.nielsvanbrakel.widgetbox-clocks@0.2.0"];
     expect(planRelease({ apps: apps.slice(0, 1), tags })).toEqual([]);
@@ -71,6 +79,7 @@ describe("REQ-REL-002 release-plan main", () => {
     expect(DEFAULT_HOLD).toBe("weather,aquarium");
     expect(planned({ TAGS: "" }).sort()).toEqual(["clocks", "layout", "video"]);
     expect(planned({ TAGS: "", HOLD: "" }).sort()).toEqual(["clocks", "layout", "video"]);
+    expect(planned({ HOLD: "" }).sort()).toEqual(["clocks", "layout", "video"]);
   });
 
   it("holds only what the variable names once it is set", () => {
@@ -99,6 +108,8 @@ describe("shortName", () => {
     ["com.nielsvanbrakel.widgetbox-clocks", "clocks"],
     ["com.nielsvanbrakel.widgetbox-weather", "weather"],
     ["com.nielsvanbrakel.aquarium", "aquarium"],
+    // The family prefix only counts at the start.
+    ["com.nielsvanbrakel.tank-widgetbox-x", "tank-widgetbox-x"],
   ])("%s is %s", (id, short) => {
     expect(shortName(id)).toBe(short);
   });

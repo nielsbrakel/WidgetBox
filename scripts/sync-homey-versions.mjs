@@ -37,7 +37,7 @@ export const releaseNotes = (changelog, version) => {
     .slice(1)
     .map((change) => {
       const lines = Object.fromEntries(
-        [...change.matchAll(/^(?:\s*\w+:)?\s*(en|nl):\s*(.+?)\s*$/gm)].map((m) => [m[1], m[2]]),
+        [...change.matchAll(/^(?:\w+:)?\s*(en|nl):\s*(.+?)\s*$/gm)].map((m) => [m[1], m[2]]),
       );
       if (Object.keys(lines).length === 0) {
         throw new Error(`Change in ${version} needs en: and nl: lines: "${change.trim()}"`);
@@ -93,6 +93,8 @@ export const main = (appsDir = APPS_DIR) =>
     .map((name) => syncApp(path.join(appsDir, name)))
     .filter((result) => result.changed);
 
+// Stryker disable all: the command-line entry; the tests call main() and a CI step runs the command.
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   for (const result of main()) console.log(`${result.id}: ${result.version}`);
 }
+// Stryker restore all

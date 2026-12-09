@@ -66,7 +66,9 @@ export const main = (root, args, log) => {
   return 1;
 };
 
+// Stryker disable all: the command-line entry; the tests call main() and a CI step runs the command.
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
   process.exitCode = main(root, process.argv.slice(2), console.log);
 }
+// Stryker restore all
