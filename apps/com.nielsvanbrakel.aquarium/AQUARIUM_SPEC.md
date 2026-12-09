@@ -139,7 +139,7 @@ Tank = {
 
 **Progression.** XP comes from every chore and purchase. Level `n` needs `25·n^1.9` XP and unlocks species, decor, foods and tanks. A 5-step tutorial (collect, feed ×3, scrub, buy decor, buy fish) runs before daily goals start. There are 21 achievements and pearls for Fishdex discoveries (1 per species, 3 per rare colour).
 
-**Pacing (from the bot in `widgets/aquarium/engine.test.js`, 3 visits a day).** The Amazon opens around day 5, the reef around day 18, the abyss around day 30, and level 30 arrives around day 45. A 1-visit-a-day player reaches the abyss around day 55. The rare hunt runs past day 60. The pacing test guards these bounds.
+**Pacing.** The pacing test in `widgets/aquarium/engine.test.js` plays a bot that visits 3 times a day and does every chore. It guards these bounds: the Amazon opens after day 3 and by day 14, level 30 comes after day 25 and by day 90, by when every tank is open, and fewer than 44 rare colours are found by day 25.
 
 ## 7. Rendering
 
@@ -167,8 +167,12 @@ Everything is drawn with Canvas 2D, procedurally, so it needs no image assets. T
 
 ## 9. Testing
 
-- `widgets/aquarium/engine.test.js` covers the starter save, tutorial, determinism, idle catch-up caps, failed actions leaving the save untouched, migration, eggs and long-term pacing.
-- `widgets/aquarium/api.test.js` covers the persistence policy, legacy gift, batching limits and reset.
+- Next to the modules in `widgets/aquarium/`: `engine.test.js`, `engine.rules.test.js` and
+  `engine.actions.test.js` cover the rules (starter save, tutorial, determinism, idle catch-up
+  caps, failed actions leaving the save untouched, migration, eggs and long-term pacing);
+  `server.test.js` and `api.test.js` the persistence policy, legacy gift, batching limits and
+  reset; `catalog.test.js`, `views.test.js`, `icons.test.js` and `scene-geometry.test.js` the
+  content, what the interface shows and what a tap hits.
 - `tests/e2e/aquarium.spec.ts` (with `tests/pages/AquariumPage.ts`) plays the tutorial with taps in the sandbox, plus sheets, the fish card, tank travel, the welcome back and the eel cave cycle.
 
 ## 10. Backlog
