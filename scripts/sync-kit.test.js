@@ -83,6 +83,16 @@ describe("REQ-PLAT-014 syncKit", () => {
       existsSync(path.join(root, "apps/com.b/widgets/timer/public/vendor/widget-kit.js")),
     ).toBe(false);
   });
+
+  it("rewrites a stale copy when not checking", () => {
+    syncKit(root);
+    write("apps/com.a/widgets/clock/public/vendor/widget-kit.js", "edited by hand");
+    expect(syncKit(root)).toContainEqual({
+      file: "apps/com.a/widgets/clock/public/vendor/widget-kit.js",
+      status: "written",
+    });
+    expect(read("apps/com.a/widgets/clock/public/vendor/widget-kit.js")).toBe(HEADER + SOURCE);
+  });
 });
 
 describe("REQ-PLAT-014 the kit:sync and kit:check commands", () => {
