@@ -47,10 +47,6 @@
   },
   "overrides": [
     {
-      "includes": ["apps/*/widgets/*/public/index.html"],
-      "javascript": { "globals": ["WidgetKit"] }
-    },
-    {
       "includes": ["apps/*/widgets/analog-clock/public/index.html"],
       "javascript": { "globals": ["WidgetKit", "AnalogClock"] }
     },
