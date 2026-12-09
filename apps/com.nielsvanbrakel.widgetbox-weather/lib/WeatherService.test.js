@@ -284,6 +284,15 @@ describe("upstream answers without data", () => {
     });
   });
 
+  it.each([null, "6260", 6260])(
+    "reports NO_DATA for a station whose observation is %j, not an object",
+    async (observation) => {
+      await expect(
+        service(() => jsonResponse(observation)).getStation({ stationId: "6260" }),
+      ).rejects.toMatchObject({ name: "WeatherError", code: "NO_DATA" });
+    },
+  );
+
   it("names the place only with text", async () => {
     const forecast = { days: [{ date: "2026-10-03T00:00:00", mintemperature: 8 }] };
     const result = await service((url) => place(url, forecast)).getForecast(UTRECHT, 3);
