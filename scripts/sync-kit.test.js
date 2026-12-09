@@ -2,7 +2,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { beforeEach, describe, expect, it } from "vitest";
-import { HEADER, syncKit } from "./sync-kit.mjs";
+import { HEADER, main, syncKit } from "./sync-kit.mjs";
 
 let root;
 const SOURCE = "/* kit */\nconst x = 1;\n";
@@ -34,7 +34,18 @@ describe("REQ-PLAT-014 syncKit", () => {
 
   it("leaves copies that are up to date alone", () => {
     syncKit(root);
-    expect(syncKit(root).every((r) => r.status === "ok")).toBe(true);
+    expect(syncKit(root).map((r) => r.status)).toEqual(["ok", "ok"]);
+  });
+
+  it("only looks at the widgets of Homey apps, and only at widget pages", () => {
+    // The sandbox is no Homey app, an app may have no widgets, a folder may hold no page.
+    write("apps/sandbox/widgets/preview/public/index.html", `<body>${USES_KIT}</body>`);
+    mkdirSync(path.join(root, "apps/com.c"), { recursive: true });
+    write("apps/com.a/widgets/draft/public/notes.txt", "no page yet");
+    expect(syncKit(root).map((r) => r.file)).toEqual([
+      "apps/com.a/widgets/clock/public/vendor/widget-kit.js",
+      "apps/com.b/widgets/timer/public/vendor/widget-kit.js",
+    ]);
   });
 
   it("in check mode reports stale and missing copies without writing", () => {
@@ -56,14 +67,51 @@ describe("REQ-PLAT-014 syncKit", () => {
       file: "apps/com.b/widgets/timer/public/vendor/widget-kit.js",
       status: "unused",
     });
+    expect(
+      existsSync(path.join(root, "apps/com.b/widgets/timer/public/vendor/widget-kit.js")),
+    ).toBe(true);
   });
 
   it("removes such an unused copy when not checking", () => {
     syncKit(root);
     write("apps/com.b/widgets/timer/public/index.html", "<body></body>");
-    syncKit(root);
+    expect(syncKit(root)).toContainEqual({
+      file: "apps/com.b/widgets/timer/public/vendor/widget-kit.js",
+      status: "removed",
+    });
     expect(
       existsSync(path.join(root, "apps/com.b/widgets/timer/public/vendor/widget-kit.js")),
     ).toBe(false);
+  });
+});
+
+describe("REQ-PLAT-014 the kit:sync and kit:check commands", () => {
+  const run = (args) => {
+    const lines = [];
+    const code = main(root, args, (line) => lines.push(line));
+    return { code, lines };
+  };
+
+  it("syncs and lists what it wrote, and succeeds", () => {
+    expect(run([])).toEqual({
+      code: 0,
+      lines: [
+        "written  apps/com.a/widgets/clock/public/vendor/widget-kit.js",
+        "written  apps/com.b/widgets/timer/public/vendor/widget-kit.js",
+      ],
+    });
+    expect(run(["--check"])).toEqual({ code: 0, lines: [] });
+  });
+
+  it("fails a check that finds a copy to sync, and says how to fix it", () => {
+    syncKit(root);
+    write("apps/com.a/widgets/clock/public/vendor/widget-kit.js", "edited by hand");
+    expect(run(["--check"])).toEqual({
+      code: 1,
+      lines: [
+        "stale    apps/com.a/widgets/clock/public/vendor/widget-kit.js",
+        "\nRun `pnpm kit:sync` and commit the result.",
+      ],
+    });
   });
 });

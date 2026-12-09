@@ -50,13 +50,23 @@ export const syncKit = (root, { check = false } = {}) => {
   return widgetPublicDirs(root).flatMap(syncWidget);
 };
 
-if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const check = process.argv.includes("--check");
-  const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+/**
+ * The command line: syncs (or with `--check` only reports) and prints every copy that was not
+ * up to date. Returns the exit code: 1 when a check found something to sync.
+ * @param {string} root
+ * @param {string[]} args
+ * @param {(line: string) => void} log
+ */
+export const main = (root, args, log) => {
+  const check = args.includes("--check");
   const problems = syncKit(root, { check }).filter((result) => result.status !== "ok");
-  for (const { file, status } of problems) console.log(`${status.padEnd(8)} ${file}`);
-  if (check && problems.length > 0) {
-    console.log("\nRun `pnpm kit:sync` and commit the result.");
-    process.exitCode = 1;
-  }
+  for (const { file, status } of problems) log(`${status.padEnd(8)} ${file}`);
+  if (!check || problems.length === 0) return 0;
+  log("\nRun `pnpm kit:sync` and commit the result.");
+  return 1;
+};
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+  process.exitCode = main(root, process.argv.slice(2), console.log);
 }
