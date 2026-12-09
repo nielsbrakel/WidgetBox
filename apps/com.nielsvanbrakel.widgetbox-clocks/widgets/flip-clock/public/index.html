@@ -15,8 +15,14 @@
     <script src="flip-clock.js"></script>
 
     <script>
-    const { contentWidth, createHeightReporter, createTicker, createTranslator, readClock } =
-      WidgetKit;
+    const {
+      contentWidth,
+      createHeightReporter,
+      createTicker,
+      createTranslator,
+      readClock,
+      spokenTime,
+    } = WidgetKit;
     const WIDGET_ID = "flip-clock";
 
     const app = document.getElementById("app");
@@ -146,14 +152,7 @@
       // Epoch minute, not minute of the hour: after waking from sleep the hour may differ.
       if (reading.minuteKey === renderedMinute) return;
       renderedMinute = reading.minuteKey;
-      clock.setAttribute(
-        "aria-label",
-        now.toLocaleTimeString(locale, {
-          hour: "numeric",
-          minute: "2-digit",
-          hour12: config.hour12,
-        }),
-      );
+      clock.setAttribute("aria-label", spokenTime(now, locale, config.hour12));
     }
 
     /** Shrinks the clock (never grows it) so it fits the widget width. */

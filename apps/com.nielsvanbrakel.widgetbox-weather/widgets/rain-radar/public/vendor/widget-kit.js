@@ -118,6 +118,17 @@
     });
 
   /**
+   * The time as a clock reads it out (its aria-label or title), e.g. "10:05" or "10:05 AM":
+   * hours without a leading zero, on a 12-hour clock when `hour12`, else on a 24-hour one; left
+   * out, the language's own habit.
+   * @param {Date} date
+   * @param {string} language
+   * @param {boolean} [hour12]
+   */
+  const spokenTime = (date, language, hour12) =>
+    date.toLocaleTimeString(language, { hour: "numeric", minute: "2-digit", hour12 });
+
+  /**
    * What a clock on the wall shows at `date`, in the device's time zone: hours as on a 24-hour
    * clock, or 1-12 when `hour12`, plus am/pm. `minuteKey` counts minutes since the epoch, so it
    * changes every minute, also when a page wakes from sleep in the same minute of another hour.
@@ -309,5 +320,6 @@
     pad,
     readClock,
     readLanguage,
+    spokenTime,
   };
 });

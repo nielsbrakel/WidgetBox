@@ -235,6 +235,20 @@ describe("formatClock", () => {
   });
 });
 
+describe("spokenTime", () => {
+  it.each([
+    ["2026-10-02T08:05:00Z", "en", false, "10:05"],
+    ["2026-10-02T08:05:00Z", "en", true, "10:05 AM"],
+    ["2026-10-02T22:00:00Z", "en", false, "00:00"],
+    ["2026-10-02T22:00:00Z", "nl", true, "12:00 a.m."],
+    ["2026-10-02T13:30:00Z", "nl", false, "15:30"],
+    ["2026-10-02T13:30:00Z", "en", undefined, "3:30 PM"],
+    ["2026-10-02T13:30:00Z", "nl", undefined, "15:30"],
+  ])("says %s in %s with hour12 %j as %j", (time, language, hour12, text) => {
+    expect(WidgetKit.spokenTime(new Date(time), language, hour12)).toBe(text);
+  });
+});
+
 describe("contentWidth", () => {
   it("is the element's width without its horizontal padding", () => {
     const element = document.createElement("div");

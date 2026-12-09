@@ -30,7 +30,8 @@
     <script src="analog-clock.js"></script>
 
     <script>
-    const { createHeightReporter, createTicker, createTranslator, readClock } = WidgetKit;
+    const { createHeightReporter, createTicker, createTranslator, readClock, spokenTime } =
+      WidgetKit;
     const WIDGET_ID = "analog-clock";
     const SVG_NS = "http://www.w3.org/2000/svg";
 
@@ -82,10 +83,7 @@
       rotate(hourHand, angles.hour);
       rotate(minuteHand, angles.minute);
       dateText.textContent = String(now.getDate());
-      clockTitle.textContent = now.toLocaleTimeString(locale, {
-        hour: "numeric",
-        minute: "2-digit",
-      });
+      clockTitle.textContent = spokenTime(now, locale);
     }
 
     function applySettings() {
