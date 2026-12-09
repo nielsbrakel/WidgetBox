@@ -1,0 +1,168 @@
+import { createRequire } from "node:module";
+import { describe, expect, it } from "vitest";
+
+const require = createRequire(import.meta.url);
+const G = require("./public/scene-geometry.js");
+const E = require("./public/engine.js");
+
+// A 480 × 360 tank with the sand starting at 80 % of the height, as art-biomes.js draws it.
+const frame = { W: 480, H: 360, sandY: 288 };
+const DEPTH = frame.H - frame.sandY;
+
+describe("sizes", () => {
+  it("scales decor to the tank height and the unit to the smaller side", () => {
+    expect(G.scale(frame)).toBe(1);
+    expect(G.scale({ ...frame, H: 720 })).toBe(2);
+    expect(G.unit(frame)).toBeCloseTo(480 * 0.12);
+    expect(G.unit({ W: 1000, H: 300, sandY: 240 })).toBeCloseTo(400 * 0.12);
+  });
+
+  it("pads touch targets to at least 16 px", () => {
+    expect(G.hitPad(frame)).toBeCloseTo(480 * 0.12 * 0.45);
+    expect(G.hitPad({ W: 100, H: 60, sandY: 48 })).toBe(16);
+  });
+
+  it("draws algae larger the more it has grown", () => {
+    expect(G.algaeR(frame, { max: 1 })).toBeCloseTo(57.6 * 0.56);
+    expect(G.algaeR(frame, { max: 3 })).toBeCloseTo(57.6 * 0.84);
+  });
+});
+
+describe("decorPos", () => {
+  it("puts a piece at its own x, in its layer's band of sand, staggered by its id", () => {
+    const p = G.decorPos(frame, { id: "d1", x: 0.25, row: "mid" });
+    expect(p).toEqual({ x: 120, y: 315.74736, scale: 1.0878336000000002 });
+    for (const row of ["back", "mid", "front"]) {
+      const { y } = G.decorPos(frame, { id: "d1", x: 0, row });
+      const band = G.ROWS[row];
+      expect(y).toBeGreaterThanOrEqual(frame.sandY + DEPTH * (band.y - band.spread / 2));
+      expect(y).toBeLessThanOrEqual(frame.sandY + DEPTH * (band.y + band.spread / 2));
+    }
+  });
+
+  it("stands a piece in an unknown layer at the back", () => {
+    expect(G.decorPos(frame, { id: "d1", x: 0.25, row: "nowhere" })).toEqual(
+      G.decorPos(frame, { id: "d1", x: 0.25, row: "back" }),
+    );
+  });
+
+  it("staggers pieces with different ids apart", () => {
+    const ys = ["a", "b", "c", "d"].map((id) => G.decorPos(frame, { id, x: 0, row: "mid" }).y);
+    expect(new Set(ys).size).toBeGreaterThan(1);
+  });
+});
+
+describe("layerPoint and decorBox", () => {
+  it("marks a layer at its depth without stagger", () => {
+    expect(G.layerPoint(frame, "front", 0.5)).toEqual({ x: 240, y: 288 + 72 * 0.8, scale: 1 });
+    expect(G.layerPoint(frame, "nowhere", 0)).toEqual(G.layerPoint(frame, "back", 0));
+  });
+
+  it("boxes a piece from its foot upwards, centred on its x", () => {
+    const d = { id: "d1", x: 0.25, row: "mid" };
+    const p = G.decorPos(frame, d);
+    expect(G.decorBox(frame, d, { w: 20, h: 40 })).toEqual({
+      x: p.x - (20 * p.scale) / 2,
+      y: p.y - 40 * p.scale,
+      w: 20 * p.scale,
+      h: 40 * p.scale,
+    });
+  });
+
+  it("orders a layer's decor back to front", () => {
+    const decor = ["a", "b", "c", "d", "e"].map((id) => ({ id, x: 0.5, row: "mid" }));
+    decor.push({ id: "f", x: 0.5, row: "front" });
+    const order = G.layerDecor(frame, decor, "mid");
+    expect(order.map(({ d }) => d.row)).toEqual(["mid", "mid", "mid", "mid", "mid"]);
+    const ys = order.map(({ p }) => p.y);
+    expect(ys).toEqual([...ys].sort((a, b) => a - b));
+    expect(order[0].p).toEqual(G.decorPos(frame, order[0].d));
+  });
+});
+
+describe("dropPos: coins fall in and lie on the sand", () => {
+  const coin = { id: "c1", x: 0.5 };
+  const BASE = 315.99608381498604;
+  const wobble = (t) => Math.sin(t * 2 + 0.5 * 20) * 1.2;
+
+  it("lies on the sand at once when it was seen at -Infinity (already in the tank)", () => {
+    for (const t of [0, 0.1, 12]) {
+      const p = G.dropPos(frame, coin, -Infinity, t);
+      expect(p.y).toBeGreaterThan(frame.sandY);
+      expect(p.y).toBeCloseTo(BASE + wobble(t), 10);
+    }
+  });
+
+  it("starts at mid-height when it appears and lands after 0.8 s, faster towards the end", () => {
+    expect(G.dropPos(frame, coin, 5, 5)).toEqual({ x: 240, y: frame.H * 0.45 + wobble(5) });
+    const half = G.dropPos(frame, coin, 5, 5.4).y - wobble(5.4);
+    expect(half).toBeCloseTo(frame.H * 0.45 + (BASE - frame.H * 0.45) * 0.25, 10);
+    expect(G.dropPos(frame, coin, 5, 5.8).y).toBeCloseTo(BASE + wobble(5.8), 10);
+    expect(G.dropPos(frame, coin, 5, 9).y).toBeCloseTo(BASE + wobble(9), 10);
+  });
+
+  it("counts a coin never seen as seen at time 0", () => {
+    expect(G.dropPos(frame, coin, undefined, 0.4)).toEqual(G.dropPos(frame, coin, 0, 0.4));
+  });
+
+  it("rests each coin at its own depth in the front half of the sand", () => {
+    for (const id of ["a", "b", "c", "d"]) {
+      const { y } = G.dropPos(frame, { id, x: 0 }, -Infinity, 0);
+      expect(y).toBeGreaterThanOrEqual(frame.sandY + DEPTH * 0.32 - 1.2);
+      expect(y).toBeLessThanOrEqual(frame.sandY + DEPTH * 0.62 + 1.2);
+    }
+  });
+});
+
+describe("debrisPos and eggPos", () => {
+  it("puts debris at its own depth near the back of the sand", () => {
+    expect(G.debrisPos(frame, { id: "j1", x: 0.1 })).toEqual({ x: 48, y: 308.06206809924913 });
+    expect(G.debrisPos(frame, { id: "j1", x: 0.1 }).y).toBe(
+      frame.sandY + DEPTH * (0.2 + E.rand("j1", "dy") * 0.15),
+    );
+  });
+
+  it("lays eggs just below the sand line", () => {
+    expect(G.eggPos(frame, { x: 0.75 })).toEqual({ x: 360, y: 288 + 72 * 0.12 });
+  });
+});
+
+describe("hitTest", () => {
+  const at = (type, id, x, y, r = 10) => ({ type, id, x, y, r });
+
+  it("takes the nearest target within reach of the first group that has one", () => {
+    const groups = [
+      [at("drop", "far", 100, 100), at("drop", "near", 104, 100)],
+      [at("egg", "e", 102, 100)],
+    ];
+    expect(G.hitTest(103, 100, groups, [])).toEqual({ type: "drop", id: "near", x: 104, y: 100 });
+  });
+
+  it("lets an earlier group win over a closer target in a later one", () => {
+    const groups = [[at("drop", "d", 108, 100)], [at("egg", "e", 100, 100)]];
+    expect(G.hitTest(100, 100, groups, []).type).toBe("drop");
+    expect(G.hitTest(100, 100, [[], [at("egg", "e", 100, 100)]], []).type).toBe("egg");
+  });
+
+  it("reaches exactly as far as a target's radius", () => {
+    expect(G.hitTest(110, 100, [[at("drop", "d", 100, 100)]], []).type).toBe("drop");
+    expect(G.hitTest(110.01, 100, [[at("drop", "d", 100, 100)]], []).type).toBe("water");
+  });
+
+  it("then takes the first decor box that holds the point, else water", () => {
+    const boxes = [
+      { id: "front", box: { x: 0, y: 0, w: 10, h: 10 } },
+      { id: "back", box: { x: 0, y: 0, w: 50, h: 50 } },
+    ];
+    expect(G.hitTest(5, 5, [[]], boxes)).toEqual({ type: "decor", id: "front", x: 5, y: 0 });
+    expect(G.hitTest(10, 10, [], boxes).id).toBe("front");
+    expect(G.hitTest(20, 50, [], boxes)).toEqual({ type: "decor", id: "back", x: 25, y: 0 });
+    expect(G.hitTest(51, 5, [], boxes)).toEqual({ type: "water", x: 51, y: 5 });
+    expect(G.hitTest(5, -1, [], boxes)).toEqual({ type: "water", x: 5, y: -1 });
+  });
+
+  it("goes through the groups before any decor", () => {
+    const boxes = [{ id: "rock", box: { x: 0, y: 0, w: 50, h: 50 } }];
+    expect(G.hitTest(5, 5, [[at("fish", "f", 6, 6)]], boxes).type).toBe("fish");
+  });
+});

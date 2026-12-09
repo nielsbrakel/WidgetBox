@@ -12,6 +12,7 @@
   const A = root.AquaArt;
   const C = root.AquaCatalog;
   const E = root.AquaEngine;
+  const G = root.AquaSceneGeometry;
   const TAU = Math.PI * 2;
   // Fry, juvenile and adult size relative to the adult.
   const STAGE_SCALE = [0.45, 0.72, 1];
@@ -35,14 +36,8 @@
   // The tank is painted into a small buffer of about this many rows and scaled up with hard
   // edges, which gives the high-resolution pixel-art look.
   const PIXEL_ROWS = 110;
-  // Where each decor layer stands on the sand (0 waterline .. 1 front glass) and how big it is.
-  // spread staggers pieces within a layer so a densely planted tank doesn't stand in a line.
-  const ROWS = {
-    back: { y: 0.1, scale: 1.1, spread: 0.12 },
-    mid: { y: 0.45, scale: 1.12, spread: 0.18 },
-    front: { y: 0.8, scale: 1, spread: 0.14 },
-  };
-  const LAYER_ORDER = ["back", "mid", "front"];
+  // Decor layers (scene-geometry.js), back to front.
+  const { ROWS, LAYER_ORDER } = G;
   // Colour levels per channel after ordered dithering; fewer levels look more retro.
   const COLOR_LEVELS = 12;
   const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map((v) => v / 16 - 0.5);
@@ -129,48 +124,29 @@
 
     // Decor scale: 1 at a 360 px tall tank.
     get s() {
-      return this.H / 360;
+      return G.scale(this);
     }
 
     get unit() {
-      return Math.min(this.W, (this.H * 4) / 3) * 0.12;
+      return G.unit(this);
     }
 
-    // Where a piece of decor stands: its own x, its layer's depth plus a small stagger.
+    // Positions come from scene-geometry.js, with this scene as the frame (W, H, sandY).
     decorPos(d) {
-      const depth = this.H - this.sandY;
-      const row = ROWS[d.row] || ROWS.back;
-      const k = (E.hash(d.id) % 1000) / 1000 - 0.5;
-      return {
-        x: d.x * this.W,
-        y: this.sandY + depth * (row.y + k * row.spread),
-        scale: this.s * row.scale * (1 + k * 0.08),
-      };
+      return G.decorPos(this, d);
     }
 
     layerPoint(row, x) {
-      const r = ROWS[row] || ROWS.back;
-      return {
-        x: x * this.W,
-        y: this.sandY + (this.H - this.sandY) * r.y,
-        scale: this.s * r.scale,
-      };
+      return G.layerPoint(this, row, x);
     }
 
     decorBox(d) {
-      const p = this.decorPos(d);
-      const box = A.DECOR_BOX[C.DECOR[d.d].size];
-      const w = box.w * p.scale;
-      const h = box.h * p.scale;
-      return { x: p.x - w / 2, y: p.y - h, w, h };
+      return G.decorBox(this, d, A.DECOR_BOX[C.DECOR[d.d].size]);
     }
 
     // Decor of one layer in drawing order, back to front.
     layerDecor(row) {
-      return this.decor
-        .filter((d) => d.row === row)
-        .map((d) => ({ d, p: this.decorPos(d) }))
-        .sort((a, b) => a.p.y - b.p.y);
+      return G.layerDecor(this, this.decor, row);
     }
 
     // ── State sync ───────────────────────────────────────────────────
@@ -362,49 +338,24 @@
      * things like coins stay easy to hit with a finger.
      */
     hitTest(x, y) {
-      const pad = Math.max(16, this.unit * 0.45);
-      let best = null;
-      let bestD = Infinity;
-      const consider = (type, id, px, py, r) => {
-        const d = dist(x, y, px, py);
-        if (d <= r && d < bestD) {
-          bestD = d;
-          best = { type, id, x: px, y: py };
-        }
-      };
-      for (const d of this.drops) {
-        const p = this.dropPos(d);
-        consider("drop", d.id, p.x, p.y, pad * 1.1);
-      }
-      if (best) return best;
-      for (const e of this.eggs) {
-        const p = this.eggPos(e);
-        consider("egg", e.id, p.x, p.y, pad);
-      }
-      if (best) return best;
-      for (const a of this.algae)
-        consider("algae", a.id, a.x * this.W, a.y * this.H, Math.max(pad, this.algaeR(a)));
-      if (best) return best;
-      for (const d of this.debris) {
-        const p = this.debrisPos(d);
-        consider("debris", d.id, p.x, p.y, pad);
-      }
-      if (best) return best;
-      for (const a of this.agents.values()) {
-        if (a.leaving || a.hidden > 0.6) continue;
-        const p = this.agentCenter(a);
-        consider("fish", a.id, p.x, p.y, Math.max(pad, a.L * 0.6));
-      }
-      if (best) return best;
-      for (const row of [...LAYER_ORDER].reverse()) {
-        const list = this.layerDecor(row);
-        for (let i = list.length - 1; i >= 0; i--) {
-          const b = this.decorBox(list[i].d);
-          if (x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h)
-            return { type: "decor", id: list[i].d.id, x: b.x + b.w / 2, y: b.y };
-        }
-      }
-      return { type: "water", x, y };
+      const pad = G.hitPad(this);
+      const at = (type, id, p, r) => ({ type, id, x: p.x, y: p.y, r });
+      const fish = [...this.agents.values()].filter((a) => !a.leaving && !(a.hidden > 0.6));
+      const groups = [
+        this.drops.map((d) => at("drop", d.id, this.dropPos(d), pad * 1.1)),
+        this.eggs.map((e) => at("egg", e.id, this.eggPos(e), pad)),
+        this.algae.map((a) =>
+          at("algae", a.id, { x: a.x * this.W, y: a.y * this.H }, Math.max(pad, this.algaeR(a))),
+        ),
+        this.debris.map((d) => at("debris", d.id, this.debrisPos(d), pad)),
+        fish.map((a) => at("fish", a.id, this.agentCenter(a), Math.max(pad, a.L * 0.6))),
+      ];
+      // Decor front to back, so the piece drawn on top is the one tapped.
+      const boxes = [...LAYER_ORDER]
+        .reverse()
+        .flatMap((row) => this.layerDecor(row).reverse())
+        .map(({ d }) => ({ id: d.id, box: this.decorBox(d) }));
+      return G.hitTest(x, y, groups, boxes);
     }
 
     locate(type, id) {
@@ -433,25 +384,19 @@
     }
 
     dropPos(d) {
-      const depth = this.H - this.sandY;
-      const base = this.sandY + depth * (0.32 + rnd01(d.id, "dy") * 0.3);
-      const born = this.dropSeen.get(d.id) || 0;
-      const k = Math.min(1, (this.t - born) / 0.8);
-      const y = lerp(this.H * 0.45, base, k * k);
-      return { x: d.x * this.W, y: y + Math.sin(this.t * 2 + d.x * 20) * 1.2 };
+      return G.dropPos(this, d, this.dropSeen.get(d.id), this.t);
     }
 
     debrisPos(d) {
-      const depth = this.H - this.sandY;
-      return { x: d.x * this.W, y: this.sandY + depth * (0.2 + rnd01(d.id, "dy") * 0.15) };
+      return G.debrisPos(this, d);
     }
 
     eggPos(e) {
-      return { x: e.x * this.W, y: this.sandY + (this.H - this.sandY) * 0.12 };
+      return G.eggPos(this, e);
     }
 
     algaeR(a) {
-      return this.unit * (0.42 + 0.14 * a.max);
+      return G.algaeR(this, a);
     }
 
     agentCenter(a) {
