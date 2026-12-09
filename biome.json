@@ -101,6 +101,18 @@
     {
       "includes": ["apps/*/widgets/weather-map/public/index.html"],
       "javascript": { "globals": ["WidgetKit", "WeatherMap"] }
+    },
+    {
+      "includes": ["apps/*/widgets/header/public/index.html"],
+      "javascript": { "globals": ["Header"] }
+    },
+    {
+      "includes": ["apps/*/widgets/separator/public/index.html"],
+      "javascript": { "globals": ["Separator"] }
+    },
+    {
+      "includes": ["apps/*/widgets/spacer/public/index.html"],
+      "javascript": { "globals": ["Spacer"] }
     }
   ],
   "markdown": { "formatter": { "enabled": false } },
