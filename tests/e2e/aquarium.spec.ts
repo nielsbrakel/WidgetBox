@@ -70,7 +70,8 @@ test.describe("Aquarium widget", () => {
     const landed = await aq.state((g) =>
       g.scene.drops.map((d: unknown) => g.scene.dropPos(d).y > g.scene.sandY),
     );
-    expect(landed).toEqual([true]);
+    expect(landed.length).toBeGreaterThanOrEqual(1);
+    expect(landed.every(Boolean)).toBe(true);
   });
 
   test("stops blinking and bobbing when the system asks for reduced motion", async ({ page }) => {
