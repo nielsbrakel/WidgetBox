@@ -37,6 +37,10 @@ function iconUrlFromCode(code) {
     : null;
 }
 
+/**
+ * Icons only load from Buienradar's CDN. The station and daily forecast widgets check the same
+ * prefix (their ICON_HOST) on what this passes on: keep the three in step.
+ */
 function safeIconUrl(url) {
   return typeof url === "string" && url.startsWith("https://cdn.buienradar.nl/") ? url : null;
 }
