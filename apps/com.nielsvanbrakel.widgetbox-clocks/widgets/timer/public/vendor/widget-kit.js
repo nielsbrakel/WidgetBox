@@ -64,20 +64,28 @@
 
   /**
    * Returns `t(key, fallback, tokens)`, or `t(key, tokens)`, that reads `<namespace>.<key>` from
-   * the app's locales and fills `{token}` placeholders. A missing translation gives `fallback`, or
-   * the full key without one (as Homey does). A token that is missing or null is left empty, so
-   * a user never sees a placeholder.
+   * the app's locales.
+   *
+   * - The second argument is the tokens when it is an object; otherwise it is the fallback.
+   * - A missing translation gives the fallback as text (`null` gives "", a number its digits).
+   *   Without a fallback (none given, or `undefined`) it gives the full key, as Homey does; pass
+   *   "" to show nothing.
+   * - With tokens, every `{name}` placeholder is filled: a token that is missing or null is left
+   *   empty, so a user never sees a placeholder. Without tokens the text is returned as it is,
+   *   placeholders included.
    */
   const createTranslator = (Homey, namespace = "") => {
     const prefix = namespace ? `${namespace}.` : "";
     /**
      * @param {string} key
-     * @param {string | Record<string, unknown>} [fallbackOrTokens]
+     * @param {unknown} [fallbackOrTokens]
      * @param {Record<string, unknown>} [tokens]
      */
     return (key, fallbackOrTokens, tokens) => {
-      const fallback = typeof fallbackOrTokens === "string" ? fallbackOrTokens : undefined;
-      const values = typeof fallbackOrTokens === "object" ? fallbackOrTokens : tokens;
+      const tokensFirst = typeof fallbackOrTokens === "object" && fallbackOrTokens !== null;
+      const values = tokensFirst ? fallbackOrTokens : tokens;
+      const fallback =
+        tokensFirst || fallbackOrTokens === undefined ? undefined : String(fallbackOrTokens ?? "");
       const fullKey = `${prefix}${key}`;
       const value = Homey.__(fullKey);
       const text = !value || value === fullKey || value === key ? (fallback ?? fullKey) : value;

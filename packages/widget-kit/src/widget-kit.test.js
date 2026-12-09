@@ -172,6 +172,33 @@ describe("createTranslator", () => {
     expect(t("at", "fallback")).toBe("At {time}");
   });
 
+  it.each([
+    ["(key)", [], "widgets.timer.at"],
+    ["(key, fallback)", ["At {time}"], "At {time}"],
+    ['(key, "")', [""], ""],
+    ["(key, tokens)", [{ time: "10:09" }], "widgets.timer.at"],
+    ["(key, fallback, tokens)", ["At {time}", { time: "10:09" }], "At 10:09"],
+    ["(key, undefined, tokens)", [undefined, { time: "10:09" }], "widgets.timer.at"],
+    ["(key, null)", [null], ""],
+    ["(key, null, tokens)", [null, { time: "10:09" }], ""],
+    ["(key, a number)", [0], "0"],
+    ["(key, a boolean, tokens)", [false, { time: "1" }], "false"],
+  ])("for a missing translation, t%s gives its own text", (_, args, expected) => {
+    const t = WidgetKit.createTranslator(fakeHomey(), "widgets.timer");
+    expect(t("at", ...args)).toBe(expected);
+  });
+
+  it.each([
+    ["(key, tokens)", [{ time: "10:09" }]],
+    ["(key, fallback, tokens)", ["fallback", { time: "10:09" }]],
+    ["(key, undefined, tokens)", [undefined, { time: "10:09" }]],
+    ["(key, null, tokens)", [null, { time: "10:09" }]],
+    ["(key, a number, tokens)", [0, { time: "10:09" }]],
+  ])("fills the tokens of a translation for t%s", (_, args) => {
+    const t = WidgetKit.createTranslator(fakeHomey({ at: "At {time}" }));
+    expect(t("at", ...args)).toBe("At 10:09");
+  });
+
   it("fills only the tokens' own names, not ones every object has", () => {
     const t = WidgetKit.createTranslator(fakeHomey({ at: "At {time} by {constructor}" }));
     expect(t("at", { time: "1" })).toBe("At 1 by ");
