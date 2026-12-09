@@ -205,6 +205,11 @@ test.describe("Clocks & Timers: stopwatch and timer", {
       expect(await ui.hasHorizontalOverflow()).toBe(false);
       const stepper = await ui.item(1).locator(".stepper").boundingBox();
       expect(stepper?.width).toBeLessThanOrEqual(170);
+      // The buttons move under the time instead of squeezing in beside it.
+      const display = await ui.item(1).locator(".display").boundingBox();
+      const actions = await ui.item(1).locator(".actions").boundingBox();
+      if (!display || !actions) throw new Error("The timer is not on screen");
+      expect(actions.y).toBeGreaterThanOrEqual(display.y + display.height);
     });
   });
 });
