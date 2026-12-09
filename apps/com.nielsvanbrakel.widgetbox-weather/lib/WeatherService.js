@@ -134,8 +134,10 @@ class WeatherService {
             throw new WeatherError("INVALID_STATION", { cause: error });
           throw error;
         }
-        // JSON `null` or a bare value is no observation (normalizeStation reads its fields).
-        if (raw === null || typeof raw !== "object") throw new WeatherError("NO_DATA");
+        // JSON `null`, a bare value or a list is no observation (normalizeStation reads its fields).
+        if (raw === null || typeof raw !== "object" || Array.isArray(raw)) {
+          throw new WeatherError("NO_DATA");
+        }
         return { station: normalizeStation(raw, null), updatedAt: this.now().toISOString() };
       });
     }

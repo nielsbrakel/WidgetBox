@@ -284,7 +284,7 @@ describe("upstream answers without data", () => {
     });
   });
 
-  it.each([null, "6260", 6260])(
+  it.each([[null], ["6260"], [6260], [[]], [[{ stationname: "Meetstation De Bilt" }]]])(
     "reports NO_DATA for a station whose observation is %j, not an object",
     async (observation) => {
       await expect(
