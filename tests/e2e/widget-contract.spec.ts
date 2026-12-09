@@ -11,7 +11,21 @@ for (const widget of widgets) {
       tag: ["@REQ-PLAT-001"],
     }, async ({ page }) => {
       const errors: string[] = [];
+      // `pageerror` only sees the sandbox page. What the widget's iframe throws reaches the
+      // console, as does what onHomeyReady throws (the sandbox catches and logs it).
       page.on("pageerror", (error) => errors.push(error.message));
+      page.on("console", (message) => {
+        // Not what a sandboxed third-party frame logs, nor a missing file (no favicon).
+        const { url } = message.location();
+        const foreign = url !== "" && !url.startsWith(new URL(page.url()).origin);
+        if (
+          message.type() === "error" &&
+          !foreign &&
+          !message.text().startsWith("Failed to load resource")
+        ) {
+          errors.push(message.text());
+        }
+      });
 
       await page.clock.install();
       await page.goto(`/?widget=${widget.id}&lang=${lang}`);
