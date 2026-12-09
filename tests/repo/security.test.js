@@ -5,7 +5,7 @@ import { readdirSync, readFileSync, statSync } from "node:fs";
 import { createRequire } from "node:module";
 import path from "node:path";
 import { describe, expect, it, vi } from "vitest";
-import { APPS_DIR, allWidgets } from "./workspace.js";
+import { APPS_DIR, allWidgets, ROOT } from "./workspace.js";
 
 const require = createRequire(import.meta.url);
 
@@ -21,12 +21,20 @@ const shippedFiles = (dir = APPS_DIR, base = APPS_DIR) =>
     return /\.(html|js)$/.test(name) ? [relative] : [];
   });
 
-const files = shippedFiles().map((file) => ({
-  file,
-  source: readFileSync(path.join(APPS_DIR, file), "utf8"),
-}));
+// The widget kit ships too: `pnpm kit:sync` copies it into every widget's vendor/ folder.
+const KIT = path.join(ROOT, "packages/widget-kit/src/widget-kit.js");
 
-const HTML_SINK = /\.(innerHTML|outerHTML)\s*=|insertAdjacentHTML|document\.write|srcdoc/g;
+const files = [
+  ...shippedFiles().map((file) => ({
+    file,
+    source: readFileSync(path.join(APPS_DIR, file), "utf8"),
+  })),
+  { file: path.relative(ROOT, KIT), source: readFileSync(KIT, "utf8") },
+];
+
+// Assignment or `+=` to innerHTML/outerHTML, also in bracket form, and the other HTML parsers.
+const HTML_SINK =
+  /\.(innerHTML|outerHTML)\s*\+?=(?!=)|\[\s*["'`](innerHTML|outerHTML)["'`]\s*\]\s*\+?=(?!=)|insertAdjacentHTML|setHTMLUnsafe|createContextualFragment|DOMParser|document\.write|srcdoc/g;
 const CODE_FROM_STRING = /\beval\s*\(|new\s+Function\s*\(|set(Timeout|Interval)\s*\(\s*["'`]/g;
 
 // Every host an app or widget may talk to or embed.
@@ -48,9 +56,33 @@ const ALLOWED_HOSTS = new Set([
 ]);
 
 describe("Security: no HTML or code from strings", () => {
-  it("apps found to check", () => {
+  it("apps and the widget kit found to check", () => {
     expect(files.length).toBeGreaterThan(20);
+    expect(files.map((f) => f.file)).toContain("packages/widget-kit/src/widget-kit.js");
   });
+
+  it.each([
+    "el.innerHTML = text",
+    "el.innerHTML += text",
+    "el.outerHTML=text",
+    'el["innerHTML"] = text',
+    "el['outerHTML'] += text",
+    "el.insertAdjacentHTML('beforeend', text)",
+    "el.setHTMLUnsafe(text)",
+    "range.createContextualFragment(text)",
+    "new DOMParser().parseFromString(text, 'text/html')",
+    "document.write(text)",
+    "frame.srcdoc = text",
+  ])("the sink check catches %s", (line) => {
+    expect(line.match(HTML_SINK)).not.toBeNull();
+  });
+
+  it.each(["el.textContent = text", "if (el.innerHTML === '') return;", "el.innerText = text"])(
+    "the sink check allows %s",
+    (line) => {
+      expect(line.match(HTML_SINK)).toBeNull();
+    },
+  );
 
   it.each(files)("$file never builds HTML from a string", ({ source }) => {
     expect(
