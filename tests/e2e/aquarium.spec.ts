@@ -73,6 +73,15 @@ test.describe("Aquarium widget", () => {
     expect(landed).toEqual([true]);
   });
 
+  test("stops blinking and bobbing when the system asks for reduced motion", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await aq.open();
+    await aq.closeWelcome();
+    await expect(aq.iframe.locator("#goalDot")).toBeVisible();
+    // An endless animation that only got shorter would flicker faster instead of stopping.
+    await expect(aq.iframe.locator("#goalDot")).toHaveCSS("animation-iteration-count", "1");
+  });
+
   test("sends queued taps to the widget api", async () => {
     await aq.open();
     await aq.closeWelcome();

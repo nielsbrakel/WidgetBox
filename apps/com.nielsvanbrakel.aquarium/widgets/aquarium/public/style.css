@@ -1187,6 +1187,8 @@ canvas {
   *::after {
     /* biome-ignore lint/complexity/noImportantStyles: reduced motion must override all animations */
     animation-duration: 0.01ms !important;
+    /* biome-ignore lint/complexity/noImportantStyles: an endless blink would only flicker faster */
+    animation-iteration-count: 1 !important;
     /* biome-ignore lint/complexity/noImportantStyles: reduced motion must override all transitions */
     transition-duration: 0.01ms !important;
   }
