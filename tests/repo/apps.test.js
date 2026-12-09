@@ -90,7 +90,7 @@ describe("REQ-REL-003 Homey apps: store listing", () => {
     expect(BRAND[app.id]?.color).toBe(app.compose.brandColor);
   });
 
-  it.each(apps)("$short brand color is a hex color with at least 3:1 contrast to white", (app) => {
+  it.each(apps)("$short brand color is a hex color with 4.5:1 contrast to white", (app) => {
     const hex = app.compose.brandColor;
     expect(hex).toMatch(/^#[0-9a-fA-F]{6}$/);
     const channel = (offset) => {
@@ -98,7 +98,7 @@ describe("REQ-REL-003 Homey apps: store listing", () => {
       return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
     };
     const luminance = 0.2126 * channel(1) + 0.7152 * channel(3) + 0.0722 * channel(5);
-    expect(1.05 / (luminance + 0.05)).toBeGreaterThanOrEqual(3);
+    expect(1.05 / (luminance + 0.05)).toBeGreaterThanOrEqual(4.5);
   });
 });
 
