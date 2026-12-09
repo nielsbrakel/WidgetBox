@@ -6,9 +6,10 @@ export default mergeConfig(
   base,
   defineConfig({
     test: {
-      // This repo check reads the sources as text, and Stryker's instrumented copies contain
-      // `new Function(`.
-      testNamePattern: /^(?!.*never turns strings into code)/,
+      // These tests read the sources as text: Stryker's instrumented copies contain
+      // `new Function(` (the repo check), and their strings are wrapped in mutant switches (the
+      // aquarium catalog's checks of the ids and icons engine.js and views.js handle).
+      testNamePattern: /^(?!.*(never turns strings into code|read from its source))/,
       // Instrumented code is slower: the aquarium's weeks-long pacing simulation takes several
       // times its normal second.
       testTimeout: 60_000,

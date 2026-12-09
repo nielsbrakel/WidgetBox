@@ -70,7 +70,7 @@ describe("decor", () => {
   });
 });
 
-describe("ids the engine handles", () => {
+describe("ids the engine handles (read from its source)", () => {
   // Every kind engine.progress() is called with, and what goals and the tutorial name them.
   const kinds = new Set([...engineSource.matchAll(/progress\(save, "(\w+)"/g)].map((m) => m[1]));
   const goalKinds = new Set(
@@ -145,7 +145,7 @@ describe("the series AQUARIUM_SPEC.md states", () => {
   });
 });
 
-describe("icons", () => {
+describe("icons views.js shows (read from its source)", () => {
   // Every icon name views.js writes: icon("…") calls, `icon: "…"` fields, and the currencies
   // its prices, rewards and sell buttons show as icons.
   const names = new Set([
