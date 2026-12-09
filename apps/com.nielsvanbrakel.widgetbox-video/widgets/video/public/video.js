@@ -69,7 +69,8 @@
     if (!url || !YOUTUBE_HOST.test(url.hostname)) return { invalid: true };
 
     const params = url.searchParams;
-    const shortId = url.hostname.endsWith("youtu.be") ? url.pathname.split("/")[1] : null;
+    // A youtu.be link names the video in its path; with an empty path, ?v= still counts.
+    const shortId = url.hostname.endsWith("youtu.be") ? url.pathname.split("/")[1] || null : null;
     const candidate = shortId ?? params.get("v") ?? VIDEO_PATH.exec(url.pathname)?.[1];
     const videoId = candidate && VIDEO_ID.test(candidate) ? candidate : undefined;
     const list = params.get("list");

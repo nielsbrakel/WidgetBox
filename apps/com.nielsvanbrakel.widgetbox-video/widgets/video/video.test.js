@@ -30,6 +30,8 @@ describe("readConfig: which video or playlist", () => {
     [`https://music.youtube.com/watch?v=${VIDEO_ID}`, ready(VIDEO_ID)],
     [`https://youtu.be/${VIDEO_ID}?si=abc`, ready(VIDEO_ID)],
     [`youtu.be/${VIDEO_ID}`, ready(VIDEO_ID)],
+    [`https://youtu.be/?v=${VIDEO_ID}`, ready(VIDEO_ID)],
+    [`https://youtu.be/?v=${VIDEO_ID}&t=90`, ready(VIDEO_ID, undefined, 90)],
     [`https://www.youtube.com/shorts/${VIDEO_ID}`, ready(VIDEO_ID)],
     [`https://www.youtube.com/live/${VIDEO_ID}?feature=shared`, ready(VIDEO_ID)],
     [`https://www.youtube.com/embed/${VIDEO_ID}`, ready(VIDEO_ID)],
@@ -136,6 +138,7 @@ describe("readConfig: which video or playlist", () => {
     [`https://www.youtube.com/channel/${VIDEO_ID}`],
     [`https://www.youtube.com/embed/${VIDEO_ID}x`],
     [`https://youtu.be/`],
+    [`https://youtu.be/?v=${VIDEO_ID}"><script>`],
     [`https://www.youtube.com/playlist?list=PL<script>xxxxxxxx`],
     ["https://youtube.com:99999/watch"],
     // Names of object properties are plain text.
