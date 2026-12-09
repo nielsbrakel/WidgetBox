@@ -23,11 +23,15 @@ async function expectNoHorizontalOverflow(page: Page) {
 
 /** axe's WCAG 2.2 AA rules over the editor around the widget (the widget has its own spec). */
 async function expectNoViolations(page: Page) {
+  // Colours fade for 0.3 s after a theme switch; measure the settled ones.
+  await page.evaluate(() => Promise.all(document.getAnimations().map((a) => a.finished)));
   const results = await new AxeBuilder({ page })
     .exclude(WIDGET_FRAME)
     .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
     .analyze();
-  expect(results.violations.map((v) => `${v.id}: ${v.nodes[0]?.target.join(" ")}`)).toEqual([]);
+  expect(
+    results.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`),
+  ).toEqual([]);
 }
 
 /** Touch layouts give every control at least a 44 × 44 px target. */
@@ -119,13 +123,30 @@ for (const { name, viewport, touch } of VIEWPORTS) {
       await expect(page.locator(".preview-scale")).toBeHidden();
     });
 
-    test("has no accessibility violations", async ({ page }) => {
-      await expectNoViolations(page);
-      if (name !== "desktop") {
+    for (const theme of ["dark", "light"] as const) {
+      test(`has no accessibility violations in the ${theme} theme`, async ({ page }) => {
+        if (theme === "light") {
+          await sandbox.withToolbar(() => page.locator('button[title="Toggle Theme"]').click());
+          await expect(page.locator("body")).toHaveAttribute("data-theme", "light");
+        }
+        await expectNoViolations(page);
+        if (name === "desktop") return;
+
+        const tools = page.getByRole("button", { name: "More controls" });
+        await tools.click();
+        await expect(sandbox.toolsMenu).toBeVisible();
+        await expectNoViolations(page);
+        await tools.click();
+        await expect(sandbox.toolsMenu).toBeHidden();
+
+        if (name === "phone") {
+          await sandbox.openSettings();
+          await expectNoViolations(page);
+        }
         await sandbox.openWidgetList();
         await expectNoViolations(page);
-      }
-    });
+      });
+    }
 
     if (name !== "desktop") {
       test("closes the widget list with Escape and returns focus", async ({ page }) => {
