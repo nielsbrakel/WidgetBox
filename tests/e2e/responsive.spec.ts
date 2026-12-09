@@ -105,6 +105,8 @@ for (const { name, viewport, touch } of VIEWPORTS) {
       await sandbox.setPreviewPreset("L");
       const frame = page.locator(".device-frame");
       await expect(frame).toHaveCSS("width", "720px");
+      // The scale applies at once, so the width does too (no 0.3 s width animation out of step).
+      await expect(frame).toHaveCSS("transition-property", "none");
       const box = await frame.boundingBox();
       const preview = await page.locator(".preview-content").boundingBox();
       expect(box && preview).toBeTruthy();

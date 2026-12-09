@@ -25,15 +25,16 @@ const PreviewStage = forwardRef(function PreviewStage(
   const [room, setRoom] = useState(0);
   const [frameHeight, setFrameHeight] = useState(0);
 
-  // A transform changes neither measurement, so scaling does not feed back into itself.
+  // A transform changes neither measurement, so scaling does not feed back into itself. The
+  // room is the content box (inside the padding); the frame's height includes its border.
   useEffect(() => {
     const content = contentRef.current;
     const frame = frameRef.current;
-    const observer = new ResizeObserver(() => {
-      const style = getComputedStyle(content);
-      const padding = parseFloat(style.paddingLeft) + parseFloat(style.paddingRight);
-      setRoom(content.clientWidth - padding);
-      setFrameHeight(frame.offsetHeight);
+    const observer = new ResizeObserver((entries) => {
+      for (const entry of entries) {
+        if (entry.target === content) setRoom(entry.contentBoxSize[0].inlineSize);
+        else setFrameHeight(entry.borderBoxSize[0].blockSize);
+      }
     });
     observer.observe(content);
     observer.observe(frame);
@@ -56,7 +57,10 @@ const PreviewStage = forwardRef(function PreviewStage(
             className="device-frame"
             style={{
               width: `${previewWidth}px`,
-              ...(scaled ? { transform: `scale(${scale})`, transformOrigin: "0 0" } : {}),
+              // The scale changes at once, so the width must too, or the two run out of step.
+              ...(scaled
+                ? { transform: `scale(${scale})`, transformOrigin: "0 0", transition: "none" }
+                : {}),
             }}
           >
             <div
