@@ -16,6 +16,7 @@ beforeEach(() => {
   root = mkdtempSync(path.join(tmpdir(), "check-bundles-"));
   write(`${CLOCKS}/app.json`);
   write(`${LAYOUT}/app.json`);
+  write("apps/sandbox/package.json");
   mkdirSync(path.join(root, "scripts"));
   writeFileSync(
     path.join(root, "scripts/bundle-budgets.json"),
@@ -71,7 +72,7 @@ describe("REQ-REL-004 check-bundles command", () => {
     return { code, lines };
   };
 
-  it("builds every app, each against its own budget or the default", () => {
+  it("builds every Homey app, not the sandbox, each against its own budget or the default", () => {
     expect(run([], [["app.js", 2 * 1024]])).toEqual({
       code: 1,
       lines: [
@@ -90,6 +91,22 @@ describe("REQ-REL-004 check-bundles command", () => {
     expect(run(["com.nielsvanbrakel.widgetbox-clocks"], [["app.js", 10]]).code).toBe(0);
   });
 
+  it("builds each app named, and only those", () => {
+    const built = [];
+    const files = buildWith([["app.js", 10]]);
+    const code = main(
+      root,
+      ["layout", "clocks"],
+      () => {},
+      (dir) => {
+        built.push(path.relative(root, dir));
+        files(dir);
+      },
+    );
+    expect(code).toBe(0);
+    expect(built).toEqual([CLOCKS, LAYOUT]);
+  });
+
   it("fails on a development file in the build", () => {
     expect(run(["clocks"], [["README.md", 10]])).toEqual({
       code: 1,
@@ -105,11 +122,11 @@ describe("REQ-REL-004 check-bundles command", () => {
     expect(() =>
       main(
         root,
-        ["clocks", "toaster"],
+        ["clocks", "toaster", "kettle"],
         () => {},
         (dir) => built.push(dir),
       ),
-    ).toThrow("Unknown app: toaster");
+    ).toThrow("Unknown app: toaster, kettle");
     expect(built).toEqual([]);
   });
 });
