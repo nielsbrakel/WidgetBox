@@ -189,7 +189,7 @@ for (const { name, viewport, touch } of VIEWPORTS) {
 
       test("moves focus into the settings and back to their toggle", async ({ page }) => {
         const toggle = page.locator('[aria-controls="settings-panel"]');
-        const heading = sandbox.settingsPanel.locator("#settings-panel-title");
+        const heading = sandbox.settingsPanel.getByRole("heading", { name: "Settings" });
         await toggle.click();
         await expect(heading).toBeFocused();
         await page.keyboard.press("Escape");

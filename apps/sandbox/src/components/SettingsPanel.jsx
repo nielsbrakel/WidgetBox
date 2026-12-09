@@ -36,7 +36,7 @@ export default function SettingsPanel({
       <div className="sidebar-header">
         <SettingsIcon />
         <h2 id="settings-panel-title" className="panel-title" ref={headingRef} tabIndex={-1}>
-          Configuration
+          Settings
         </h2>
         {onClose && (
           <button

@@ -13,6 +13,7 @@ export default function Sheet({ id, open, onClose, title, className = "", childr
     const dialog = ref.current;
     if (open && !dialog.open) {
       dialog.showModal();
+      // The content marks what should have focus (WidgetList: the current widget).
       dialog.querySelector("[data-autofocus]")?.focus();
     } else if (!open && dialog.open) {
       dialog.close();

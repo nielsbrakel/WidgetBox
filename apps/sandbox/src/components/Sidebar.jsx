@@ -30,6 +30,7 @@ export function WidgetList({ groupedWidgets, selectedWidget, onSelectWidget }) {
                 key={w.id}
                 className={`widget-item ${active ? "active" : ""}`}
                 aria-current={active ? "true" : undefined}
+                // Sheet.jsx focuses the [data-autofocus] element when it opens.
                 data-autofocus={active ? "" : undefined}
                 onClick={() => onSelectWidget(w)}
               >
