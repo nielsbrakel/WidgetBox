@@ -222,7 +222,9 @@
       const drops = [];
       for (const d of tank.drops) {
         drops.push(d);
-        if (!this.dropSeen.has(d.id)) this.dropSeen.set(d.id, switching ? 0 : this.t);
+        // Coins already in a tank when it opens lie on the sand; only new ones fall in. (The
+        // scene clock starts at 0, so "seen at 0" would make them fall on the first open.)
+        if (!this.dropSeen.has(d.id)) this.dropSeen.set(d.id, switching ? -Infinity : this.t);
       }
       this.drops = drops;
       this.algae = tank.algae.slice();

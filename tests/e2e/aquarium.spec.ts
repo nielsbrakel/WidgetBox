@@ -64,6 +64,17 @@ test.describe("Aquarium widget", () => {
     await expect.poll(() => aq.state((g) => g.save.daily.goals.length)).toBe(3);
   });
 
+  test("shows the coins already in the tank lying on the sand when it opens", async ({ page }) => {
+    // A stopped clock: the tank gets no animation frame, so this is the first picture.
+    await page.clock.install({ time: new Date("2026-10-02T10:00:00") });
+    await page.clock.pauseAt(new Date("2026-10-02T10:00:01"));
+    await aq.open();
+    const landed = await aq.state((g) =>
+      g.scene.drops.map((d: unknown) => g.scene.dropPos(d).y > g.scene.sandY),
+    );
+    expect(landed).toEqual([true]);
+  });
+
   test("sends queued taps to the widget api", async () => {
     await aq.open();
     await aq.closeWelcome();
