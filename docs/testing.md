@@ -62,27 +62,31 @@ A test proves a requirement by naming its id from [requirements.md](requirements
 
 `tests/repo/requirements.test.js` reads both from the source text and fails when an Active
 requirement has no test, a test names an unknown or Planned id, or a Manual requirement does not
-say how to check it. A skipped, todo or fixme test names nothing, and a test file may not skip,
-focus (`.only`) or mark a test fixme at all. A new requirement gets the next free number in its
-group and stays Planned until a test names it.
+say how to check it. A skipped, todo or fixme test names nothing, and no test file may call
+`describe`, `it` or `test` with `.skip(`, `.only(` or `.fixme(`, also not `test.skip(condition)`
+inside a test. The scan reads the source text, so `skipIf`/`runIf` (which run where their
+condition allows) and a call through another name pass it; don't use them to hold a test back.
+A new requirement gets the next free number in its group and stays Planned until a test names it.
 
 ## Quality gates
 
-| Gate              | Where                                               | What it catches                                                                          |
-| ----------------- | --------------------------------------------------- | ---------------------------------------------------------------------------------------- |
-| TypeScript        | `pnpm typecheck` (in `check:static`)                | strict types in the Playwright tests; JSDoc and null checks in the logic modules (D-024) |
-| Biome, knip       | `pnpm check:static`, pre-commit                     | lint, format (also inline widget scripts), undeclared globals, dead code                 |
-| Prettier          | `pnpm format:check` (in `check:static`), pre-commit | Markdown and YAML formatting (D-027)                                                     |
-| Vitest            | `pnpm test:coverage`                                | modules, widget pages in jsdom, repo-wide checks (`tests/repo`)                          |
-| Homey CLI         | `pnpm validate`                                     | manifest errors; CI also fails when `app.json` drifts from compose                       |
-| Bundle check      | `pnpm test:bundle`                                  | dev files in a build, size over budget                                                   |
-| Kit drift         | `pnpm kit:check`                                    | edited or stale vendored copies                                                          |
-| Playwright        | `pnpm test:e2e`                                     | widgets in the sandbox, light and dark, accessibility                                    |
-| Workflow lint     | CI                                                  | actionlint, zizmor                                                                       |
-| Stryker           | `pnpm mutation`, `mutation.yml` on `main`           | tests that run code without checking it; fails below a 90 % score (D-035)                |
-| Dependency audit  | nightly                                             | known advisories in every dependency, development tools included (D-026)                 |
-| CodeQL, gitleaks  | `security.yml` (`security-ok`)                      | JavaScript and workflow security flaws, secrets in the git history (D-026)               |
-| OpenSSF Scorecard | `scorecard.yml`, weekly                             | supply-chain practices of the repository (D-026)                                         |
+| Gate              | Where                                               | What it catches                                                                                 |
+| ----------------- | --------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| TypeScript        | `pnpm typecheck` (in `check:static`)                | strict types in the Playwright tests; JSDoc and null checks in the logic modules (D-024)        |
+| Biome, knip       | `pnpm check:static`, pre-commit                     | lint, format (also inline widget scripts), undeclared globals, dead code                        |
+| Prettier          | `pnpm format:check` (in `check:static`), pre-commit | Markdown and YAML formatting (D-027)                                                            |
+| Vitest            | `pnpm test:coverage`                                | modules, widget pages in jsdom, repo-wide checks (`tests/repo`)                                 |
+| Homey CLI         | `pnpm validate`                                     | manifest errors; CI also fails when `app.json` drifts from compose                              |
+| Bundle check      | `pnpm test:bundle`                                  | dev files in a build, size over budget                                                          |
+| Kit drift         | `pnpm kit:check`                                    | edited or stale vendored copies                                                                 |
+| Playwright        | `pnpm test:e2e`                                     | widgets in the sandbox, light and dark, accessibility                                           |
+| Workflow lint     | CI                                                  | actionlint, zizmor                                                                              |
+| Commit messages   | `commit-msg` hook, CI (`commitlint`)                | messages that are not Conventional Commits with an app or area scope                            |
+| Dependency review | CI, pull requests (`dependency-review`)             | a pull request that adds a dependency with a moderate or worse advisory, or an unlisted licence |
+| Stryker           | `pnpm mutation`, `mutation.yml` on `main`           | tests that run code without checking it; fails below a 90 % score (D-035)                       |
+| Dependency audit  | nightly                                             | known advisories in every dependency, development tools included (D-026)                        |
+| CodeQL, gitleaks  | `security.yml` (`security-ok`)                      | JavaScript and workflow security flaws, secrets in the git history (D-026)                      |
+| OpenSSF Scorecard | `scorecard.yml`, weekly                             | supply-chain practices of the repository (D-026)                                                |
 
 ## Release checklist
 
