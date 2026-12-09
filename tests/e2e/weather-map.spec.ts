@@ -63,6 +63,8 @@ test.describe("Weather map", { tag: ["@REQ-WTH-001", "@REQ-WTH-010", "@REQ-WTH-0
   test("locks the map behind a visible hint until tapped", async () => {
     const shield = map.iframe.locator("#shield");
     await expect(shield).toBeVisible();
+    // The loading notice gives way to the map.
+    await expect(map.iframe.locator("#notice")).toBeHidden();
     await expect(shield).toContainText("Tap to interact");
     await shield.click();
     await expect(shield).toBeHidden();

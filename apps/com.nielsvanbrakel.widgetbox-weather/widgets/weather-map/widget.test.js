@@ -26,6 +26,7 @@ describe("REQ-WTH-001 REQ-WTH-010 REQ-WTH-012 REQ-PLAT-015 weather-map widget", 
     expect(url.searchParams.get("zoom")).toBe("5");
     expect(url.searchParams.get("overlay")).toBe("wind");
     expect(url.toString()).not.toContain("undefined");
+    expect(document.getElementById("notice").hidden).toBe(true);
   });
 
   it("uses and validates the configured settings", async () => {
