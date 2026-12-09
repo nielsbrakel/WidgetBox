@@ -116,7 +116,7 @@ describe("loadConfig", () => {
 
 describe("shortName", () => {
   it.each([
-    ["com.example.aquarium", [], "aquarium"],
+    ["com.example.pond", [], "pond"],
     ["com.example.widgets-clocks", ["widgets-"], "clocks"],
     ["com.example.widgets-clocks", [], "widgets-clocks"],
     ["com.example.other-clocks", ["widgets-", "other-"], "clocks"],

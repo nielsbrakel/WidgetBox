@@ -6,10 +6,12 @@
   "license": "MIT",
   "type": "module",
   "exports": {
-    ".": "./src/index.js"
+    ".": "./src/index.js",
+    "./short-name": "./src/short-name.js"
   },
   "files": [
-    "src/index.js"
+    "src/index.js",
+    "src/short-name.js"
   ],
   "engines": {
     "node": ">=22"

@@ -48,7 +48,9 @@ describe("REQ-SBX-001 the sandbox's Vite plugin", () => {
     expect(plugin.load("react")).toBeUndefined();
     expect(load(REGISTRY)).toMatch(/^export default \[\{"id":"clock","app":"com.a"/);
     expect(load(PLUGINS)).toContain(`"com.b": p0`);
-    expect(load(CONFIG)).toBe('export default {"languages":["en"],"defaultWidget":"clock"};');
+    expect(load(CONFIG)).toBe(
+      'export default {"languages":["en"],"stripPrefixes":[],"defaultWidget":"clock"};',
+    );
   });
 
   it("points the registry at the static copies for a static build", () => {

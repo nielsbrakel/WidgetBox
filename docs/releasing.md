@@ -10,7 +10,7 @@ one-time setup; publishing always waits for the owner's approval.
 2. **Merging to `main`** runs [release.yml](../.github/workflows/release.yml). It opens or updates
    a pull request called **Release: version apps** that bumps each changed app's version and
    writes its store changelog into `.homeychangelog.json` (`pnpm release:version`, which runs
-   `changeset version` and then `scripts/sync-homey-versions.mjs`).
+   `changeset version` and then `widget-release sync-versions`).
 3. **Merging the version pull request** tags each bumped app
    (`com.nielsvanbrakel.widgetbox-clocks@0.2.0`), creates a GitHub release, validates the app and
    then waits in the **homey-app-store** environment for your approval.

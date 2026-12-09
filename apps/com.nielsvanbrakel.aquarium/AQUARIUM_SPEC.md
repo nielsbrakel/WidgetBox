@@ -65,7 +65,7 @@ widgets/aquarium/
 
 **Settings.** `dayNight`: auto (follows the Homey clock), day or night. `motion`: smooth or battery. Resetting the game is in the in-game Help pages (two taps to confirm), not in widget settings.
 
-**Debugging.** `window.__aquarium` is the running `Game`. The sandbox runs the real engine against `localStorage` with named scenarios (`apps/sandbox/src/lib/mocks/aquariumMocks.js`).
+**Debugging.** `window.__aquarium` is the running `Game`. The sandbox runs the real engine against `localStorage` with named scenarios (`sandbox/aquarium-mocks.js` and `sandbox/aquarium-scenarios.js`).
 
 ## 4. Save model (`SAVE_VERSION = 2`)
 

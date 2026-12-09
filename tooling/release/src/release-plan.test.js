@@ -29,7 +29,7 @@ describe("REQ-REL-002 planRelease after a version merge", () => {
       { name: "com.example.widgets-clocks", version: "0.2.0" },
       { name: "com.example.widgets-weather", version: "0.1.0" },
     ];
-    expect(planRelease({ ...family, apps, published, hold: " Weather , aquarium" })).toEqual([
+    expect(planRelease({ ...family, apps, published, hold: " Weather , pond" })).toEqual([
       { id: "com.example.widgets-clocks", short: "clocks", version: "0.2.0" },
     ]);
   });
@@ -53,9 +53,9 @@ describe("REQ-REL-002 planRelease for a manual run", () => {
   });
 
   it("uses the bare name for apps outside the widget family", () => {
-    const withAquarium = [...apps, { id: "com.example.aquarium", version: "2.0.0" }];
-    expect(planRelease({ ...family, apps: withAquarium, dispatchApp: "aquarium" })).toEqual([
-      { id: "com.example.aquarium", short: "aquarium", version: "2.0.0" },
+    const withPond = [...apps, { id: "com.example.pond", version: "2.0.0" }];
+    expect(planRelease({ ...family, apps: withPond, dispatchApp: "pond" })).toEqual([
+      { id: "com.example.pond", short: "pond", version: "2.0.0" },
     ]);
   });
 
@@ -73,7 +73,7 @@ describe("release-plan main", () => {
   write("homey-widgets.config.json", { stripPrefixes: ["widgets-"] });
   for (const [id, version] of [
     ["com.example.widgets-layout", "0.1.1"],
-    ["com.example.aquarium", "2.0.0"],
+    ["com.example.pond", "2.0.0"],
   ]) {
     write(`apps/${id}/app.json`, { id });
     write(`apps/${id}/package.json`, { name: id, version });
@@ -88,9 +88,9 @@ describe("release-plan main", () => {
   });
 
   it("plans the tagged apps after a version merge", () => {
-    const published = JSON.stringify([{ name: "com.example.aquarium", version: "2.0.0" }]);
+    const published = JSON.stringify([{ name: "com.example.pond", version: "2.0.0" }]);
     expect(main(root, { PUBLISHED: published })).toBe(
-      'apps=[{"id":"com.example.aquarium","short":"aquarium","version":"2.0.0"}]',
+      'apps=[{"id":"com.example.pond","short":"pond","version":"2.0.0"}]',
     );
   });
 

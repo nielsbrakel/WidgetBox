@@ -1,7 +1,7 @@
 /**
- * WidgetKit: small helpers every WidgetBox widget page needs (docs/decisions.md D-014).
+ * WidgetKit: small helpers every Homey widget page needs (@homey-widgets/kit).
  *
- * This file is the source. `pnpm kit:sync` copies it into `widgets/<id>/public/vendor/` of every
+ * This file is the source. `widget-kit sync` copies it into `widgets/<id>/public/vendor/` of every
  * widget that loads `vendor/widget-kit.js`, so each Homey app stays self-contained. In a widget
  * page it defines the global `WidgetKit`; in Node (tests) it is a CommonJS module.
  */

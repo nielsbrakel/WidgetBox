@@ -28,7 +28,7 @@ export default {
     // interface shows is decided in views.js and icons.js, and where things stand in the tank in
     // scene-geometry.js, which are mutated.
     "!apps/com.nielsvanbrakel.aquarium/widgets/aquarium/public/{art*,scene,ui,main}.js",
-    // The aquarium's debug saves: sandbox fixtures, loaded one by one in aquariumMocks.test.js.
+    // The aquarium's debug saves: sandbox fixtures, loaded one by one in aquarium-mocks.test.js.
     "!apps/com.nielsvanbrakel.aquarium/sandbox/aquarium-scenarios.js",
   ],
   // Mutants in module-level data (word clock grids, constant tables) can't be traced to a test, so

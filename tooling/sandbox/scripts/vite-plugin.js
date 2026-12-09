@@ -48,8 +48,8 @@ export function widgetSandbox({ root, isStatic = false }) {
       }
       if (id === `\0${PLUGINS}`) return pluginsModule(pluginFiles(appsDir));
       if (id === `\0${CONFIG}`) {
-        const { languages, sandbox } = config;
-        return `export default ${JSON.stringify({ languages, ...sandbox })};`;
+        const { languages, stripPrefixes, sandbox } = config;
+        return `export default ${JSON.stringify({ languages, stripPrefixes, ...sandbox })};`;
       }
       return undefined;
     },

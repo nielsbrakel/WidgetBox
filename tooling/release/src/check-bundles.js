@@ -2,7 +2,7 @@
 // no development files, and each app within its size budget (`bundleBudgetsKb` in
 // homey-widgets.config.json).
 // Usage: widget-release check-bundles [app-id or short name ...], e.g. "clocks" or
-// "com.example.aquarium"; no arguments checks every app.
+// "com.example.pond"; no arguments checks every app.
 import { execFileSync } from "node:child_process";
 import { readdirSync, statSync } from "node:fs";
 import path from "node:path";

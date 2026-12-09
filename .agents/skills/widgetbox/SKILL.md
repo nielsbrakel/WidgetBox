@@ -33,7 +33,7 @@ Done when `pnpm check` and `pnpm test:e2e` pass and every file below exists or i
    names the requirement ids they prove.
 4. `locales/en.json` and `nl.json` under `widgets.<id>`.
 5. `preview-light.png` and `preview-dark.png` (1024×1024).
-6. Requirement rows in `docs/requirements.md`, a scenario in `apps/sandbox/src/lib/scenarios.js`
+6. Requirement rows in `docs/requirements.md`, a scenario in the app's `sandbox/index.js`
    if the widget loads data, a spec or page object in `tests/e2e`, `tests/pages`.
 7. The app's `README.txt` and `README.nl.txt` if the widget changes what the app is about, the
    apps table in `README.md`, and a changeset (`pnpm changeset`) with an `en:` and an `nl:` line.

@@ -1,3 +1,5 @@
+import sandboxConfig from "virtual:widget-sandbox/config";
+import { shortName } from "@homey-widgets/workspace/short-name";
 import { CubeIcon } from "./Icons";
 
 /** The widget list column on a desktop. */
@@ -19,9 +21,7 @@ export function WidgetList({ groupedWidgets, selectedWidget, onSelectWidget }) {
     <div className="widget-list">
       {Object.entries(groupedWidgets).map(([appId, widgets]) => (
         <div key={appId} className="widget-group">
-          <div className="widget-group-label">
-            {appId.split(".").pop().replace("widgetbox-", "")}
-          </div>
+          <div className="widget-group-label">{shortName(appId, sandboxConfig.stripPrefixes)}</div>
           {widgets.map((w) => {
             const active = selectedWidget?.id === w.id;
             return (

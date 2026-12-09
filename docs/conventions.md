@@ -38,7 +38,7 @@ in:
 
 Load it with `<script src="<id>.js">` after `vendor/widget-kit.js`, and declare its global for
 that page in a `biome.json` override. A helper three or more widgets need goes into
-`packages/widget-kit` and reaches the widgets with `pnpm kit:sync` (D-014); never edit a
+`tooling/kit` and reaches the widgets with `pnpm kit:sync` (D-014); never edit a
 `vendor/` copy. A helper two widgets share stays a copy in each. The aquarium follows the same
 split with views per panel (D-031).
 
@@ -81,7 +81,7 @@ const COLORS = new Map([
 ]);
 ```
 
-The fallbacks are the values of the sandbox's Homey palette (`apps/sandbox/src/lib/homeyStyles.js`),
+The fallbacks are the values of the sandbox's Homey palette (`tooling/sandbox/src/lib/homeyStyles.js`),
 so a widget looks the same in the sandbox and on a Homey; a new fallback is taken from there.
 Homey has no purple variable, so purple always uses its fallback. For a line or a border,
 `default` is a mono step such as `var(--homey-color-mono-300, #b3b3b3)`, which flips with the

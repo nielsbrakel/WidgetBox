@@ -163,8 +163,8 @@ describe("REQ-SBX-002 REQ-SBX-003 MockHomey", () => {
 
     it("remembers the last popup URL for the tests", async () => {
       const homey = create();
-      await homey.popup("https://www.buienradar.nl");
-      expect(homey.lastPopupUrl).toBe("https://www.buienradar.nl");
+      await homey.popup("https://example.com/radar");
+      expect(homey.lastPopupUrl).toBe("https://example.com/radar");
     });
   });
 
