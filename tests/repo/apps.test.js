@@ -243,7 +243,7 @@ describe("Widgets: API", () => {
   });
 });
 
-describe("REQ-REL-004 Repository", () => {
+describe("Repository", () => {
   it("the CI Playwright container matches @playwright/test", () => {
     const ci = readFileSync(path.join(ROOT, ".github/workflows/ci.yml"), "utf8");
     const pkg = readJson(path.join(ROOT, "package.json"));
@@ -283,7 +283,6 @@ describe("REQ-REL-004 Repository", () => {
     expect(release).not.toMatch(/widgetbox-\$/);
     expect(release).toMatch(/working-directory: apps\/\$\{\{ matrix\.app\.id \}\}/);
     expect(release).toContain('pnpm --filter "./apps/$APP_ID"');
-    expect(release).toContain('node scripts/check-bundles.mjs "$APP_ID"');
 
     const options = release
       .match(/options: \[([^\]]*)\]/)[1]
@@ -295,5 +294,20 @@ describe("REQ-REL-004 Repository", () => {
       const [entry] = planRelease({ apps: all, dispatchApp: option });
       expect(existsSync(path.join(ROOT, "apps", entry.id, "app.json")), entry.id).toBe(true);
     }
+  });
+});
+
+// scripts/check-bundles.test.js proves what the bundle check refuses; this proves a release runs it.
+describe("REQ-REL-004 the release checks each app's bundle", () => {
+  it("runs the bundle check for every planned app, and publishes only when it passed", () => {
+    const release = readFileSync(path.join(ROOT, ".github/workflows/release.yml"), "utf8");
+    const job = (name) =>
+      release.match(new RegExp(`^ {2}${name}:$[\\s\\S]*?(?=^ {2}[\\w-]+:$|(?![\\s\\S]))`, "m"))[0];
+    const validate = job("validate");
+    expect(validate).toMatch(/app: \$\{\{ fromJSON\(needs\.plan\.outputs\.apps\) \}\}/);
+    expect(validate).toContain('node scripts/check-bundles.mjs "$APP_ID"');
+    const publish = job("publish");
+    expect(publish).toMatch(/needs: \[[^\]]*\bvalidate\b[^\]]*\]/);
+    expect(publish).toContain("needs.validate.result == 'success'");
   });
 });

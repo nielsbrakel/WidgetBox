@@ -30,8 +30,8 @@ export default {
     // interface shows is decided in views.js and icons.js, and where things stand in the tank in
     // scene-geometry.js, which are mutated.
     "!apps/com.nielsvanbrakel.aquarium/widgets/aquarium/public/{art*,scene,ui,main}.js",
-    // Git hook installer and bundle check: no unit tests, run in CI as they are.
-    "!scripts/{check-bundles,install-hooks}.mjs",
+    // Git hook installer: no unit tests, run as it is by `pnpm install`.
+    "!scripts/install-hooks.mjs",
     // Command-line shells around apps/sandbox/scripts/registry.js: they write files and run Vite.
     "!apps/sandbox/scripts/{build-static,generate-registry}.js",
     // The aquarium's debug saves: sandbox fixtures, loaded one by one in aquariumMocks.test.js.

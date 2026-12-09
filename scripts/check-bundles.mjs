@@ -8,10 +8,6 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { shortName } from "./release-plan.mjs";
 
-const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const APPS = path.join(ROOT, "apps");
-const BUDGETS = JSON.parse(readFileSync(path.join(ROOT, "scripts/bundle-budgets.json"), "utf8"));
-
 // `homey app build` adds its own node_modules/homey stub (the SDK entry point); anything else in
 // node_modules would be a runtime dependency, which apps must not have.
 const FORBIDDEN = [
@@ -21,42 +17,67 @@ const FORBIDDEN = [
   /^node_modules\/(?!homey\/)/,
 ];
 
+/** @param {string} dir @param {string} [base] @returns {string[]} */
 const walk = (dir, base = dir) =>
   readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
     const full = path.join(dir, entry.name);
     return entry.isDirectory() ? walk(full, base) : [path.relative(base, full)];
   });
 
-const only = process.argv.slice(2);
-const all = readdirSync(APPS).filter((name) => name.startsWith("com."));
-const unknown = only.filter((arg) => !all.some((id) => arg === id || arg === shortName(id)));
-if (unknown.length) throw new Error(`Unknown app: ${unknown.join(", ")}`);
-const apps = all.filter(
-  (id) => only.length === 0 || only.some((arg) => arg === id || arg === shortName(id)),
-);
-
-let failed = false;
-for (const app of apps) {
-  const dir = path.join(APPS, app);
-  execFileSync("pnpm", ["exec", "homey", "app", "build"], {
-    cwd: dir,
-    stdio: "ignore",
-    env: { ...process.env, HOMEY_SKIP_STARTUP_NOTIFIERS: "1" },
-  });
-  const buildDir = path.join(dir, ".homeybuild");
+/**
+ * What is wrong with a built app: development files in it, or more KB than its budget.
+ * @param {string} buildDir the app's `.homeybuild` folder
+ * @param {number} budgetKb
+ */
+export const checkBuild = (buildDir, budgetKb) => {
   const files = walk(buildDir);
   const bytes = files.reduce((sum, file) => sum + statSync(path.join(buildDir, file)).size, 0);
   const kb = Math.round(bytes / 1024);
-  const budget = BUDGETS.appKb[app] ?? BUDGETS.appKb.default;
-
   const problems = files
     .filter((file) => FORBIDDEN.some((pattern) => pattern.test(file)))
     .map((file) => `ships a development file: ${file}`);
-  if (kb > budget) problems.push(`bundle is ${kb} KB, budget ${budget} KB`);
+  if (kb > budgetKb) problems.push(`bundle is ${kb} KB, budget ${budgetKb} KB`);
+  return { files: files.length, kb, problems };
+};
 
-  console.log(`${problems.length ? "✗" : "✓"} ${app}: ${files.length} files, ${kb} KB`);
-  for (const problem of problems) console.log(`    ${problem}`);
-  failed ||= problems.length > 0;
+/** @param {string} appDir */
+const homeyBuild = (appDir) =>
+  execFileSync("pnpm", ["exec", "homey", "app", "build"], {
+    cwd: appDir,
+    stdio: "ignore",
+    env: { ...process.env, HOMEY_SKIP_STARTUP_NOTIFIERS: "1" },
+  });
+
+/**
+ * Builds the chosen apps (all when `args` is empty), logs a line per app and returns the exit code.
+ * @param {string} root the repository
+ * @param {string[]} args app ids or short names
+ * @param {(line: string) => void} log
+ * @param {(appDir: string) => unknown} [build] fills the app's `.homeybuild` folder
+ */
+export const main = (root, args, log, build = homeyBuild) => {
+  const appsDir = path.join(root, "apps");
+  const budgets = JSON.parse(readFileSync(path.join(root, "scripts/bundle-budgets.json"), "utf8"));
+  const all = readdirSync(appsDir).filter((name) => name.startsWith("com."));
+  const matches = (/** @type {string} */ arg, /** @type {string} */ id) =>
+    arg === id || arg === shortName(id);
+  const unknown = args.filter((arg) => !all.some((id) => matches(arg, id)));
+  if (unknown.length) throw new Error(`Unknown app: ${unknown.join(", ")}`);
+
+  let failed = false;
+  for (const app of all.filter((id) => args.length === 0 || args.some((arg) => matches(arg, id)))) {
+    const dir = path.join(appsDir, app);
+    build(dir);
+    const budget = budgets.appKb[app] ?? budgets.appKb.default;
+    const { files, kb, problems } = checkBuild(path.join(dir, ".homeybuild"), budget);
+    log(`${problems.length ? "✗" : "✓"} ${app}: ${files} files, ${kb} KB`);
+    for (const problem of problems) log(`    ${problem}`);
+    failed ||= problems.length > 0;
+  }
+  return failed ? 1 : 0;
+};
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+  process.exitCode = main(root, process.argv.slice(2), console.log);
 }
-
-process.exitCode = failed ? 1 : 0;

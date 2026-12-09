@@ -41,7 +41,6 @@ export default defineConfig({
         "apps/com.nielsvanbrakel.aquarium/widgets/aquarium/public/main.js", // Homey wiring
         // Command-line shells around the tested registry.js: they write files and run Vite.
         "apps/sandbox/scripts/{build-static,generate-registry}.js",
-        "scripts/check-bundles.mjs",
         "scripts/install-hooks.mjs",
       ],
       reporter: ["text-summary", "html"],
