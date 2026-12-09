@@ -108,3 +108,27 @@ export const CubeIcon = () => (
     <line x1="12" y1="22.08" x2="12" y2="12"></line>
   </svg>
 );
+
+export const MoreIcon = () => (
+  <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+    <circle cx="5" cy="12" r="2"></circle>
+    <circle cx="12" cy="12" r="2"></circle>
+    <circle cx="19" cy="12" r="2"></circle>
+  </svg>
+);
+
+export const CloseIcon = () => (
+  <svg
+    aria-hidden="true"
+    width="20"
+    height="20"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2"
+    strokeLinecap="round"
+  >
+    <line x1="6" y1="6" x2="18" y2="18"></line>
+    <line x1="18" y1="6" x2="6" y2="18"></line>
+  </svg>
+);

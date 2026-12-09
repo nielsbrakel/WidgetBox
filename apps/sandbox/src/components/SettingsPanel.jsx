@@ -1,6 +1,10 @@
 import { SCENARIOS } from "../lib/scenarios";
-import { BugIcon, SettingsIcon } from "./Icons";
+import { BugIcon, CloseIcon, SettingsIcon } from "./Icons";
 
+/**
+ * The widget's settings. A column on tablet and desktop; on a phone a panel docked above the
+ * bottom bar (`onClose` given) that leaves the preview in view while a setting changes.
+ */
 export default function SettingsPanel({
   selectedWidget,
   settingsValues,
@@ -8,14 +12,34 @@ export default function SettingsPanel({
   activeScenario,
   onSetScenario,
   onReload,
+  hidden,
+  onClose,
 }) {
   const hasScenarios = selectedWidget && SCENARIOS[selectedWidget.id];
 
   return (
-    <div className="settings-panel">
+    <section
+      id="settings-panel"
+      className="settings-panel"
+      aria-labelledby="settings-panel-title"
+      hidden={hidden}
+      onKeyDown={onClose ? (event) => event.key === "Escape" && onClose() : undefined}
+    >
       <div className="sidebar-header">
         <SettingsIcon />
-        <span>Configuration</span>
+        <h2 id="settings-panel-title" className="panel-title">
+          Configuration
+        </h2>
+        {onClose && (
+          <button
+            type="button"
+            className="toolbar-btn panel-close"
+            onClick={onClose}
+            aria-label="Close settings"
+          >
+            <CloseIcon />
+          </button>
+        )}
       </div>
 
       <div className="settings-content">
@@ -152,6 +176,6 @@ export default function SettingsPanel({
           <div className="empty-state">No settings available</div>
         )}
       </div>
-    </div>
+    </section>
   );
 }

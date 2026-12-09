@@ -1,5 +1,12 @@
 import { expect, type FrameLocator, type Locator, type Page } from "@playwright/test";
 
+type Breakpoint = "phone" | "tablet" | "desktop";
+
+/**
+ * The sandbox editor at any viewport. On a desktop every control is on screen; on a tablet the
+ * widget list is a drawer, and on a phone the settings and the toolbar fold away too. The
+ * helpers open whatever holds the control they need, so a spec reads the same at every size.
+ */
 export class SandboxPage {
   readonly page: Page;
   readonly iframe: FrameLocator;
@@ -13,19 +20,79 @@ export class SandboxPage {
     await this.page.goto("/");
   }
 
+  /** The layout the sandbox chose for the current viewport (see apps/sandbox/src/lib/layout.js). */
+  async breakpoint(): Promise<Breakpoint> {
+    const app = this.page.locator(".app-container");
+    await expect(app).toHaveClass(/layout-/);
+    const match = (await app.getAttribute("class"))?.match(/layout-(phone|tablet|desktop)/);
+    return (match?.[1] ?? "desktop") as Breakpoint;
+  }
+
+  get widgetsSheet() {
+    return this.page.getByRole("dialog", { name: "Widgets" });
+  }
+  get settingsPanel() {
+    return this.page.locator("#settings-panel");
+  }
+  get toolsMenu() {
+    return this.page.locator("#toolbar-tools");
+  }
+
+  /** Shows the widget list: the sidebar on a desktop, otherwise the sheet or drawer. */
+  async openWidgetList() {
+    if ((await this.breakpoint()) === "desktop") return;
+    if (!(await this.widgetsSheet.isVisible())) {
+      await this.page.locator('[aria-controls="widgets-sheet"]').click();
+    }
+    await expect(this.widgetsSheet).toBeVisible();
+  }
+
+  /** Shows the settings, which only fold away on a phone. */
+  async openSettings() {
+    if ((await this.breakpoint()) !== "phone") return;
+    if (await this.settingsPanel.isHidden()) {
+      await this.page.locator('[aria-controls="settings-panel"]').click();
+    }
+    await expect(this.settingsPanel).toBeVisible();
+  }
+
+  /** Runs `action` with the toolbar's controls on screen, then folds them away again. */
+  async withToolbar(action: () => Promise<void>) {
+    const toggle = this.page.getByRole("button", { name: "More controls" });
+    const folded = (await this.breakpoint()) !== "desktop" && (await this.toolsMenu.isHidden());
+    if (folded) await toggle.click();
+    await expect(this.toolsMenu).toBeVisible();
+    await action();
+    if (folded) {
+      await toggle.click();
+      await expect(this.toolsMenu).toBeHidden();
+    }
+  }
+
   async selectWidget(name: string) {
-    await expect(this.page.locator(".sidebar")).toBeVisible();
+    await this.openWidgetList();
     await this.page.locator(".widget-item").getByText(name, { exact: true }).click();
     await expect(this.page.locator(".preview-toolbar")).toContainText(name);
   }
 
+  /** Picks a width preset (XS, S, M or L) in the toolbar. */
+  async setPreviewPreset(label: "XS" | "S" | "M" | "L") {
+    await this.withToolbar(async () => {
+      const button = this.toolsMenu.getByRole("button", { name: label, exact: true });
+      await button.click();
+      await expect(button).toHaveAttribute("aria-pressed", "true");
+    });
+  }
+
   async setSettingCheckbox(label: string, checked: boolean) {
+    await this.openSettings();
     const checkbox = this.settingControl(label, 'input[type="checkbox"]');
     await checkbox.setChecked(checked);
     await this.waitForSetting(checkbox, checked);
   }
 
   async setSettingInput(label: string | RegExp, value: string) {
+    await this.openSettings();
     const input = this.settingControl(label, "input");
     await input.fill(value);
     await this.waitForSetting(input, value);
@@ -35,6 +102,7 @@ export class SandboxPage {
     label: string,
     optionLabelOrValue: string | { label?: string; value?: string; index?: number },
   ) {
+    await this.openSettings();
     const select = this.settingControl(label, "select");
     // The debug scenario select reloads the widget instead of changing a setting.
     const id = await select.getAttribute("id");
@@ -67,7 +135,7 @@ export class SandboxPage {
   /** Reloads the widget page with the toolbar button and waits until it is ready again. */
   async reloadWidget() {
     await this.markWidget();
-    await this.page.locator('button[title="Reload Widget"]').click();
+    await this.withToolbar(() => this.page.locator('button[title="Reload Widget"]').click());
     await this.waitForWidgetReload();
   }
 

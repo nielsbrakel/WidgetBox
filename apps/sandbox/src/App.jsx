@@ -1,23 +1,31 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import BottomBar from "./components/BottomBar";
 import SettingsPanel from "./components/SettingsPanel";
-import Sidebar from "./components/Sidebar";
+import Sheet from "./components/Sheet";
+import Sidebar, { WidgetList } from "./components/Sidebar";
 import Toolbar from "./components/Toolbar";
 import WidgetPreview from "./components/WidgetPreview";
 import { setIframeTheme } from "./lib/homeyStyles";
 import MockHomey from "./lib/MockHomey";
 import { DEFAULT_SCENARIO } from "./lib/scenarios";
 import registry from "./registry.json";
+import useLayout from "./useLayout";
 import "./index.css";
 
 // Opened when the URL names no widget: light and quick to start, unlike the aquarium game.
 const DEFAULT_WIDGET_ID = "digital-clock";
 
 function App() {
+  const layout = useLayout();
+  const settingsToggleRef = useRef(null);
   const [selectedWidget, setSelectedWidget] = useState(null);
   const [mockHomeyInstance, setMockHomeyInstance] = useState(null);
   const iframeRef = useRef(null);
   const [widgetHeight, setWidgetHeight] = useState(160);
-  const [previewWidth, setPreviewWidth] = useState(480);
+  // A phone previews the Small preset, the width of a widget on a phone dashboard.
+  const [previewWidth, setPreviewWidth] = useState(() =>
+    layout.breakpoint === "phone" ? 360 : 480,
+  );
   const [settingsValues, setSettingsValues] = useState({});
   // Latest values for async callbacks (iframe load awaits the locale fetch).
   const settingsRef = useRef(settingsValues);
@@ -172,13 +180,39 @@ function App() {
     mockRef.current?.updateSettings({ ...newSettings });
   }, []);
 
+  const { breakpoint, panel, toggle: togglePanel, close: closePanel } = layout;
+  const isPhone = breakpoint === "phone";
+
+  const chooseWidget = useCallback(
+    (widget) => {
+      selectWidget(widget);
+      closePanel();
+    },
+    [selectWidget, closePanel],
+  );
+
+  const closeSettings = useCallback(() => {
+    closePanel();
+    settingsToggleRef.current?.focus();
+  }, [closePanel]);
+
+  const widgetListProps = { groupedWidgets, selectedWidget, onSelectWidget: chooseWidget };
+
   return (
-    <div className="app-container">
-      <Sidebar
-        groupedWidgets={groupedWidgets}
-        selectedWidget={selectedWidget}
-        onSelectWidget={selectWidget}
-      />
+    <div className={`app-container layout-${breakpoint}`}>
+      {breakpoint === "desktop" ? (
+        <Sidebar {...widgetListProps} />
+      ) : (
+        <Sheet
+          id="widgets-sheet"
+          className="widgets-sheet"
+          title="Widgets"
+          open={panel === "widgets"}
+          onClose={closePanel}
+        >
+          <WidgetList {...widgetListProps} />
+        </Sheet>
+      )}
 
       <div className="preview-area">
         <Toolbar
@@ -190,6 +224,11 @@ function App() {
           previewWidth={previewWidth}
           onSetPreviewWidth={setPreviewWidth}
           widgetName={selectedWidget?.name?.[language] ?? selectedWidget?.name?.en}
+          compact={breakpoint !== "desktop"}
+          showWidgetsToggle={breakpoint === "tablet"}
+          panel={panel}
+          onTogglePanel={togglePanel}
+          onClosePanel={closePanel}
         />
         <WidgetPreview
           ref={iframeRef}
@@ -208,7 +247,13 @@ function App() {
         activeScenario={activeScenario}
         onSetScenario={setActiveScenario}
         onReload={reloadWidget}
+        hidden={isPhone && panel !== "settings"}
+        onClose={isPhone ? closeSettings : undefined}
       />
+
+      {isPhone && (
+        <BottomBar panel={panel} onToggle={togglePanel} settingsToggleRef={settingsToggleRef} />
+      )}
     </div>
   );
 }

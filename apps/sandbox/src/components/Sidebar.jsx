@@ -1,32 +1,45 @@
 import { CubeIcon } from "./Icons";
 
-export default function Sidebar({ groupedWidgets, selectedWidget, onSelectWidget }) {
+/** The widget list column on a desktop. */
+export default function Sidebar(props) {
   return (
-    <div className="sidebar">
+    <nav className="sidebar" aria-label="Widgets">
       <div className="sidebar-header">
         <CubeIcon />
         <span>WidgetSandbox</span>
       </div>
-      <div className="widget-list">
-        {Object.entries(groupedWidgets).map(([appId, widgets]) => (
-          <div key={appId} className="widget-group">
-            <div className="widget-group-label">
-              {appId.split(".").pop().replace("widgetbox-", "")}
-            </div>
-            {widgets.map((w) => (
+      <WidgetList {...props} />
+    </nav>
+  );
+}
+
+/** Every widget, grouped by app; the desktop sidebar and the phone/tablet sheet both show it. */
+export function WidgetList({ groupedWidgets, selectedWidget, onSelectWidget }) {
+  return (
+    <div className="widget-list">
+      {Object.entries(groupedWidgets).map(([appId, widgets]) => (
+        <div key={appId} className="widget-group">
+          <div className="widget-group-label">
+            {appId.split(".").pop().replace("widgetbox-", "")}
+          </div>
+          {widgets.map((w) => {
+            const active = selectedWidget?.id === w.id;
+            return (
               <button
                 type="button"
                 key={w.id}
-                className={`widget-item ${selectedWidget?.id === w.id ? "active" : ""}`}
+                className={`widget-item ${active ? "active" : ""}`}
+                aria-current={active ? "true" : undefined}
+                data-autofocus={active ? "" : undefined}
                 onClick={() => onSelectWidget(w)}
               >
                 <span className="widget-name">{w.name?.en || w.id}</span>
                 <span className="widget-app">{w.id}</span>
               </button>
-            ))}
-          </div>
-        ))}
-      </div>
+            );
+          })}
+        </div>
+      ))}
     </div>
   );
 }

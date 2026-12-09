@@ -1,0 +1,200 @@
+import AxeBuilder from "@axe-core/playwright";
+import { expect, type Locator, type Page, test } from "@playwright/test";
+import { ClocksPage } from "../pages/ClocksPage";
+
+// The editor's core flows at a phone, a tablet and a desktop size. The rest of the suite runs
+// at the desktop size only; the page object's helpers open drawers where a layout needs them.
+const VIEWPORTS = [
+  { name: "phone", viewport: { width: 360, height: 740 }, touch: true },
+  { name: "tablet", viewport: { width: 820, height: 1180 }, touch: true },
+  { name: "desktop", viewport: { width: 1280, height: 800 }, touch: false },
+] as const;
+
+const WIDGET_FRAME = 'iframe[title="Widget Sandbox"]';
+
+/** The page never scrolls sideways. */
+async function expectNoHorizontalOverflow(page: Page) {
+  const { scrollWidth, clientWidth } = await page.evaluate(() => ({
+    scrollWidth: document.documentElement.scrollWidth,
+    clientWidth: document.documentElement.clientWidth,
+  }));
+  expect(scrollWidth).toBeLessThanOrEqual(clientWidth);
+}
+
+/** axe's WCAG 2.2 AA rules over the editor around the widget (the widget has its own spec). */
+async function expectNoViolations(page: Page) {
+  const results = await new AxeBuilder({ page })
+    .exclude(WIDGET_FRAME)
+    .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
+    .analyze();
+  expect(results.violations.map((v) => `${v.id}: ${v.nodes[0]?.target.join(" ")}`)).toEqual([]);
+}
+
+/** Touch layouts give every control at least a 44 × 44 px target. */
+async function expectTouchTargets(controls: Locator) {
+  for (const control of await controls.all()) {
+    const box = await control.boundingBox();
+    expect(box, await control.evaluate((el) => el.outerHTML.slice(0, 80))).not.toBeNull();
+    expect(box?.width).toBeGreaterThanOrEqual(44);
+    expect(box?.height).toBeGreaterThanOrEqual(44);
+  }
+}
+
+for (const { name, viewport, touch } of VIEWPORTS) {
+  test.describe(`Sandbox editor on a ${name}`, () => {
+    test.use({ viewport, hasTouch: touch, isMobile: touch });
+
+    let sandbox: ClocksPage;
+
+    test.beforeEach(async ({ page }) => {
+      sandbox = new ClocksPage(page);
+      await sandbox.goto();
+      await expect(page.locator(".preview-toolbar")).toContainText("Digital Clock");
+      await expect(sandbox.digitalTime).toBeVisible();
+    });
+
+    test("uses its own layout", async () => {
+      expect(await sandbox.breakpoint()).toBe(name);
+    });
+
+    test("reaches every control", async ({ page }) => {
+      await sandbox.withToolbar(async () => {
+        const controls = sandbox.toolsMenu.getByRole("button");
+        await expect(controls).toHaveCount(7); // four widths, language, theme, reload
+        // The chosen width stands out (its colour once came from a variable the page lacks).
+        await expect(sandbox.toolsMenu.locator('[aria-pressed="true"]')).not.toHaveCSS(
+          "background-color",
+          "rgba(0, 0, 0, 0)",
+        );
+        for (const control of await controls.all()) await expect(control).toBeInViewport();
+        if (touch) await expectTouchTargets(controls);
+        await expectNoHorizontalOverflow(page);
+      });
+
+      await sandbox.openSettings();
+      const settings = sandbox.settingsPanel.locator("input, select");
+      await expect(settings.first()).toBeInViewport();
+      if (touch) await expectTouchTargets(sandbox.settingsPanel.locator("select"));
+
+      await sandbox.openWidgetList();
+      const items = page.locator(".widget-item");
+      await expect(items.first()).toBeInViewport();
+      await expect(page.locator('.widget-item[aria-current="true"]')).toContainText(
+        "Digital Clock",
+      );
+      if (touch) await expectTouchTargets(items.first());
+      await expectNoHorizontalOverflow(page);
+    });
+
+    test("selects a widget, changes a setting and shows the change", async ({ page }) => {
+      await sandbox.selectWidget("Binary Clock");
+      await expect(sandbox.widgetsSheet).toBeHidden();
+      await expect(sandbox.binaryGroups).toHaveCount(3);
+
+      await sandbox.setSettingCheckbox("Show seconds", false);
+      await expect(sandbox.binaryGroups).toHaveCount(2);
+      await expect(page.locator(WIDGET_FRAME)).toBeInViewport();
+      await expectNoHorizontalOverflow(page);
+    });
+
+    test("scales a widget wider than the screen instead of clipping it", async ({ page }) => {
+      await sandbox.setPreviewPreset("L");
+      const frame = page.locator(".device-frame");
+      await expect(frame).toHaveCSS("width", "720px");
+      const box = await frame.boundingBox();
+      const preview = await page.locator(".preview-content").boundingBox();
+      expect(box && preview).toBeTruthy();
+      if (!box || !preview) return;
+      expect(box.x).toBeGreaterThanOrEqual(preview.x);
+      expect(box.x + box.width).toBeLessThanOrEqual(preview.x + preview.width);
+      if (name === "desktop") {
+        // 1280 px leaves 616 px beside the two columns: the L preset is shrunk to fit.
+        await expect(page.locator(".preview-scale")).toHaveText(/^720 px wide, shown at 8\d%$/);
+      } else {
+        await expect(page.locator(".preview-scale")).toContainText("720 px wide, shown at");
+      }
+      await expectNoHorizontalOverflow(page);
+
+      await sandbox.setPreviewPreset("XS");
+      await expect(page.locator(".preview-scale")).toBeHidden();
+    });
+
+    test("has no accessibility violations", async ({ page }) => {
+      await expectNoViolations(page);
+      if (name !== "desktop") {
+        await sandbox.openWidgetList();
+        await expectNoViolations(page);
+      }
+    });
+
+    if (name !== "desktop") {
+      test("closes the widget list with Escape and returns focus", async ({ page }) => {
+        await sandbox.openWidgetList();
+        await expect(page.locator(".widget-item.active")).toBeFocused();
+        await page.keyboard.press("Escape");
+        await expect(sandbox.widgetsSheet).toBeHidden();
+        await expect(page.locator('[aria-controls="widgets-sheet"]')).toBeFocused();
+      });
+
+      test("closes the toolbar's overflow with Escape and on a tap outside", async ({ page }) => {
+        const toggle = page.getByRole("button", { name: "More controls" });
+        await toggle.click();
+        await expect(sandbox.toolsMenu).toBeVisible();
+        await sandbox.toolsMenu.getByRole("button", { name: "S", exact: true }).focus();
+        await page.keyboard.press("Escape");
+        await expect(sandbox.toolsMenu).toBeHidden();
+        await expect(toggle).toBeFocused();
+
+        await toggle.click();
+        await page.locator(".preview-content").click({ position: { x: 5, y: 5 } });
+        await expect(sandbox.toolsMenu).toBeHidden();
+      });
+    }
+
+    if (name === "phone") {
+      test("docks the settings above the bar and keeps the preview in view", async ({ page }) => {
+        const toggle = page.locator('[aria-controls="settings-panel"]');
+        await expect(sandbox.settingsPanel).toBeHidden();
+        await toggle.click();
+        await expect(toggle).toHaveAttribute("aria-expanded", "true");
+        await expect(sandbox.settingsPanel).toBeInViewport();
+        await expect(sandbox.digitalTime).toBeInViewport();
+
+        await sandbox.settingsPanel.locator("select").first().focus();
+        await page.keyboard.press("Escape");
+        await expect(sandbox.settingsPanel).toBeHidden();
+        await expect(toggle).toBeFocused();
+      });
+    }
+  });
+}
+
+test.describe("Sandbox editor in a narrow frame", () => {
+  // The static build is opened inside an app's webview or an iframe: the layout follows the
+  // frame, not the screen around it.
+  test("uses the phone layout inside a 360 px iframe on a wide screen", async ({
+    page,
+    baseURL,
+  }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.setContent(
+      `<iframe title="Sandbox" src="${baseURL}/" style="width:360px;height:640px;border:0"></iframe>`,
+    );
+    const frame = page.frameLocator('iframe[title="Sandbox"]');
+    await expect(frame.locator(".app-container")).toHaveClass(/layout-phone/);
+    await expect(frame.locator(".preview-toolbar")).toContainText("Digital Clock");
+
+    await frame.locator('[aria-controls="widgets-sheet"]').click();
+    const sheet = frame.getByRole("dialog", { name: "Widgets" });
+    await expect(sheet).toBeVisible();
+    const outer = await page.locator('iframe[title="Sandbox"]').boundingBox();
+    // Once it has slid in, the sheet sits at the bottom of the frame, not of the screen.
+    await expect
+      .poll(async () => {
+        const box = await sheet.boundingBox();
+        return box && outer ? Math.round(outer.y + outer.height - (box.y + box.height)) : null;
+      })
+      .toBe(0);
+    expect((await sheet.boundingBox())?.width).toBeLessThanOrEqual(360);
+  });
+});
