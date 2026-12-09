@@ -35,7 +35,7 @@
     <script src="vendor/widget-kit.js"></script>
     <script src="timer.js"></script>
     <script>
-    const { createStateSync } = WidgetKit;
+    const { createStateSync, createTranslator } = WidgetKit;
     const SAVE_DELAY_MS = 400;
     const NARROW_WIDTH = 360;
     const REPEAT_DELAY_MS = 400;
@@ -55,11 +55,8 @@
     let alerted = [];
     const repeat = { delay: null, interval: null };
 
-    /** Translates a key; `{name}` placeholders are filled in here so it works with any runtime. */
-    const t = (key, tokens = {}) =>
-      homey
-        .__(`widgets.timer.${key}`)
-        .replace(/\{(\w+)\}/g, (match, name) => String(tokens[name] ?? match));
+    /** Translates a key of this widget, set once Homey is ready (WidgetKit.createTranslator). */
+    let t = (key) => key;
     const now = () => sync.now();
     const createId = () =>
       crypto.randomUUID?.() ??
@@ -308,6 +305,7 @@
 
     window.onHomeyReady = async (Homey) => {
       homey = Homey;
+      t = createTranslator(Homey, "widgets.timer");
       widgetId = await homey.getWidgetInstanceId();
       settings = { ...homey.getSettings() };
       config = Timer.readConfig(settings);

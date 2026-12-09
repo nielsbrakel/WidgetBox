@@ -29,7 +29,7 @@
     <script src="vendor/widget-kit.js"></script>
     <script src="stopwatch.js"></script>
     <script>
-    const { createStateSync } = WidgetKit;
+    const { createStateSync, createTranslator } = WidgetKit;
     const SAVE_DELAY_MS = 300;
     const NARROW_WIDTH = 340;
 
@@ -45,11 +45,8 @@
     let lastHeight = 0;
     let timeNodes = new Map();
 
-    /** Translates a key; `{name}` placeholders are filled in here so it works with any runtime. */
-    const t = (key, tokens = {}) =>
-      homey
-        .__(`widgets.stopwatch.${key}`)
-        .replace(/\{(\w+)\}/g, (match, name) => String(tokens[name] ?? match));
+    /** Translates a key of this widget, set once Homey is ready (WidgetKit.createTranslator). */
+    let t = (key) => key;
     const now = () => sync.now();
     const createId = () =>
       crypto.randomUUID?.() ??
@@ -197,6 +194,7 @@
 
     window.onHomeyReady = async (Homey) => {
       homey = Homey;
+      t = createTranslator(Homey, "widgets.stopwatch");
       widgetId = await homey.getWidgetInstanceId();
       settings = { ...homey.getSettings() };
       config = Stopwatch.readConfig(settings);
