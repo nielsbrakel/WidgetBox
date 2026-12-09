@@ -24,7 +24,7 @@ async function expectNoHorizontalOverflow(page: Page) {
 /** axe's WCAG 2.2 AA rules over the editor around the widget (the widget has its own spec). */
 async function expectNoViolations(page: Page) {
   // Colours fade for 0.3 s after a theme switch; measure the settled ones.
-  await page.evaluate(() => Promise.all(document.getAnimations().map((a) => a.finished)));
+  await page.evaluate(() => Promise.allSettled(document.getAnimations().map((a) => a.finished)));
   const results = await new AxeBuilder({ page })
     .exclude(WIDGET_FRAME)
     .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
@@ -225,6 +225,27 @@ for (const { name, viewport, touch } of VIEWPORTS) {
     }
   });
 }
+
+test.describe("Sandbox editor on a phone in landscape", () => {
+  test.use({ viewport: { width: 667, height: 375 }, hasTouch: true, isMobile: true });
+
+  test("puts the settings beside the preview, which stays usable", async ({ page }) => {
+    const sandbox = new ClocksPage(page);
+    await sandbox.goto();
+    await expect(sandbox.digitalTime).toBeVisible();
+    expect(await sandbox.breakpoint()).toBe("phone");
+
+    await sandbox.openSettings();
+    await expect(sandbox.settingsPanel.locator("select").first()).toBeInViewport();
+    await expect(sandbox.digitalTime).toBeInViewport({ ratio: 1 });
+    const preview = await page.locator(".preview-content").boundingBox();
+    const settings = await sandbox.settingsPanel.boundingBox();
+    if (!preview || !settings) throw new Error("The preview or the settings are not on screen");
+    expect(preview.height).toBeGreaterThanOrEqual(200);
+    expect(settings.x).toBeGreaterThanOrEqual(preview.x + preview.width);
+    await expectNoHorizontalOverflow(page);
+  });
+});
 
 test.describe("Sandbox editor in a narrow frame", () => {
   // The static build is opened inside an app's webview or an iframe: the layout follows the
