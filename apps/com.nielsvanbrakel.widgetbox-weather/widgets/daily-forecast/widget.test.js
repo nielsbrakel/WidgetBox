@@ -176,6 +176,44 @@ describe("REQ-WTH-001 REQ-WTH-003 REQ-WTH-004 REQ-WTH-007 daily-forecast widget"
     expect($("#days").classList.contains("skeleton")).toBe(true);
   });
 
+  it("waits for a burst of setting changes to settle before refetching", async () => {
+    const { Homey, setSetting } = await load();
+    setSetting("days", "3");
+    await vi.advanceTimersByTimeAsync(400);
+    setSetting("days", "7");
+    await vi.advanceTimersByTimeAsync(400);
+    expect(Homey.api).toHaveBeenCalledTimes(1);
+    await vi.advanceTimersByTimeAsync(200);
+    expect(Homey.api).toHaveBeenCalledTimes(2);
+    expect(Homey.api).toHaveBeenLastCalledWith("GET", "/?latitude=&longitude=&days=7");
+  });
+
+  it("shows the error for a new location instead of the old forecast", async () => {
+    const api = vi.fn().mockResolvedValueOnce(forecast(5)).mockRejectedValue(new Error("UPSTREAM"));
+    const { $, setSetting } = await load({ api });
+    setSetting("latitude", "60");
+    await vi.advanceTimersByTimeAsync(600);
+    expect($("#days").hidden).toBe(true);
+    expect($("#message").hidden).toBe(false);
+  });
+
+  it("replaces an error with the forecast once a refetch works", async () => {
+    const api = vi.fn().mockRejectedValueOnce(new Error("UPSTREAM")).mockResolvedValue(forecast(5));
+    const { $, $$, setSetting } = await load({ api });
+    expect($("#message").hidden).toBe(false);
+    setSetting("days", "5");
+    await vi.advanceTimersByTimeAsync(600);
+    expect($$(".day")).toHaveLength(5);
+    expect($("#days").hidden).toBe(false);
+    expect($("#message").hidden).toBe(true);
+  });
+
+  it("opens the Buienradar credit in a popup", async () => {
+    const { $, Homey } = await load();
+    $("#credit").click();
+    expect(Homey.popup).toHaveBeenCalledWith("https://www.buienradar.nl");
+  });
+
   it("re-renders on show so the days move on after midnight, and refetches when due", async () => {
     vi.setSystemTime(new Date("2026-10-02T21:50:00Z"));
     const { document, window, Homey, $$ } = await load();

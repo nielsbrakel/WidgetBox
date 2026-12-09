@@ -138,6 +138,36 @@ describe("REQ-WTH-001 REQ-WTH-003 REQ-WTH-004 REQ-WTH-006 REQ-PLAT-001 station w
     expect(Homey.api).toHaveBeenLastCalledWith("GET", "/?latitude=&longitude=&stationId=6240");
   });
 
+  it("waits for a burst of setting changes to settle before refetching", async () => {
+    const { Homey, setSetting } = await load();
+    setSetting("stationId", "6240");
+    await vi.advanceTimersByTimeAsync(400);
+    setSetting("stationId", "6250");
+    await vi.advanceTimersByTimeAsync(400);
+    expect(Homey.api).toHaveBeenCalledTimes(1);
+    await vi.advanceTimersByTimeAsync(200);
+    expect(Homey.api).toHaveBeenCalledTimes(2);
+    expect(Homey.api).toHaveBeenLastCalledWith("GET", "/?latitude=&longitude=&stationId=6250");
+  });
+
+  it("hides the icon of the last reading when a new one has none", async () => {
+    const api = vi
+      .fn()
+      .mockResolvedValueOnce(STATION)
+      .mockResolvedValue({ ...STATION, station: { ...STATION.station, iconUrl: null } });
+    const { $ } = await load({ api });
+    expect($("#icon").hidden).toBe(false);
+    await vi.advanceTimersByTimeAsync(10 * 60 * 1000);
+    expect(api).toHaveBeenCalledTimes(2);
+    expect($("#icon").hidden).toBe(true);
+  });
+
+  it("opens the Buienradar credit in a popup", async () => {
+    const { $, Homey } = await load();
+    $("#credit").click();
+    expect(Homey.popup).toHaveBeenCalledWith("https://www.buienradar.nl");
+  });
+
   it("hides an icon that fails to load", async () => {
     const { $, window } = await load();
     $("#icon").dispatchEvent(new window.Event("error"));

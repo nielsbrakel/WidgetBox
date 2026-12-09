@@ -46,6 +46,19 @@ describe("REQ-WTH-003 REQ-WTH-008 REQ-WTH-011 REQ-PLAT-015 rain-radar widget", (
     expect($("#radar")).toBe(images[0]);
     expect($("#offline").hidden).toBe(false);
     expect($("#offline").textContent).toMatch(/^Offline/);
+
+    await vi.advanceTimersByTimeAsync(5 * 60 * 1000);
+    images[2].onload();
+    expect($("#radar")).toBe(images[2]);
+    expect($("#offline").hidden).toBe(true);
+  });
+
+  it("keeps an image that loaded in time", async () => {
+    const { $ } = load();
+    images[0].onload();
+    await vi.advanceTimersByTimeAsync(20 * 1000);
+    expect($("#radar").getAttribute("src")).toBe(images[0].src);
+    expect($("#offline").hidden).toBe(true);
   });
 
   it("gives up on an image that hangs and tries again on schedule", async () => {
@@ -120,6 +133,12 @@ describe("REQ-WTH-003 REQ-WTH-008 REQ-WTH-011 REQ-PLAT-015 rain-radar widget", (
     expect(images).toHaveLength(1);
     setVisibility("visible");
     await vi.advanceTimersByTimeAsync(0);
+    expect(images).toHaveLength(2);
+
+    // An image that finishes loading while hidden schedules nothing either.
+    setVisibility("hidden");
+    images[1].onload();
+    await vi.advanceTimersByTimeAsync(10 * 60 * 1000);
     expect(images).toHaveLength(2);
   });
 

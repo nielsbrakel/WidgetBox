@@ -55,7 +55,9 @@ describe("REQ-WTH-003 REQ-WTH-009 rain-radar-5day widget", () => {
 
   it("shows when it was updated, and an error when the first load hangs", async () => {
     const first = load();
+    expect(first.$("iframe").classList.contains("is-loading")).toBe(true);
     loaded(first.$("iframe"));
+    expect(first.$("iframe").classList.contains("is-loading")).toBe(false);
     expect(first.$("#status").textContent).toMatch(/^Updated \d\d:\d\d$/);
     expect(first.$("#message").hidden).toBe(true);
 
@@ -80,6 +82,22 @@ describe("REQ-WTH-003 REQ-WTH-009 rain-radar-5day widget", () => {
     await vi.advanceTimersByTimeAsync(20 * 1000);
     expect($$("iframe")).toHaveLength(1);
     expect($("#status").textContent).toMatch(/^Offline · updated \d\d:\d\d$/);
+  });
+
+  it("waits while hidden and reloads when shown after the interval", async () => {
+    const { $$, document, window } = load();
+    const setVisibility = (state) => {
+      Object.defineProperty(document, "visibilityState", { configurable: true, get: () => state });
+      document.dispatchEvent(new window.Event("visibilitychange"));
+    };
+    // The gadget finishes loading after the dashboard was hidden: nothing is scheduled.
+    setVisibility("hidden");
+    loaded($$("iframe")[0]);
+    await vi.advanceTimersByTimeAsync(30 * 60 * 1000);
+    expect($$("iframe")).toHaveLength(1);
+    setVisibility("visible");
+    await vi.advanceTimersByTimeAsync(0);
+    expect($$("iframe")).toHaveLength(2);
   });
 
   it("rescales the gadget and reports the new height when the width changes", () => {

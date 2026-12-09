@@ -63,8 +63,11 @@ describe("REQ-WTH-001 REQ-WTH-010 REQ-WTH-012 REQ-PLAT-015 weather-map widget", 
     const { document, setSetting } = await load();
     const first = document.querySelector("iframe");
     setSetting("zoom", 7);
+    await vi.advanceTimersByTimeAsync(400);
     setSetting("zoom", 8);
-    await vi.advanceTimersByTimeAsync(600);
+    await vi.advanceTimersByTimeAsync(400);
+    expect(document.querySelector("iframe")).toBe(first);
+    await vi.advanceTimersByTimeAsync(200);
     const second = document.querySelector("iframe");
     expect(second).not.toBe(first);
     expect(embedUrl(document).searchParams.get("zoom")).toBe("8");
