@@ -47,13 +47,12 @@
     labels.am.length >= labels.pm.length ? labels.am : labels.pm;
 
   /** Classes for #app. */
-  const appClasses = (/** @type {Config} */ config) =>
-    [
-      `size-${config.size}`,
-      `color-${config.color}`,
-      `align-${config.align}`,
-      config.showColons ? "" : "hide-colons",
-    ].join(" ");
+  const appClasses = (/** @type {Config} */ config) => [
+    `size-${config.size}`,
+    `color-${config.color}`,
+    `align-${config.align}`,
+    ...(config.showColons ? [] : ["hide-colons"]),
+  ];
 
   /** A changed card flips with two flaps; with reduced motion, or while hidden, it just changes. */
   const animates = (/** @type {{ reducedMotion: boolean, hidden: boolean }} */ page) =>

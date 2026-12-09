@@ -54,14 +54,13 @@
     Array.from({ length: bits }, (_, bit) => (value & (1 << bit)) !== 0);
 
   /** Classes for #app. */
-  const appClasses = (/** @type {Config} */ config) =>
-    [
-      `size-${config.size}`,
-      `color-${config.color}`,
-      `align-${config.align}`,
-      config.vertical ? "layout-vertical" : "layout-horizontal",
-      config.showLabels ? "" : "hide-labels",
-    ].join(" ");
+  const appClasses = (/** @type {Config} */ config) => [
+    `size-${config.size}`,
+    `color-${config.color}`,
+    `align-${config.align}`,
+    config.vertical ? "layout-vertical" : "layout-horizontal",
+    ...(config.showLabels ? [] : ["hide-labels"]),
+  ];
 
   /**
    * One step of shrinking the clock to fit: labels have a minimum font size, so the clock does

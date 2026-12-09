@@ -209,7 +209,7 @@
 
   /** Classes for #app. */
   function appClasses(/** @type {ReturnType<typeof readConfig>} */ config) {
-    return [`size-${config.size}`, `color-${config.color}`, `align-${config.align}`].join(" ");
+    return [`size-${config.size}`, `color-${config.color}`, `align-${config.align}`];
   }
 
   return {

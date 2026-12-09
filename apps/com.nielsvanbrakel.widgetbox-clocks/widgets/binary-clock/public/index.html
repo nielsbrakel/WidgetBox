@@ -127,7 +127,7 @@
 
     function applySettings() {
       config = BinaryClock.readConfig(settings);
-      app.className = BinaryClock.appClasses(config);
+      app.className = BinaryClock.appClasses(config).join(" ");
       buildClock();
       render();
       fitToWidth();

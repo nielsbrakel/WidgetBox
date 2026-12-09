@@ -102,14 +102,13 @@
   });
 
   /** Classes for #app. */
-  const appClasses = (/** @type {Config} */ config) =>
-    [
-      `style-${config.style}`,
-      `size-${config.size}`,
-      `color-${config.color}`,
-      `align-${config.align}`,
-      config.showSeconds ? "has-seconds" : "",
-    ].join(" ");
+  const appClasses = (/** @type {Config} */ config) => [
+    `style-${config.style}`,
+    `size-${config.size}`,
+    `color-${config.color}`,
+    `align-${config.align}`,
+    ...(config.showSeconds ? ["has-seconds"] : []),
+  ];
 
   return { appClasses, dialMarks, handAngles, readConfig };
 });

@@ -84,9 +84,11 @@ describe("readConfig", () => {
 
 describe("appClasses", () => {
   it("uses medium, the theme colour, centred and colons by default", () => {
-    expect(FlipClock.appClasses(FlipClock.readConfig({}))).toBe(
-      "size-medium color-default align-center ",
-    );
+    expect(FlipClock.appClasses(FlipClock.readConfig({}))).toEqual([
+      "size-medium",
+      "color-default",
+      "align-center",
+    ]);
   });
 
   it("follows the settings", () => {
@@ -96,7 +98,12 @@ describe("appClasses", () => {
       horizontalAlignment: "left",
       showColons: false,
     });
-    expect(FlipClock.appClasses(config)).toBe("size-xlarge color-blue align-left hide-colons");
+    expect(FlipClock.appClasses(config)).toEqual([
+      "size-xlarge",
+      "color-blue",
+      "align-left",
+      "hide-colons",
+    ]);
   });
 });
 

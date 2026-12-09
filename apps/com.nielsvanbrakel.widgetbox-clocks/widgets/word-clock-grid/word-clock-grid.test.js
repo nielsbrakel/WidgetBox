@@ -142,9 +142,11 @@ describe("readConfig", () => {
 
 describe("appClasses", () => {
   it("uses medium, the theme colour and centred by default", () => {
-    expect(WordClockGrid.appClasses(WordClockGrid.readConfig({}))).toBe(
-      "size-medium color-default align-center",
-    );
+    expect(WordClockGrid.appClasses(WordClockGrid.readConfig({}))).toEqual([
+      "size-medium",
+      "color-default",
+      "align-center",
+    ]);
   });
 
   it("follows the settings", () => {
@@ -153,6 +155,6 @@ describe("appClasses", () => {
       color: "red",
       horizontalAlignment: "left",
     });
-    expect(WordClockGrid.appClasses(config)).toBe("size-small color-red align-left");
+    expect(WordClockGrid.appClasses(config)).toEqual(["size-small", "color-red", "align-left"]);
   });
 });

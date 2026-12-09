@@ -135,7 +135,7 @@
       `weight-${config.fontWeight}`,
       `color-${config.color}`,
       `align-${config.align}`,
-    ].join(" ");
+    ];
   }
 
   return { appClasses, getSentence, readConfig, resolveLanguage };

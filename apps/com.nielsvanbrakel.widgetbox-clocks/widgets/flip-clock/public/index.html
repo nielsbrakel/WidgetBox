@@ -165,7 +165,7 @@
 
     function applySettings() {
       config = FlipClock.readConfig(settings);
-      app.className = FlipClock.appClasses(config);
+      app.className = FlipClock.appClasses(config).join(" ");
       buildClock();
       fitToWidth();
     }

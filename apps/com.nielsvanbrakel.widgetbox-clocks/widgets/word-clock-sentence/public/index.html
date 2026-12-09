@@ -56,7 +56,7 @@
 
     function applySettings() {
       config = WordClockSentence.readConfig(settings);
-      app.className = WordClockSentence.appClasses(config);
+      app.className = WordClockSentence.appClasses(config).join(" ");
     }
 
     window.onHomeyReady = (Homey) => {

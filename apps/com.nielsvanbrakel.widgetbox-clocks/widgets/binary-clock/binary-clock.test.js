@@ -78,9 +78,12 @@ describe("readConfig", () => {
 
 describe("appClasses", () => {
   it("uses medium, orange, centred, horizontal and labels by default", () => {
-    expect(BinaryClock.appClasses(BinaryClock.readConfig({}))).toBe(
-      "size-medium color-orange align-center layout-horizontal ",
-    );
+    expect(BinaryClock.appClasses(BinaryClock.readConfig({}))).toEqual([
+      "size-medium",
+      "color-orange",
+      "align-center",
+      "layout-horizontal",
+    ]);
   });
 
   it("follows the settings", () => {
@@ -91,9 +94,13 @@ describe("appClasses", () => {
       orientation: "vertical",
       showLabels: false,
     });
-    expect(BinaryClock.appClasses(config)).toBe(
-      "size-small color-default align-right layout-vertical hide-labels",
-    );
+    expect(BinaryClock.appClasses(config)).toEqual([
+      "size-small",
+      "color-default",
+      "align-right",
+      "layout-vertical",
+      "hide-labels",
+    ]);
   });
 });
 

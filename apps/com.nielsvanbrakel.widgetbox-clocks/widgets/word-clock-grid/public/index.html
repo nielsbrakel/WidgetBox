@@ -71,7 +71,7 @@
 
     function applySettings() {
       config = WordClockGrid.readConfig(settings);
-      app.className = WordClockGrid.appClasses(config);
+      app.className = WordClockGrid.appClasses(config).join(" ");
     }
 
     function fitFontSize() {

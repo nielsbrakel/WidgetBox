@@ -115,9 +115,12 @@ describe("dateKey", () => {
 
 describe("appClasses", () => {
   it("uses medium, normal weight, the theme colour and centred by default", () => {
-    expect(DigitalClock.appClasses(DigitalClock.readConfig({}))).toBe(
-      "size-medium weight-normal color-default align-center",
-    );
+    expect(DigitalClock.appClasses(DigitalClock.readConfig({}))).toEqual([
+      "size-medium",
+      "weight-normal",
+      "color-default",
+      "align-center",
+    ]);
   });
 
   it("follows the settings", () => {
@@ -127,9 +130,12 @@ describe("appClasses", () => {
       color: "green",
       horizontalAlignment: "right",
     };
-    expect(DigitalClock.appClasses(DigitalClock.readConfig(settings))).toBe(
-      "size-xlarge weight-bold color-green align-right",
-    );
+    expect(DigitalClock.appClasses(DigitalClock.readConfig(settings))).toEqual([
+      "size-xlarge",
+      "weight-bold",
+      "color-green",
+      "align-right",
+    ]);
   });
 });
 

@@ -79,7 +79,7 @@
 
     function applySettings() {
       config = DigitalClock.readConfig(settings);
-      app.className = DigitalClock.appClasses(config);
+      app.className = DigitalClock.appClasses(config).join(" ");
       renderedDateKey = "";
       renderedTimeLength = 0;
     }

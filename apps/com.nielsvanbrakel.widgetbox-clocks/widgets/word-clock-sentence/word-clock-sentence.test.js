@@ -96,9 +96,12 @@ describe("readConfig", () => {
 
 describe("appClasses", () => {
   it("uses medium, normal weight, the theme colour and centred by default", () => {
-    expect(WordClockSentence.appClasses(WordClockSentence.readConfig({}))).toBe(
-      "size-medium weight-normal color-default align-center",
-    );
+    expect(WordClockSentence.appClasses(WordClockSentence.readConfig({}))).toEqual([
+      "size-medium",
+      "weight-normal",
+      "color-default",
+      "align-center",
+    ]);
   });
 
   it("follows the settings", () => {
@@ -108,8 +111,11 @@ describe("appClasses", () => {
       color: "purple",
       horizontalAlignment: "right",
     });
-    expect(WordClockSentence.appClasses(config)).toBe(
-      "size-large weight-light color-purple align-right",
-    );
+    expect(WordClockSentence.appClasses(config)).toEqual([
+      "size-large",
+      "weight-light",
+      "color-purple",
+      "align-right",
+    ]);
   });
 });

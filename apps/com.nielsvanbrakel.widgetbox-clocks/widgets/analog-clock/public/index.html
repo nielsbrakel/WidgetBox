@@ -90,7 +90,7 @@
 
     function applySettings() {
       config = AnalogClock.readConfig(settings);
-      app.className = AnalogClock.appClasses(config);
+      app.className = AnalogClock.appClasses(config).join(" ");
       markers.replaceChildren(
         ...AnalogClock.dialMarks(config.style, config.showDate).map(createMark),
       );

@@ -141,9 +141,12 @@ describe("readConfig", () => {
 
 describe("appClasses", () => {
   it("uses modern, medium, red and centred by default", () => {
-    expect(AnalogClock.appClasses(AnalogClock.readConfig({}))).toBe(
-      "style-modern size-medium color-red align-center ",
-    );
+    expect(AnalogClock.appClasses(AnalogClock.readConfig({}))).toEqual([
+      "style-modern",
+      "size-medium",
+      "color-red",
+      "align-center",
+    ]);
   });
 
   it("follows the settings", () => {
@@ -154,8 +157,12 @@ describe("appClasses", () => {
       horizontalAlignment: "left",
       showSeconds: true,
     });
-    expect(AnalogClock.appClasses(config)).toBe(
-      "style-swiss size-large color-default align-left has-seconds",
-    );
+    expect(AnalogClock.appClasses(config)).toEqual([
+      "style-swiss",
+      "size-large",
+      "color-default",
+      "align-left",
+      "has-seconds",
+    ]);
   });
 });

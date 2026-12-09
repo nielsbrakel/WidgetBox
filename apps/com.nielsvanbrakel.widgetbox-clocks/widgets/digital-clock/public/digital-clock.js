@@ -77,13 +77,12 @@
     `${date.toDateString()}:${format}`;
 
   /** Classes for #app. */
-  const appClasses = (/** @type {Config} */ config) =>
-    [
-      `size-${config.size}`,
-      `weight-${config.fontWeight}`,
-      `color-${config.color}`,
-      `align-${config.align}`,
-    ].join(" ");
+  const appClasses = (/** @type {Config} */ config) => [
+    `size-${config.size}`,
+    `weight-${config.fontWeight}`,
+    `color-${config.color}`,
+    `align-${config.align}`,
+  ];
 
   /** Scale that shrinks the time to the available width; never grows it. */
   const fitScale = (/** @type {number} */ natural, /** @type {number} */ available) =>
