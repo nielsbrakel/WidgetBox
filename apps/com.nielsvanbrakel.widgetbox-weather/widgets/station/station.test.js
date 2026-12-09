@@ -32,6 +32,10 @@ describe("readConfig", () => {
     [{}, "latitude=&longitude=&stationId="],
     [{ latitude: "52,1", longitude: 5.1 }, "latitude=52%2C1&longitude=5.1&stationId="],
     [{ stationId: " 6260 " }, "latitude=&longitude=&stationId=6260"],
+    [{ stationId: 6260 }, "latitude=&longitude=&stationId=6260"],
+    [{ stationId: null }, "latitude=&longitude=&stationId="],
+    [{ stationId: { id: 1 } }, "latitude=&longitude=&stationId="],
+    [{ stationId: ["6260"] }, "latitude=&longitude=&stationId="],
   ])("asks the API for the station of %j", (settings, query) => {
     expect(Station.readConfig(settings).query).toBe(query);
   });

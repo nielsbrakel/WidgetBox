@@ -34,6 +34,10 @@
     INVALID_STATION: "widgets.station.invalidStation",
   };
 
+  /** The station id setting as trimmed text; a number is read as its digits, anything else as none. */
+  const stationIdOf = (/** @type {unknown} */ id) =>
+    typeof id === "string" || typeof id === "number" ? String(id).trim() : "";
+
   /**
    * The settings as the page uses them: the widget's classes for the alignment and style (left
    * and default otherwise) and the API query for the station.
@@ -44,7 +48,7 @@
     const query = new URLSearchParams({
       latitude: settings.latitude ?? "",
       longitude: settings.longitude ?? "",
-      stationId: (settings.stationId ?? "").trim(),
+      stationId: stationIdOf(settings.stationId),
     });
     return {
       layoutClass: `widget align-${align} style-${style === "compact" ? "compact" : "default"}`,
