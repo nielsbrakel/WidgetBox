@@ -171,13 +171,9 @@
         },
         onError(error) {
           const failure = RainGraph.failure(error, state.data);
-          if (failure.kind === "stale") {
-            renderStatus(true);
-          } else {
-            $("plot").replaceChildren();
-            $("now").hidden = true;
-            showMessage(t(failure.key));
-          }
+          // Without data nothing was drawn yet, so an error only needs its message.
+          if (failure.kind === "stale") renderStatus(true);
+          else showMessage(t(failure.key));
         },
         intervalMs: () => config.refreshMs,
         onShow() {
