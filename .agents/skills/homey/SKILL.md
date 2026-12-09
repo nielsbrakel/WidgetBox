@@ -17,47 +17,8 @@ Build custom dashboard widgets for Homey smart home platform. Widgets are webvie
 
 ## Prerequisites
 
-1. **Node.js** v18 or higher
-2. **Docker** (required for Homey Cloud and Homey Pro Early 2023)
-3. **Homey CLI**: `pnpm add -g homey`
-
-## Quick Decision Trees
-
-### "I need to create a Homey app"
-
-```
-Create app?
-├─ New app from scratch → homey app create
-├─ Add widget to existing app → homey app widget create
-├─ Run app on Homey → homey app run
-├─ Install without terminal → homey app install
-└─ Publish to App Store → homey app publish
-```
-
-### "I need to configure widget settings"
-
-```
-Widget settings?
-├─ Text input → type: "text"
-├─ Multi-line text → type: "textarea"
-├─ Number input → type: "number" (with optional min/max)
-├─ Selection dropdown → type: "dropdown"
-├─ Toggle option → type: "checkbox"
-└─ Search with suggestions → type: "autocomplete"
-```
-
-### "I need to style a widget"
-
-```
-Styling?
-├─ Text styling → Use .homey-text-* classes
-├─ Colors → Use --homey-color-* variables
-├─ Light/dark mode → Automatic, or force with .homey-dark-mode
-├─ Spacing → Use --homey-space-* units
-└─ Icons → Use .homey-icon class with custom SVG
-```
-
----
+Node and pnpm as pinned in the repo (`.nvmrc`, `package.json`); the Homey CLI is a dev dependency:
+run it as `pnpm exec homey` from an app folder.
 
 ## CLI Commands Reference
 
@@ -129,11 +90,11 @@ widgets/<widgetId>/
     {
       "id": "my-setting",
       "type": "dropdown",
-      "title": { "en": "Select Option" },
+      "label": { "en": "Select option" },
       "value": "option1",
       "values": [
-        { "id": "option1", "title": { "en": "Option 1" } },
-        { "id": "option2", "title": { "en": "Option 2" } }
+        { "id": "option1", "label": { "en": "Option 1" } },
+        { "id": "option2", "label": { "en": "Option 2" } }
       ]
     }
   ],
@@ -168,45 +129,8 @@ widgets/<widgetId>/
 
 ## Widget View API
 
-In your `index.html`, use the global `Homey` object:
-
-```html
-<!DOCTYPE html>
-<html>
-  <head>
-    <link rel="stylesheet" href="https://apps-sdk.developer.homey.app/css/homey.widgets.css" />
-    <script src="https://apps-sdk.developer.homey.app/js/homey.widgets.js"></script>
-  </head>
-  <body>
-    <div id="content"></div>
-    <script>
-      async function init() {
-        // Get user settings
-        const settings = await Homey.getSettings();
-
-        // Call your backend API
-        const data = await Homey.api("GET", "/");
-
-        // Listen for app events
-        Homey.on("update", (data) => {
-          console.log("Received update:", data);
-        });
-
-        // Set dynamic height
-        Homey.setHeight(250);
-
-        // Translation
-        const text = Homey.__("settings.title");
-
-        // Signal widget is ready (removes loading state)
-        Homey.ready();
-      }
-
-      init();
-    </script>
-  </body>
-</html>
-```
+Homey injects the `Homey` object and its widget CSS into `index.html`; load neither from a CDN.
+Call `Homey.ready()` once, when the widget can be shown.
 
 ### API Methods
 
@@ -226,11 +150,7 @@ In your `index.html`, use the global `Homey` object:
 
 ## Widget Styling
 
-Always include the Homey CSS:
-
-```html
-<link rel="stylesheet" href="https://apps-sdk.developer.homey.app/css/homey.widgets.css" />
-```
+Homey provides these classes and variables in the widget webview.
 
 ### Text Presets
 
@@ -365,13 +285,13 @@ A refresh button appears to reload `index.html` without full restart.
 
 ### Required Assets
 
-| Asset            | Size      | Format               |
-| ---------------- | --------- | -------------------- |
-| App icon         | 1024x1024 | PNG (transparent bg) | Required for install                |
-| App image small  | 250x175   | JPG/PNG              | **Required for publish validation** |
-| App image large  | 500x350   | JPG/PNG              | **Required for publish validation** |
-| App image xlarge | 1000x700  | JPG/PNG              | Optional but recommended            |
-| Widget preview   | 1024x1024 | PNG (transparent bg) | Required for widget list            |
+| Asset            | Size      | Format                       |
+| ---------------- | --------- | ---------------------------- |
+| App icon         | any       | SVG, transparent background  |
+| App image small  | 250x175   | JPG or PNG, required         |
+| App image large  | 500x350   | JPG or PNG, required         |
+| App image xlarge | 1000x700  | JPG or PNG                   |
+| Widget preview   | 1024x1024 | PNG, transparent, light/dark |
 
 ### Validation Levels
 
@@ -404,23 +324,7 @@ homey app validate --level verified
 - Both light and dark versions
 - 1024x1024 dimensions
 
-### README.txt (Store Page Description)
-
-The `README.txt` file is a **plain-text story** displayed on the App Store page below the app name and description. It describes what the app does in a friendly, non-technical way.
-
-**Format rules:**
-
-- Plain text only — **no markdown**, no URLs, no changelogs
-- Do not repeat the app name (it already shows above the README on the store)
-- Describe the app's possibilities, not its technical implementation
-- Write in a friendly, engaging tone aimed at end users
-- **Avoid specific counts**: Use "multiple" or "various" instead of exact numbers (e.g. "7 widgets") so the text stays accurate long-term
-
-**Description field (`app.json`):**
-
-- The `description` field is a short, catchy tagline shown below the app name
-- Be specific (avoid generic phrases like "adds support for X")
-- Always include both `en` and `nl` translations
+WidgetBox's store text rules are in `design/BRAND.md`.
 
 ---
 
@@ -524,9 +428,9 @@ locales/
 // Direct call
 const text = Homey.__("widgets.my-widget.loading");
 
-// Helper pattern (recommended)
-const __ = (key) => Homey.__(`widgets.my-widget.${key}`) ?? key;
-const text = __("loading");
+// In WidgetBox: WidgetKit.createTranslator(Homey, "widgets.my-widget") returns t(key)
+const t = WidgetKit.createTranslator(Homey, "widgets.my-widget");
+const text = t("loading");
 ```
 
 > **IMPORTANT**: If a translation key is missing, `Homey.__()` returns the key path as a string. Always populate both `en.json` and `nl.json` with all keys used in widget code.
@@ -535,36 +439,11 @@ const text = __("loading");
 
 ## Common Patterns
 
-### Dynamic Height Based on Content
+### Height and periodic work
 
-```javascript
-function updateHeight() {
-  const height = document.body.scrollHeight;
-  Homey.setHeight(height);
-}
-
-// Call after content changes
-updateHeight();
-```
-
-### Refresh Data Periodically
-
-```javascript
-async function refresh() {
-  const data = await Homey.api("GET", "/");
-  renderData(data);
-}
-
-// Initial load
-refresh();
-
-// Refresh every 5 minutes
-setInterval(refresh, 5 * 60 * 1000);
-```
-
-In WidgetBox, use `WidgetKit.createPoller` instead: it waits while the page is hidden, loads at
-once when shown after the interval, and hands failures to `onError` so the page can keep its last
-data.
+Measure a content element, not `body`, and call `Homey.setHeight()` only when the height changed;
+a `body`-based height loops with a ResizeObserver. Poll and tick only while the page is visible.
+In WidgetBox, `WidgetKit.createHeightReporter`, `createTicker` and `createPoller` do this.
 
 ### Listen for Setting Changes
 
@@ -577,31 +456,9 @@ Homey.on("settings.set", (key, value) => {
 
 ---
 
-## File Structure for Monorepo
+## Several apps in one repo
 
-When building multiple Homey apps in a monorepo:
-
-```
-my-monorepo/
-├── apps/
-│   ├── com.example.app-one/
-│   │   ├── .homeycompose/
-│   │   │   └── app.json       # Source manifest
-│   │   ├── app.json            # Generated manifest
-│   │   ├── app.js
-│   │   ├── package.json
-│   │   └── widgets/
-│   │       └── my-widget/
-│   └── com.example.app-two/
-│       └── ...
-└── pnpm-workspace.yaml
-```
-
-Each Homey app is a standalone package that can be developed and published independently.
-
-### Monorepo scripts
-
-Give each app `homey:validate` and `homey:build` scripts and run them for every app from the root with `pnpm -r --filter "./apps/com.*" run homey:validate`. Publish one app at a time (see Publishing Process).
+Root scripts run each app's Homey command with `pnpm -r --filter "./apps/com.*"` (`pnpm validate`).
 
 > **WARNING**: `homey app run` (dev mode) uses port 9229 for debugging.
 > Only ONE app can run in dev mode at a time. Running multiple apps

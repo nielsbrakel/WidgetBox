@@ -14,7 +14,7 @@ The widgets are grouped into five Homey apps by theme. Grouping keeps the number
 | **WidgetBox Weather**         | `com.nielsvanbrakel.widgetbox-weather` | 2-hour rain graph, rain radar, 5-day radar, weather forecast and weather station (Buienradar data, Netherlands and Belgium), interactive weather map (Windy) |
 | **WidgetBox Layout**          | `com.nielsvanbrakel.widgetbox-layout`  | Header, separator, spacer                                                                                                                                    |
 | **WidgetBox Video**           | `com.nielsvanbrakel.widgetbox-video`   | Video player for YouTube videos, livestreams and playlists                                                                                                   |
-| **Pocket Aquarium**           | `com.nielsvanbrakel.aquarium`          | Aquarium, a cozy idle game (being rebuilt, not released yet)                                                                                                 |
+| **Pocket Aquarium**           | `com.nielsvanbrakel.aquarium`          | Aquarium, a cozy idle game (not released yet)                                                                                                                |
 
 ## Monorepo structure
 
@@ -30,7 +30,7 @@ WidgetBox/
 ├── packages/widget-kit/     # Shared widget helpers, copied into each widget (pnpm kit:sync)
 ├── scripts/                 # Release, kit sync and bundle checks
 ├── tests/                   # Repo-wide checks and Playwright end-to-end tests
-├── docs/                    # Glossary, architecture, decisions, releasing
+├── docs/                    # Requirements, glossary, architecture, conventions, testing, decisions
 ├── pnpm-workspace.yaml      # pnpm workspace configuration
 └── biome.json               # Linting and formatting
 ```
@@ -50,7 +50,7 @@ Each app is a standalone Homey app that can be developed, validated and publishe
 ```bash
 pnpm install       # also installs the git hooks
 pnpm sandbox       # Preview all widgets in the browser
-pnpm check         # Biome, knip, unit tests with coverage, Homey validation
+pnpm check         # Typecheck, lint, format, knip, unit tests with coverage, Homey validation
 pnpm test          # Unit tests (Vitest)
 pnpm test:e2e      # End-to-end tests (Playwright)
 pnpm validate      # homey app validate --level publish for every app
@@ -74,7 +74,10 @@ Apps are versioned and released independently and automatically: a pull request 
 
 - [CONTRIBUTING.md](CONTRIBUTING.md): workflow and hard rules
 - [docs/CONTEXT.md](docs/CONTEXT.md): the words we use
-- [docs/architecture.md](docs/architecture.md): where code lives and the quality gates
+- [docs/requirements.md](docs/requirements.md): what the widgets do and must keep doing
+- [docs/architecture.md](docs/architecture.md): where code lives
+- [docs/conventions.md](docs/conventions.md): how code is written
+- [docs/testing.md](docs/testing.md): test layers, commands, quality gates, release checklist
 - [docs/decisions.md](docs/decisions.md): why things are the way they are
 - [SECURITY.md](SECURITY.md): reporting problems and the threat model
 

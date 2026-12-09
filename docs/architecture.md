@@ -30,7 +30,7 @@ WidgetBox/
 │   ├── helpers/                     # shared test helpers (loadWidget: a page in jsdom)
 │   ├── e2e/                         # Playwright specs against the sandbox
 │   └── pages/                       # Playwright page objects
-└── docs/                            # glossary, decisions, releasing, this file
+└── docs/                            # glossary, requirements, decisions, conventions, testing, releasing
 ```
 
 ## Dependency rules
@@ -51,28 +51,20 @@ requests (SECURITY.md).
 The sandbox reproduces this: it reads every `widget.compose.json`, renders the settings form and
 loads the widget page in an iframe with a fake `Homey` (`apps/sandbox/src/lib/MockHomey.js`).
 
-Inside a widget page the boundary is D-030. The logic module `public/<id>.js` gives values, labels
-(translation keys), classes, enabled state and the settings with their defaults: every module has
-`readConfig(settings)`, and the page passes its result on, never the raw settings. Lists of items
-come as a view (`Timer.view`, `Stopwatch.view`): one entry per item with everything the page
-shows. The inline script in `index.html` is the view and the wiring: which elements exist, HTML
-templates, translating keys, DOM diffing (write only what changed, rebuild when an item's layout
-changed), `Homey`, events, ticks and the state sync.
+Inside a widget page, `public/<id>.js` holds the logic and the inline script of `index.html` the
+view and wiring (D-030); [conventions.md](conventions.md#widget-code) has the rules.
+
+## Sandbox
+
+`apps/sandbox` is a Vite and React app. `scripts/registry.js` reads every app's compose files into
+`src/registry.json` (generated, git-ignored) and copies the widgets for the static build.
+`src/lib/` holds the fake Homey (`MockHomey.js`), the theme injection, the debug scenarios, the
+responsive layout rules (`layout.js`) and per-app mocks in `src/lib/mocks/`; `src/components/`
+the editor's parts. To give a widget mock data: add `src/lib/mocks/<app>Mocks.js` with a test,
+route the widget's `Homey.api()` calls to it in `MockHomey.js`, and list its scenarios in
+`src/lib/scenarios.js`. Styles live in `src/index.css`, icons in `Icons.jsx`; a component sets an
+inline style only for sizes it computes. The sandbox's own interface is English only.
 
 ## Quality gates
 
-| Gate              | Where                                               | What it catches                                                                          |
-| ----------------- | --------------------------------------------------- | ---------------------------------------------------------------------------------------- |
-| TypeScript        | `pnpm typecheck` (in `check:static`)                | strict types in the Playwright tests; JSDoc and null checks in the logic modules (D-024) |
-| Biome, knip       | `pnpm check:static`, pre-commit                     | lint, format (also inline widget scripts), undeclared globals, dead code                 |
-| Prettier          | `pnpm format:check` (in `check:static`), pre-commit | Markdown and YAML formatting (D-027)                                                     |
-| Vitest            | `pnpm test:coverage`                                | modules, widget pages in jsdom, repo-wide checks (`tests/repo`)                          |
-| Homey CLI         | `pnpm validate`                                     | manifest errors; CI also fails when `app.json` drifts from compose                       |
-| Bundle check      | `pnpm test:bundle`                                  | dev files in a build, size over budget                                                   |
-| Kit drift         | `pnpm kit:check`                                    | edited or stale vendored copies                                                          |
-| Playwright        | `pnpm test:e2e`                                     | widgets in the sandbox, light and dark, accessibility                                    |
-| Workflow lint     | CI                                                  | actionlint, zizmor                                                                       |
-| Stryker           | `pnpm mutation`, `mutation.yml` on `main`           | tests that run code without checking it; fails below a 60 % score (D-025)                |
-| Dependency audit  | nightly                                             | known advisories in every dependency, development tools included (D-026)                 |
-| CodeQL, gitleaks  | `security.yml` (`security-ok`)                      | JavaScript and workflow security flaws, secrets in the git history (D-026)               |
-| OpenSSF Scorecard | `scorecard.yml`, weekly                             | supply-chain practices of the repository (D-026)                                         |
+The checks every change passes, and where each runs, are in [testing.md](testing.md#quality-gates).

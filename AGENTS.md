@@ -3,8 +3,11 @@
 Homey Pro dashboard widgets, grouped into five self-contained Homey apps under `apps/`, plus a
 browser sandbox (`apps/sandbox`) that previews every widget with a fake Homey API. Read
 [docs/CONTEXT.md](docs/CONTEXT.md) (the words we use), [docs/architecture.md](docs/architecture.md)
-(where code lives) and [docs/decisions.md](docs/decisions.md) (D-xxx) before changing code. The
-skills in `.agents/skills/` (homey, widgetbox, widget-settings-conventions) hold the widget patterns.
+(where code lives), [docs/conventions.md](docs/conventions.md) (how it is written) and
+[docs/decisions.md](docs/decisions.md) (D-xxx) before changing code;
+[docs/requirements.md](docs/requirements.md) says what must keep working and
+[docs/testing.md](docs/testing.md) how it is tested. The skills in `.agents/skills/` (homey,
+widgetbox, aquarium-widget-dev) point into these for widget work.
 
 ## Ground rules
 
@@ -13,7 +16,7 @@ skills in `.agents/skills/` (homey, widgetbox, widget-settings-conventions) hold
   each widget's `public/vendor/` by `pnpm kit:sync`; never edit a vendored copy.
 - **Test-first.** New logic starts with a failing Vitest test. Logic lives in modules that tests
   can load: `lib/` on the Homey side and `widgets/<id>/public/*.js` next to a widget (D-009). Inline
-  `<script>` in `index.html` only wires the DOM.
+  `<script>` in `index.html` only wires the DOM. A test names the requirement ids it proves.
 - **Ids are frozen once published (D-008).** App, widget and setting ids of a released app never
   change; add a new id and migrate instead.
 - **Untrusted input.** Settings and remote data go into the DOM with `textContent` or through an

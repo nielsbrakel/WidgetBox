@@ -9,8 +9,9 @@ requests are all welcome.
   Security problems go through [SECURITY.md](SECURITY.md), never a public issue.
 - **Features:** open a [feature request](https://github.com/nielsbrakel/WidgetBox/issues/new?template=feature_request.yml) first.
 
-Read [AGENTS.md](AGENTS.md) (ground rules), [docs/CONTEXT.md](docs/CONTEXT.md) (the words we use) and
-[docs/decisions.md](docs/decisions.md) (why things are the way they are) before changing code.
+Read [AGENTS.md](AGENTS.md) (ground rules), [docs/CONTEXT.md](docs/CONTEXT.md) (the words we use),
+[docs/conventions.md](docs/conventions.md) (how code is written), [docs/testing.md](docs/testing.md)
+and [docs/decisions.md](docs/decisions.md) (why things are the way they are) before changing code.
 
 ## Setup
 
@@ -48,9 +49,5 @@ pipeline. After merging one, a maintainer merges `main` back into `dev`.
 
 ## Hard rules
 
-- Each app stays self-contained: no runtime `dependencies`, no imports from outside the app folder.
-  Shared widget helpers are copied in by `pnpm kit:sync` (see [docs/architecture.md](docs/architecture.md)).
-- Every user-visible text exists in English and Dutch.
-- Widgets use Homey's CSS variables and follow light and dark mode.
-- Settings and remote data never go into `innerHTML`.
-- No third-party brand names (YouTube, Buienradar, Windy) in app or widget names.
+The ground rules in [AGENTS.md](AGENTS.md#ground-rules) apply to everyone: self-contained apps,
+English and Dutch text, Homey's look, no HTML from data and no brand names in app or widget names.

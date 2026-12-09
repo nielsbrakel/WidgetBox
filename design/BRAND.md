@@ -22,15 +22,39 @@ One hue per app, spread around the wheel so they are easy to tell apart side by 
 
 The previous colors (purple, blue, slate, deep orange, teal) had two near neighbours (blue and teal) and a slate that read as greyed out in the store list.
 
+## Store text
+
+What the store shows next to the images, in English and Dutch (`README.nl.txt`, `nl` in the
+compose manifest):
+
+- **Description** (`description` in `.homeycompose/app.json`): one specific sentence about what
+  the app does, not "adds support for X".
+- **`README.txt`**: plain text, no Markdown, URLs, changelog or app name (the store shows the
+  name above it). Two short paragraphs that tell what you can do, not a feature or settings list.
+  A WidgetBox app's README starts with the family sentence, followed in the same paragraph by what the app is about:
+  "WidgetBox is a small family of widgets made to feel at home on your Homey dashboard." /
+  "WidgetBox is een kleine familie widgets die zich thuis voelen op je Homey-dashboard."
+- **Tone**: friendly, functional and humble; no "premium", "stunning" or "ultimate". Say
+  "several" or "a collection of" rather than a count, so the text stays true as widgets come
+  and go.
+- **Widget previews** (`preview-light.png`, `preview-dark.png`): 1024×1024, transparent, simple
+  shapes and no text, made from the Athom Figma widget preview template.
+
+`design/store-images/render.mjs` captures the real widgets from the sandbox (start `pnpm sandbox`
+first) at a frozen 10:09 and writes the three JPGs at quality 82; `scenes.mjs` says which widgets
+go where. Run it again after a widget changes how it looks.
+
 ## Name
+
+Not adopted: the apps keep the WidgetBox name. The comparison below is an open proposal.
 
 "WidgetBox" describes the container, not what the apps do, and "box" fights the idea of separate focused apps. Homey limits names to four words, forbids "Homey" and "Athom", and the earlier cleanup ruled out third-party brands.
 
-| Name              | Store names                                                         | For                                                                                                    | Against                                                           |
-| ----------------- | ------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------- |
-| **Glance** (pick) | Glance Clocks & Timers, Glance Weather, Glance Layout, Glance Video | Says what a dashboard widget is for: information at a glance. One syllable, same in English and Dutch. | Common word, so search alone won't find it.                       |
-| Mosaic            | Mosaic Clocks & Timers, Mosaic Weather, …                           | The dashboard as a mosaic of tiles; ties to the Layout app.                                            | Longer; less about what you get.                                  |
-| Nook              | Nook Clocks & Timers, Nook Weather, …                               | Cozy, homely, short.                                                                                   | Says nothing about widgets; Barnes & Noble used it for e-readers. |
-| WidgetBox         | (unchanged)                                                         | Already used in the Homey community topic.                                                             | Generic and container-like.                                       |
+| Name                  | Store names                                                         | For                                                                                                    | Against                                                           |
+| --------------------- | ------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------- |
+| **Glance** (proposed) | Glance Clocks & Timers, Glance Weather, Glance Layout, Glance Video | Says what a dashboard widget is for: information at a glance. One syllable, same in English and Dutch. | Common word, so search alone won't find it.                       |
+| Mosaic                | Mosaic Clocks & Timers, Mosaic Weather, …                           | The dashboard as a mosaic of tiles; ties to the Layout app.                                            | Longer; less about what you get.                                  |
+| Nook                  | Nook Clocks & Timers, Nook Weather, …                               | Cozy, homely, short.                                                                                   | Says nothing about widgets; Barnes & Noble used it for e-readers. |
+| WidgetBox             | (unchanged)                                                         | Already used in the Homey community topic.                                                             | Generic and container-like.                                       |
 
 App ids (`com.nielsvanbrakel.widgetbox-*`) stay as they are: users never see them, and changing them after a release would split installs.
