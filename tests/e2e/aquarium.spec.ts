@@ -181,20 +181,23 @@ test.describe("Aquarium widget", () => {
       [...g.scene.agents.values()].some((a) => a.move === "eel" && a.home),
     );
     expect(eel).toBe(true);
-    await aq.state((g) => {
-      const a = [...g.scene.agents.values()].find((x) => x.move === "eel");
+    // The round trip takes about 28 s of scene time. A frame advances the scene by at most 50 ms,
+    // so with frames starved (8 workers) the trip outlasted the test's timeout. The test steps
+    // the scene's own clock instead (the loop stopped meanwhile), independent of the frame rate.
+    const states = await aq.state((g) => {
+      const scene = g.scene;
+      const a = [...scene.agents.values()].find((x) => x.move === "eel");
+      scene.stop();
       a.timer = 0.01;
       a.peek = 1;
-      return true;
+      const seen = [a.state];
+      for (let t = 0; t < 180 && !(seen.length > 1 && a.state === "home"); t += 0.05) {
+        scene.step(0.05);
+        if (seen[seen.length - 1] !== a.state) seen.push(a.state);
+      }
+      scene.start();
+      return seen;
     });
-    await expect
-      .poll(() => aq.state((g) => [...g.scene.agents.values()].find((a) => a.move === "eel").state))
-      .not.toBe("home");
-    await expect
-      .poll(
-        () => aq.state((g) => [...g.scene.agents.values()].find((a) => a.move === "eel").state),
-        { timeout: 40000 },
-      )
-      .toBe("home");
+    expect(states).toEqual(["home", "enter", "home"]);
   });
 });
