@@ -45,8 +45,8 @@
     let lastHeight = 0;
     let timeNodes = new Map();
 
-    /** Translates a key of this widget, set once Homey is ready (WidgetKit.createTranslator). */
-    let t = (key) => key;
+    /** Translates a key of this widget: set first thing in onHomeyReady, before any render. */
+    let t;
     const now = () => sync.now();
     const createId = () =>
       crypto.randomUUID?.() ??
