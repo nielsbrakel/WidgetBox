@@ -97,7 +97,7 @@
 
       function schedule() {
         clearTimeout(state.timer);
-        if (document.visibilityState === "hidden") return;
+        if (WidgetKit.isHidden()) return;
         state.timer = setTimeout(refresh, RainRadar5day.refreshDelay(state.lastLoad, Date.now()));
       }
 
@@ -105,7 +105,7 @@
       $("frame").addEventListener("click", openBuienradar);
       $("credit").addEventListener("click", openBuienradar);
       document.addEventListener("visibilitychange", () => {
-        if (document.visibilityState === "hidden") clearTimeout(state.timer);
+        if (WidgetKit.isHidden()) clearTimeout(state.timer);
         else schedule();
       });
 

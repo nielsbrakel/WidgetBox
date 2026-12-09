@@ -126,7 +126,7 @@
 
       function onVisibilityChange() {
         clearTimeout(state.hiddenTimer);
-        if (document.visibilityState === "hidden") {
+        if (WidgetKit.isHidden()) {
           lock();
           state.hiddenTimer = setTimeout(removeMap, UNLOAD_WHEN_HIDDEN_MS);
         } else if (!state.url) {

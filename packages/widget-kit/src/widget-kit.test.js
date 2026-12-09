@@ -115,6 +115,16 @@ describe("createTicker", () => {
   });
 });
 
+describe("isHidden", () => {
+  it.each([
+    ["hidden", true],
+    ["visible", false],
+  ])("is %s → %s from the page's visibilityState", (state, hidden) => {
+    Object.defineProperty(document, "visibilityState", { configurable: true, value: state });
+    expect(WidgetKit.isHidden()).toBe(hidden);
+  });
+});
+
 describe("createTranslator", () => {
   it("reads keys under the widget's namespace", () => {
     const Homey = fakeHomey({ "widgets.timer.start": "Start" });

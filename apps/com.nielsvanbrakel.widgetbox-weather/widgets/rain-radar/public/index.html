@@ -79,13 +79,13 @@
 
       function schedule() {
         clearTimeout(state.timer);
-        if (document.visibilityState === "hidden") return;
+        if (WidgetKit.isHidden()) return;
         state.timer = setTimeout(refresh, RainRadar.refreshDelay(state.lastAttempt, Date.now()));
       }
 
       $("credit").addEventListener("click", () => Homey.popup("https://www.buienradar.nl"));
       document.addEventListener("visibilitychange", () => {
-        if (document.visibilityState === "hidden") {
+        if (WidgetKit.isHidden()) {
           clearTimeout(state.timer);
           clearTimeout(state.loadTimer);
         } else schedule();

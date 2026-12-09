@@ -108,7 +108,7 @@
       /** Moves the now line on every minute boundary while visible, between data refreshes. */
       function scheduleNowLine() {
         clearTimeout(state.nowTimer);
-        if (document.visibilityState === "hidden") return;
+        if (WidgetKit.isHidden()) return;
         state.nowTimer = setTimeout(() => {
           if (state.view) renderNowLine();
           scheduleNowLine();
@@ -206,7 +206,7 @@
       });
       $("credit").addEventListener("click", () => Homey.popup("https://www.buienradar.nl"));
       document.addEventListener("visibilitychange", () => {
-        if (document.visibilityState === "hidden") clearTimeout(state.nowTimer);
+        if (WidgetKit.isHidden()) clearTimeout(state.nowTimer);
         else scheduleNowLine();
       });
       Homey.on("settings.set", onSettingChanged);

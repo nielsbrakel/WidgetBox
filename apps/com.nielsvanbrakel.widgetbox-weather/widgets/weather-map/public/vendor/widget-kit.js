@@ -317,6 +317,7 @@
     errorKey,
     failureView,
     formatClock,
+    isHidden,
     pad,
     readClock,
     readLanguage,
