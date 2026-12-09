@@ -397,7 +397,8 @@ input[type="checkbox"] {
 
 .width-btn.active {
   font-weight: bold;
-  background: var(--homey-color-blue-500);
+  /* The page has no --homey-* colours (only the widget frame does); this is Homey blue. */
+  background: var(--accent-primary);
   color: white;
 }
 
