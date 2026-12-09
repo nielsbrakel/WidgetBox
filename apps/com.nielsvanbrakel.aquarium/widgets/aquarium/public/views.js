@@ -994,11 +994,49 @@
     return { rows, row: rows.includes(want) ? want : rows[0] };
   }
 
+  /**
+   * What tapping buy on a piece of decor leads to: placing it (the place mode's options), or
+   * the reason it cannot be bought yet.
+   * @returns {{ place: { decor: string, d: string, rows: string[], row: string } }
+   *   | { error: unknown[] }}
+   */
+  function decorPurchase(save, tankId, id) {
+    const block = E.decorBlock(save, save.tanks[tankId], id);
+    if (block) return { error: errorText(block, C.DECOR[id].level) };
+    return { place: { decor: id, d: id, ...placeRow(id) } };
+  }
+
+  /** The move mode's options for a placed piece: the layers it fits, from where it stands. */
+  function decorMove(save, tankId, decorId) {
+    const item = save.tanks[tankId].decor.find((d) => d.id === decorId);
+    if (!item) return null;
+    return { id: item.id, d: item.d, rows: placeRow(item.d).rows, row: item.row };
+  }
+
   // ── Messages ─────────────────────────────────────────────────────
 
   /** What an engine error says: the level a locked item needs, else the error. */
   const errorText = (code, level) =>
     code === "level" ? [key("levelN", { n: level })] : [key(`err.${code}`)];
+
+  /**
+   * The toast after an action the player took from a card or the shop, from the engine's
+   * result; null when the action needs none.
+   * @param {{ type: string, sell?: boolean, kind?: string }} action
+   * @param {Record<string, any>} result
+   */
+  function actionToast(action, result) {
+    const gold = (text) => ({ toast: text, tone: "gold" });
+    if (action.type === "sellFish") return gold([key("soldFor", { n: result.coins })]);
+    if (action.type === "hatch" && action.sell)
+      return gold([key("soldFor", { n: result.soldFor })]);
+    if (action.type === "buyFish")
+      return gold([key("welcomeFish", { name: fishName(result.fish) })]);
+    if (action.type === "buyEgg") return gold([key("eggBought")]);
+    if (action.type === "upgrade")
+      return gold([key("upgraded", { name: key(`upgrade.${action.kind}`) })]);
+    return null;
+  }
 
   /** The toasts and banners for engine events. */
   function eventMessages(events, save) {
@@ -1082,10 +1120,13 @@
   }
 
   return {
+    actionToast,
     card,
     cardSide,
     chips,
     coach,
+    decorMove,
+    decorPurchase,
     errorText,
     eventMessages,
     fishName,

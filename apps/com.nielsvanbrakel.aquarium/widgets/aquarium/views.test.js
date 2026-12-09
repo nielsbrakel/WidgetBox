@@ -1181,6 +1181,78 @@ describe("errorText", () => {
   });
 });
 
+describe("decorPurchase", () => {
+  const rich = () => Object.assign(fresh(), { coins: 10000, pearls: 100, level: 30 });
+
+  it("goes on to placing a piece the player can buy, in the row placeRow picks", () => {
+    expect(V.decorPurchase(rich(), "pond", "vallisneria")).toEqual({
+      place: { decor: "vallisneria", d: "vallisneria", ...V.placeRow("vallisneria") },
+    });
+  });
+
+  it("names the level a locked piece needs", () => {
+    expect(V.decorPurchase(fresh(), "pond", "driftwood")).toEqual({
+      error: [{ key: "levelN", vars: { n: C.DECOR.driftwood.level } }],
+    });
+  });
+
+  it("says what else stands in the way: coins, pearls or a full tank", () => {
+    expect(V.decorPurchase(Object.assign(rich(), { coins: 0 }), "pond", "castle")).toEqual({
+      error: [{ key: "err.coins" }],
+    });
+    expect(V.decorPurchase(Object.assign(rich(), { pearls: 0 }), "pond", "golden_chest")).toEqual({
+      error: [{ key: "err.pearls" }],
+    });
+    const full = rich();
+    full.tanks.pond.decor = Array.from({ length: C.RULES.maxDecor }, (_, i) => ({
+      id: `d${i}`,
+      d: "anubias",
+      at: 0,
+      x: 0.5,
+      row: "front",
+    }));
+    expect(V.decorPurchase(full, "pond", "anubias")).toEqual({ error: [{ key: "err.slot" }] });
+  });
+});
+
+describe("decorMove", () => {
+  it("offers the layers the piece fits, the same as for buying it, starting where it stands", () => {
+    const save = fresh();
+    save.tanks.pond.decor = [{ id: "c1", d: "castle", at: 0, x: 0.4, row: "back" }];
+    expect(V.decorMove(save, "pond", "c1")).toEqual({
+      id: "c1",
+      d: "castle",
+      rows: V.placeRow("castle").rows,
+      row: "back",
+    });
+  });
+
+  it("is null for a piece that is gone", () => {
+    expect(V.decorMove(fresh(), "pond", "c1")).toBeNull();
+  });
+});
+
+describe("actionToast", () => {
+  it.each([
+    ["selling a fish", { type: "sellFish" }, { coins: 12 }, "soldFor(n=12)"],
+    ["selling a clutch", { type: "hatch", sell: true }, { soldFor: 30 }, "soldFor(n=30)"],
+    ["buying a fish", { type: "buyFish" }, { fish: "f1" }, `welcomeFish(name=${V.fishName("f1")})`],
+    ["buying an egg", { type: "buyEgg" }, {}, "eggBought"],
+    ["an upgrade", { type: "upgrade", kind: "filter" }, {}, "upgraded(name=upgrade.filter)"],
+  ])("thanks the player for %s in gold", (_, action, result, text) => {
+    const message = V.actionToast(action, result);
+    expect(message?.tone).toBe("gold");
+    expect(show(message?.toast)).toBe(text);
+  });
+
+  it.each([
+    ["hatching a clutch", { type: "hatch" }, { fry: 2 }],
+    ["buying food", { type: "buyFood" }, {}],
+  ])("says nothing for %s", (_, action, result) => {
+    expect(V.actionToast(action, result)).toBeNull();
+  });
+});
+
 describe("eventMessages", () => {
   const save = fresh();
   const say = (messages) =>

@@ -9,8 +9,6 @@
 ((root) => {
   "use strict";
 
-  const C = root.AquaCatalog;
-  const E = root.AquaEngine;
   const A = root.AquaArt;
   const V = root.AquaViews;
   const I = root.AquaIcons;
@@ -537,26 +535,18 @@
         this.openSheet("shop", "upgrades");
       } else if (action === "sellFish") {
         if (!this.confirmed(el, `sell:${card.id}`)) return;
-        const r = this.game.do({ type: "sellFish", tank, fish: card.id });
-        if (r.ok) this.toast(this.t("soldFor", { n: r.result.coins }), "gold");
+        this.act({ type: "sellFish", tank, fish: card.id });
         this.hideCard();
       } else if (action === "sellDecor") {
         if (!this.confirmed(el, `selld:${card.id}`)) return;
         this.game.do({ type: "sellDecor", tank, id: card.id });
         this.hideCard();
       } else if (action === "moveDecor") {
-        const save = this.game.save;
-        const item = save.tanks[tank].decor.find((d) => d.id === card.id);
-        if (!item) return this.hideCard();
-        this.setMode("move", {
-          id: item.id,
-          d: item.d,
-          rows: E.decorLayers(item.d),
-          row: item.row,
-        });
+        const move = V.decorMove(this.game.save, tank, card.id);
+        if (!move) return this.hideCard();
+        this.setMode("move", move);
       } else if (action === "sellEggs") {
-        const r = this.game.do({ type: "hatch", tank, id: card.id, sell: true });
-        if (r.ok) this.toast(this.t("soldFor", { n: r.result.soldFor }), "gold");
+        this.act({ type: "hatch", tank, id: card.id, sell: true });
         this.hideCard();
       }
     }
@@ -847,31 +837,19 @@
       const save = this.game.save;
       const tank = save.active;
       if (kind === "buyFish") {
-        const r = this.game.do({ type: "buyFish", tank, s: id });
-        if (r.ok) {
-          this.toast(this.t("welcomeFish", { name: V.fishName(r.result.fish) }), "gold");
-          this.closeSheet();
-        }
+        if (this.act({ type: "buyFish", tank, s: id }).ok) this.closeSheet();
       } else if (kind === "buyEgg") {
-        const r = this.game.do({ type: "buyEgg", tank, kind: id });
-        if (r.ok) {
-          this.toast(this.t("eggBought"), "gold");
-          this.closeSheet();
-        }
+        if (this.act({ type: "buyEgg", tank, kind: id }).ok) this.closeSheet();
       } else if (kind === "buyDecor") {
-        const block = E.decorBlock(save, save.tanks[tank], id);
-        if (block) return this.showError(block, C.DECOR[id].level);
+        const purchase = V.decorPurchase(save, tank, id);
+        if ("error" in purchase) return this.toast(this.say(purchase.error), "err");
         this.closeSheet();
-        this.setMode("place", { decor: id, d: id, ...V.placeRow(id) });
+        this.setMode("place", purchase.place);
       } else if (kind === "buyFood") {
         const r = this.game.do({ type: "buyFood", food: id });
         if (r.ok) this.renderSheet();
       } else if (kind === "upgrade") {
-        const r = this.game.do({ type: "upgrade", tank, kind: id });
-        if (r.ok) {
-          this.toast(this.t("upgraded", { name: this.t(`upgrade.${id}`) }), "gold");
-          this.renderSheet();
-        }
+        if (this.act({ type: "upgrade", tank, kind: id }).ok) this.renderSheet();
       } else if (kind === "visit") {
         this.game.do({ type: "setTank", tank: id });
         this.closeSheet();
@@ -918,6 +896,14 @@
 
     showError(code, level) {
       this.toast(this.say(V.errorText(code, level)), "err");
+    }
+
+    /** Does an action the player took and shows its toast (views.actionToast) when it worked. */
+    act(action) {
+      const r = this.game.do(action);
+      const message = r.ok ? V.actionToast(action, r.result) : null;
+      if (message) this.toast(this.say(message.toast), message.tone);
+      return r;
     }
 
     // Turn engine events into toasts and banners.
