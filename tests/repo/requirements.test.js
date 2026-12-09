@@ -27,7 +27,9 @@ const namedIds = (source) => {
 
 const testFiles = (dir = ROOT) =>
   readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
-    if (/^(node_modules|\.homeybuild|\.git|coverage|reports|dist)$/.test(entry.name)) return [];
+    // Dot folders hold copies of the tests (.stryker-tmp during a mutation run, .homeybuild) that
+    // would stand in for a missing id; no test lives in one.
+    if (/^(\..*|node_modules|coverage|reports|dist)$/.test(entry.name)) return [];
     const full = path.join(dir, entry.name);
     if (entry.isDirectory()) return testFiles(full);
     return /\.(test|spec)\.(js|ts)$/.test(entry.name) ? [full] : [];
