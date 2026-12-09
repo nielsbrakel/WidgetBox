@@ -50,7 +50,9 @@
 
     function render(settings) {
       const el = document.getElementById("line");
-      const color = COLOR_MAP[settings.color] || COLOR_MAP.default;
+      const color = Object.hasOwn(COLOR_MAP, settings.color)
+        ? COLOR_MAP[settings.color]
+        : COLOR_MAP.default;
       const thickness = clampInt(settings.thickness, 1, 4, 1);
       const style = VALID_STYLES.includes(settings.style) ? settings.style : "solid";
       const margin = clampInt(settings.margin, 0, 200, 16);

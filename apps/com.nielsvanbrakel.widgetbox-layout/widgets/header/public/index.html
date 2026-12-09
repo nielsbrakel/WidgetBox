@@ -56,8 +56,13 @@
       purple: "var(--homey-color-purple-500, #a855f7)",
     };
 
+    /** `map[key]` for one of the map's own keys, else `fallback` (also for "constructor"). */
+    function lookup(map, key, fallback) {
+      return Object.hasOwn(map, key) ? map[key] : fallback;
+    }
+
     function getSize(settings) {
-      return SIZES[settings.size] || SIZES.medium;
+      return lookup(SIZES, settings.size, SIZES.medium);
     }
 
     function render(settings) {
@@ -66,11 +71,11 @@
       el.textContent = settings.text || "";
       el.style.fontSize = `var(--homey-font-size-${size.font}, ${size.fallback})`;
       el.style.lineHeight = `var(--homey-line-height-${size.font}, ${LINE_HEIGHTS[size.font]}px)`;
-      el.style.fontWeight = WEIGHT_MAP[settings.fontWeight] || "bold";
+      el.style.fontWeight = lookup(WEIGHT_MAP, settings.fontWeight, "bold");
       el.style.textAlign = VALID_ALIGNS.includes(settings.horizontalAlignment)
         ? settings.horizontalAlignment
         : "left";
-      el.style.color = COLOR_MAP[settings.color] || "";
+      el.style.color = lookup(COLOR_MAP, settings.color, "");
     }
 
     window.onHomeyReady = (Homey) => {

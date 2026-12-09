@@ -35,6 +35,13 @@ describe("separator widget", () => {
     expect(line(page).style.margin).toBe("0px 200px");
   });
 
+  it("draws the theme grey for a color named like an object property", () => {
+    const page = load({ color: "constructor" });
+    expect(line(page).style.borderTop).toBe("1px solid var(--homey-color-mono-300, #b3b3b3)");
+    page.setSetting("color", "__proto__");
+    expect(line(page).style.borderTop).toBe("1px solid var(--homey-color-mono-300, #b3b3b3)");
+  });
+
   it("keeps its fixed height", () => {
     const page = load({});
     page.setSetting("thickness", "4");

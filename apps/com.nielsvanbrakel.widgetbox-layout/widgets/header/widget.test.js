@@ -50,6 +50,14 @@ describe("header widget", () => {
     expect(page.Homey.setHeight).toHaveBeenCalledTimes(1);
   });
 
+  it("falls back to its defaults for values named like object properties", () => {
+    const page = load({ size: "constructor", fontWeight: "__proto__", color: "toString" });
+    expect(page.Homey.ready).toHaveBeenCalledWith({ height: 40 });
+    expect(header(page).style.fontSize).toBe("var(--homey-font-size-large, 20px)");
+    expect(header(page).style.fontWeight).toBe("bold");
+    expect(header(page).style.color).toBe("");
+  });
+
   it("falls back to its defaults for unknown values", () => {
     const page = load({
       size: "huge",
