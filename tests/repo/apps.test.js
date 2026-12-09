@@ -223,6 +223,14 @@ describe("REQ-PLAT-005 REQ-REL-003 Widgets: names and labels", () => {
 });
 
 describe("Widgets: API", () => {
+  // Loaded while the tests are collected, not inside one: mutation testing then counts the
+  // modules' top-level code as loading, not as something this key check should notice.
+  const exported = new Map(
+    widgets
+      .filter((widget) => existsSync(path.join(widget.dir, "api.js")))
+      .map((widget) => [widget, Object.keys(require(path.join(widget.dir, "api.js"))).sort()]),
+  );
+
   it.each(widgets)("$app.short/$id api.js exports exactly the compose api keys", (widget) => {
     const apiFile = path.join(widget.dir, "api.js");
     const declared = Object.keys(widget.compose.api ?? {}).sort();
@@ -231,7 +239,7 @@ describe("Widgets: API", () => {
       return;
     }
     expect(statSync(apiFile).isFile()).toBe(true);
-    expect(Object.keys(require(apiFile)).sort()).toEqual(declared);
+    expect(exported.get(widget)).toEqual(declared);
   });
 });
 

@@ -139,14 +139,19 @@ const HOSTILE_BODIES = [
 const writeRoutes = allWidgets().flatMap((widget) =>
   Object.entries(widget.compose.api ?? {})
     .filter(([, route]) => route.method !== "GET")
-    .map(([name]) => ({ widget: `${widget.app.short}/${widget.id}`, name, dir: widget.dir })),
+    // Loaded here, not inside a test: mutation testing then counts the modules' top-level code
+    // as loading, not as something these hostile bodies should notice.
+    .map(([name]) => ({
+      widget: `${widget.app.short}/${widget.id}`,
+      name,
+      api: require(path.join(widget.dir, "api.js")),
+    })),
 );
 
 describe("REQ-PLAT-013 Security: widget API write routes", () => {
   it.each(writeRoutes)(
     "$widget $name rejects malformed input and stores nothing",
     async (route) => {
-      const api = require(path.join(route.dir, "api.js"));
       const homey = {
         settings: { get: () => null, set: vi.fn(), unset: vi.fn(), getKeys: () => [] },
         api: { realtime: vi.fn() },
@@ -155,13 +160,13 @@ describe("REQ-PLAT-013 Security: widget API write routes", () => {
       const query = { widgetId: "a1b2c3d4-0000-4000-8000-abcdefabcdef" };
       for (const body of HOSTILE_BODIES) {
         await expect(
-          api[route.name]({ homey, query, body }),
+          route.api[route.name]({ homey, query, body }),
           JSON.stringify(body),
         ).rejects.toThrow();
       }
       for (const badQuery of [{}, { widgetId: "../x" }, { widgetId: "x".repeat(100) }]) {
         await expect(
-          api[route.name]({ homey, query: badQuery, body: { items: [] } }),
+          route.api[route.name]({ homey, query: badQuery, body: { items: [] } }),
         ).rejects.toThrow();
       }
       expect(homey.settings.set).not.toHaveBeenCalled();
