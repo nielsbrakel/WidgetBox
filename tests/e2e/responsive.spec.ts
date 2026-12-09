@@ -165,6 +165,16 @@ for (const { name, viewport, touch } of VIEWPORTS) {
         await expect(sandbox.settingsPanel).toBeHidden();
         await expect(toggle).toBeFocused();
       });
+
+      test("keeps the settings open while the toolbar changes the width", async ({ page }) => {
+        await sandbox.openSettings();
+        await sandbox.setPreviewPreset("XS");
+        await expect(sandbox.settingsPanel).toBeVisible();
+        await expect(page.locator('[aria-controls="settings-panel"]')).toHaveAttribute(
+          "aria-expanded",
+          "true",
+        );
+      });
     }
   });
 }

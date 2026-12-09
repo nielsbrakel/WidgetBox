@@ -3,10 +3,14 @@
 
 /** @typedef {"phone" | "tablet" | "desktop"} Breakpoint */
 /** @typedef {"widgets" | "settings" | "tools"} Panel */
-/** @typedef {{ breakpoint: Breakpoint, panel: Panel | null }} LayoutState */
+/**
+ * `panel` is the widget list or the settings, one at a time; `tools` is the toolbar's overflow,
+ * which opens beside the settings so a width, theme or language can change while editing.
+ * @typedef {{ breakpoint: Breakpoint, panel: "widgets" | "settings" | null, tools: boolean }} LayoutState
+ */
 /**
  * @typedef {{ type: "toggle", panel: Panel }
- *   | { type: "close" }
+ *   | { type: "close", panel: Panel }
  *   | { type: "breakpoint", breakpoint: Breakpoint }} LayoutAction
  */
 
@@ -32,7 +36,7 @@ export function breakpointFor(matches) {
 }
 
 /**
- * One panel is open at a time; a panel the breakpoint shows inline is never "open".
+ * Opens and closes the editor's panels; a panel the breakpoint shows inline is never "open".
  * @param {LayoutState} state
  * @param {LayoutAction} action
  * @returns {LayoutState}
@@ -40,15 +44,23 @@ export function breakpointFor(matches) {
 export function panelReducer(state, action) {
   switch (action.type) {
     case "toggle": {
-      if (!PANELS[state.breakpoint].includes(action.panel)) return { ...state, panel: null };
-      return { ...state, panel: state.panel === action.panel ? null : action.panel };
+      const allowed = PANELS[state.breakpoint].includes(action.panel);
+      if (action.panel === "tools") return { ...state, tools: allowed && !state.tools };
+      const panel = allowed && state.panel !== action.panel ? action.panel : null;
+      return { ...state, panel, tools: false };
     }
-    case "close":
-      return { ...state, panel: null };
+    case "close": {
+      if (action.panel === "tools") return { ...state, tools: false };
+      return state.panel === action.panel ? { ...state, panel: null } : state;
+    }
     case "breakpoint": {
-      const panel =
-        state.panel && PANELS[action.breakpoint].includes(state.panel) ? state.panel : null;
-      return { breakpoint: action.breakpoint, panel };
+      const allowed = PANELS[action.breakpoint];
+      const panel = state.panel && allowed.includes(state.panel) ? state.panel : null;
+      return {
+        breakpoint: action.breakpoint,
+        panel,
+        tools: state.tools && allowed.includes("tools"),
+      };
     }
     default:
       return state;

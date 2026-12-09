@@ -180,21 +180,23 @@ function App() {
     mockRef.current?.updateSettings({ ...newSettings });
   }, []);
 
-  const { breakpoint, panel, toggle: togglePanel, close: closePanel } = layout;
+  const { breakpoint, panel, tools, toggle: togglePanel, close: closePanel } = layout;
   const isPhone = breakpoint === "phone";
 
   const chooseWidget = useCallback(
     (widget) => {
       selectWidget(widget);
-      closePanel();
+      closePanel("widgets");
     },
     [selectWidget, closePanel],
   );
 
   const closeSettings = useCallback(() => {
-    closePanel();
+    closePanel("settings");
     settingsToggleRef.current?.focus();
   }, [closePanel]);
+  const closeWidgets = useCallback(() => closePanel("widgets"), [closePanel]);
+  const closeTools = useCallback(() => closePanel("tools"), [closePanel]);
 
   const widgetListProps = { groupedWidgets, selectedWidget, onSelectWidget: chooseWidget };
 
@@ -208,7 +210,7 @@ function App() {
           className="widgets-sheet"
           title="Widgets"
           open={panel === "widgets"}
-          onClose={closePanel}
+          onClose={closeWidgets}
         >
           <WidgetList {...widgetListProps} />
         </Sheet>
@@ -227,8 +229,9 @@ function App() {
           compact={breakpoint !== "desktop"}
           showWidgetsToggle={breakpoint === "tablet"}
           panel={panel}
+          toolsOpen={tools}
           onTogglePanel={togglePanel}
-          onClosePanel={closePanel}
+          onCloseTools={closeTools}
         />
         <WidgetPreview
           ref={iframeRef}

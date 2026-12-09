@@ -23,63 +23,97 @@ describe("breakpointFor", () => {
 });
 
 describe("panelReducer", () => {
+  const closed = (/** @type {any} */ breakpoint) => ({ breakpoint, panel: null, tools: false });
+
   it("opens a closed panel and closes it on a second toggle", () => {
-    const open = panelReducer(
-      { breakpoint: "phone", panel: null },
-      { type: "toggle", panel: "widgets" },
-    );
-    expect(open).toEqual({ breakpoint: "phone", panel: "widgets" });
+    const open = panelReducer(closed("phone"), { type: "toggle", panel: "widgets" });
+    expect(open).toEqual({ breakpoint: "phone", panel: "widgets", tools: false });
     expect(panelReducer(open, { type: "toggle", panel: "widgets" }).panel).toBeNull();
   });
 
-  it("keeps one panel open at a time", () => {
-    const state = { breakpoint: "phone", panel: "tools" };
+  it("keeps one of the widget list and the settings open at a time", () => {
+    const state = { ...closed("phone"), panel: "widgets" };
     expect(panelReducer(state, { type: "toggle", panel: "settings" }).panel).toBe("settings");
   });
 
-  it("closes whatever is open", () => {
-    expect(
-      panelReducer({ breakpoint: "tablet", panel: "widgets" }, { type: "close" }).panel,
-    ).toBeNull();
+  it("opens and closes the toolbar's overflow without touching the open settings", () => {
+    const editing = { ...closed("phone"), panel: "settings" };
+    const tools = panelReducer(editing, { type: "toggle", panel: "tools" });
+    expect(tools).toEqual({ breakpoint: "phone", panel: "settings", tools: true });
+    expect(panelReducer(tools, { type: "toggle", panel: "tools" })).toEqual(editing);
+    expect(panelReducer(tools, { type: "close", panel: "tools" })).toEqual(editing);
+  });
+
+  it("folds the overflow away when a panel opens or closes", () => {
+    const tools = { ...closed("phone"), tools: true };
+    expect(panelReducer(tools, { type: "toggle", panel: "widgets" })).toEqual({
+      breakpoint: "phone",
+      panel: "widgets",
+      tools: false,
+    });
+    const both = { ...tools, panel: "settings" };
+    expect(panelReducer(both, { type: "toggle", panel: "settings" }).tools).toBe(false);
+  });
+
+  it("closes only the panel it names", () => {
+    const state = { breakpoint: "phone", panel: "settings", tools: true };
+    expect(panelReducer(state, { type: "close", panel: "settings" })).toEqual({
+      ...state,
+      panel: null,
+    });
+    expect(panelReducer(state, { type: "close", panel: "widgets" })).toBe(state);
   });
 
   it.each([
     ["phone", "widgets"],
     ["phone", "settings"],
-    ["phone", "tools"],
     ["tablet", "widgets"],
-    ["tablet", "tools"],
   ])("lets a %s open %s", (breakpoint, panel) => {
-    expect(panelReducer({ breakpoint, panel: null }, { type: "toggle", panel }).panel).toBe(panel);
+    expect(panelReducer(closed(breakpoint), { type: "toggle", panel }).panel).toBe(panel);
+  });
+
+  it.each(["phone", "tablet"])("lets a %s open the toolbar's overflow", (breakpoint) => {
+    expect(panelReducer(closed(breakpoint), { type: "toggle", panel: "tools" }).tools).toBe(true);
   });
 
   it.each([
     ["tablet", "settings"],
     ["desktop", "widgets"],
     ["desktop", "settings"],
-    ["desktop", "tools"],
   ])("ignores %s %s, which is always on screen there", (breakpoint, panel) => {
-    expect(panelReducer({ breakpoint, panel: null }, { type: "toggle", panel }).panel).toBeNull();
+    expect(panelReducer(closed(breakpoint), { type: "toggle", panel }).panel).toBeNull();
   });
 
-  it("keeps an open panel that still exists at the new breakpoint", () => {
-    const state = { breakpoint: "phone", panel: "widgets" };
+  it("ignores the overflow on a desktop, where the toolbar shows every control", () => {
+    expect(panelReducer(closed("desktop"), { type: "toggle", panel: "tools" }).tools).toBe(false);
+  });
+
+  it("keeps an open panel and overflow that still exist at the new breakpoint", () => {
+    const state = { breakpoint: "phone", panel: "widgets", tools: true };
     expect(panelReducer(state, { type: "breakpoint", breakpoint: "tablet" })).toEqual({
       breakpoint: "tablet",
       panel: "widgets",
+      tools: true,
     });
   });
 
-  it("closes an open panel the new breakpoint shows inline", () => {
-    const state = { breakpoint: "phone", panel: "settings" };
-    expect(panelReducer(state, { type: "breakpoint", breakpoint: "tablet" })).toEqual({
-      breakpoint: "tablet",
-      panel: null,
-    });
+  it("closes what the new breakpoint shows inline", () => {
+    expect(
+      panelReducer(
+        { ...closed("phone"), panel: "settings" },
+        { type: "breakpoint", breakpoint: "tablet" },
+      ),
+    ).toEqual(closed("tablet"));
+    expect(
+      panelReducer(
+        { ...closed("tablet"), tools: true },
+        { type: "breakpoint", breakpoint: "desktop" },
+      ),
+    ).toEqual(closed("desktop"));
   });
 
   it("returns the same state for an unknown action", () => {
-    const state = { breakpoint: "phone", panel: null };
+    const state = closed("phone");
     // @ts-expect-error: an action the reducer does not know
     expect(panelReducer(state, { type: "other" })).toBe(state);
   });

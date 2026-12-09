@@ -5,12 +5,13 @@ const currentBreakpoint = () => breakpointFor((query) => window.matchMedia(query
 
 /**
  * The editor's layout state: the breakpoint (from the same media queries as index.css) and the
- * one panel (widget list, settings or toolbar overflow) that is open on a phone or tablet.
+ * panels (widget list or settings, and the toolbar's overflow) open on a phone or tablet.
  */
 export default function useLayout() {
   const [state, dispatch] = useReducer(panelReducer, null, () => ({
     breakpoint: currentBreakpoint(),
     panel: null,
+    tools: false,
   }));
 
   useEffect(() => {
@@ -23,7 +24,7 @@ export default function useLayout() {
   }, []);
 
   const toggle = useCallback((panel) => dispatch({ type: "toggle", panel }), []);
-  const close = useCallback(() => dispatch({ type: "close" }), []);
+  const close = useCallback((panel) => dispatch({ type: "close", panel }), []);
 
   return { ...state, toggle, close };
 }

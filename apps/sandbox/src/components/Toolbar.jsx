@@ -23,11 +23,11 @@ export default function Toolbar({
   widgetName,
   compact,
   panel,
+  toolsOpen,
   onTogglePanel,
-  onClosePanel,
+  onCloseTools,
   showWidgetsToggle,
 }) {
-  const toolsOpen = panel === "tools";
   const toolbarRef = useRef(null);
   const toolsToggleRef = useRef(null);
 
@@ -35,12 +35,12 @@ export default function Toolbar({
   useEffect(() => {
     if (!toolsOpen) return;
     const onPointerDown = (event) => {
-      if (!toolbarRef.current?.contains(event.target)) onClosePanel();
+      if (!toolbarRef.current?.contains(event.target)) onCloseTools();
     };
     const onKeyDown = (event) => {
       if (event.key !== "Escape") return;
       const hadFocus = toolbarRef.current?.contains(document.activeElement);
-      onClosePanel();
+      onCloseTools();
       if (hadFocus) toolsToggleRef.current?.focus();
     };
     document.addEventListener("pointerdown", onPointerDown);
@@ -49,7 +49,7 @@ export default function Toolbar({
       document.removeEventListener("pointerdown", onPointerDown);
       document.removeEventListener("keydown", onKeyDown);
     };
-  }, [toolsOpen, onClosePanel]);
+  }, [toolsOpen, onCloseTools]);
 
   return (
     <header className={`preview-toolbar ${compact ? "compact" : ""}`} ref={toolbarRef}>
