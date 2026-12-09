@@ -166,6 +166,12 @@ describe("createTranslator", () => {
     expect(t("at", tokens)).toBe(expected);
   });
 
+  it("leaves the placeholders of a text alone when no tokens are given", () => {
+    const t = WidgetKit.createTranslator(fakeHomey({ at: "At {time}" }));
+    expect(t("at")).toBe("At {time}");
+    expect(t("at", "fallback")).toBe("At {time}");
+  });
+
   it("fills only the tokens' own names, not ones every object has", () => {
     const t = WidgetKit.createTranslator(fakeHomey({ at: "At {time} by {constructor}" }));
     expect(t("at", { time: "1" })).toBe("At 1 by ");
