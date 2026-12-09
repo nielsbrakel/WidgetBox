@@ -297,6 +297,14 @@ describe("findNearestStation", () => {
     expect(findNearestStation(feed, { lat: 52.09, lon: 5.12 })).toBe(ARCEN);
   });
 
+  it("skips stations whose coordinates are text", () => {
+    const text = (lat, lon) => ({ ...DE_BILT, lat, lon });
+    for (const station of [text("52.1", DE_BILT.lon), text(DE_BILT.lat, "5.18")]) {
+      const feed = { actual: { stationmeasurements: [station, ARCEN] } };
+      expect(findNearestStation(feed, { lat: 52.09, lon: 5.12 })).toBe(ARCEN);
+    }
+  });
+
   it("is null when no station qualifies or the feed is malformed", () => {
     expect(
       findNearestStation({ actual: { stationmeasurements: [WIJDENES] } }, { lat: 52, lon: 5 }),

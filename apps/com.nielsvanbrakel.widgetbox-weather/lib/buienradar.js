@@ -6,7 +6,8 @@ const TIME_PATTERN = /^\d{2}:\d{2}$/;
 
 /** Buienradar rain intensity (0-255) to mm/h. */
 function intensityToMmPerHour(value) {
-  if (!Number.isFinite(value) || value <= 0) return 0;
+  // 0 (dry) and below come out under 0.005 mm/h, which rounds to 0.
+  if (!Number.isFinite(value)) return 0;
   return Math.round(10 ** ((value - 109) / 32) * 100) / 100;
 }
 
@@ -18,7 +19,7 @@ function parseRaintext(text) {
     const [rawValue, rawTime] = line.split("|");
     const value = Number.parseInt(rawValue, 10);
     const time = rawTime?.trim();
-    if (Number.isFinite(value) && TIME_PATTERN.test(time ?? "")) {
+    if (Number.isFinite(value) && TIME_PATTERN.test(String(time))) {
       points.push({ time, mmPerHour: intensityToMmPerHour(value) });
     }
   }
@@ -26,7 +27,8 @@ function parseRaintext(text) {
 }
 
 function toNumber(value) {
-  if (value === null || value === undefined || value === "") return null;
+  // Number() reads null and "" as 0; undefined comes out as NaN below.
+  if (value === null || value === "") return null;
   const number = Number(value);
   return Number.isFinite(number) ? number : null;
 }
