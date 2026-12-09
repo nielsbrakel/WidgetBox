@@ -58,6 +58,11 @@ describe("layerPoint and decorBox", () => {
     expect(G.layerPoint(frame, "nowhere", 0)).toEqual(G.layerPoint(frame, "back", 0));
   });
 
+  it("draws the middle layer's guide 1.12 times the tank's scale", () => {
+    const tall = { W: 480, H: 720, sandY: 576 };
+    expect(G.layerPoint(tall, "mid", 0.5).scale).toBeCloseTo(2 * 1.12);
+  });
+
   it("boxes a piece from its foot upwards, centred on its x", () => {
     const d = { id: "d1", x: 0.25, row: "mid" };
     const p = G.decorPos(frame, d);
@@ -136,6 +141,13 @@ describe("REQ-AQ-009 hitTest", () => {
       [at("egg", "e", 102, 100)],
     ];
     expect(G.hitTest(103, 100, groups, [])).toEqual({ type: "drop", id: "near", x: 104, y: 100 });
+    const nearFirst = [[at("drop", "near", 104, 100), at("drop", "far", 100, 100)]];
+    expect(G.hitTest(103, 100, nearFirst, []).id).toBe("near");
+  });
+
+  it("takes the first of two targets at the same distance", () => {
+    const groups = [[at("drop", "left", 96, 100), at("drop", "right", 104, 100)]];
+    expect(G.hitTest(100, 100, groups, []).id).toBe("left");
   });
 
   it("lets an earlier group win over a closer target in a later one", () => {
@@ -159,6 +171,15 @@ describe("REQ-AQ-009 hitTest", () => {
     expect(G.hitTest(20, 50, [], boxes)).toEqual({ type: "decor", id: "back", x: 25, y: 0 });
     expect(G.hitTest(51, 5, [], boxes)).toEqual({ type: "water", x: 51, y: 5 });
     expect(G.hitTest(5, -1, [], boxes)).toEqual({ type: "water", x: 5, y: -1 });
+  });
+
+  it("counts a box's edges as inside it", () => {
+    const boxes = [{ id: "rock", box: { x: 10, y: 20, w: 30, h: 40 } }];
+    const hit = (x, y) => G.hitTest(x, y, [], boxes).type;
+    expect([hit(10, 30), hit(40, 30), hit(20, 20), hit(20, 60)]).toEqual(Array(4).fill("decor"));
+    expect([hit(9.9, 30), hit(40.1, 30), hit(20, 19.9), hit(20, 60.1)]).toEqual(
+      Array(4).fill("water"),
+    );
   });
 
   it("goes through the groups before any decor", () => {

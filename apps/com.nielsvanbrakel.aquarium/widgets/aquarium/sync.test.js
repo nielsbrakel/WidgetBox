@@ -3,6 +3,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const require = createRequire(import.meta.url);
 const S = require("./public/sync.js");
+// Loaded here, not inside a test, so that mutation testing counts its top-level code as loading.
+const server = require("./public/server.js");
 
 /** A widget API whose answers the test hands out one by one. */
 const fakeApi = () => {
@@ -69,7 +71,6 @@ describe("REQ-AQ-002 sending actions in batches", () => {
   });
 
   it("uses the server's limit, and batch ids the server accepts", () => {
-    const server = require("./public/server.js");
     expect(S.MAX_ACTIONS).toBe(server.MAX_ACTIONS);
     const store = new Map();
     const settings = { get: (k) => store.get(k), set: (k, v) => store.set(k, v), unset: () => {} };
