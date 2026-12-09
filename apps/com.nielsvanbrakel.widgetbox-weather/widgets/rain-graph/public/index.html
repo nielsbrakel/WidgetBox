@@ -129,6 +129,17 @@
         showMessage(state.view.message ? t(state.view.message) : "");
       }
 
+      /** Forgets the chart of the old location, so a failed fetch for the new one shows its error. */
+      function clearChart() {
+        state.data = null;
+        state.view = null;
+        hideTooltip();
+        for (const id of ["levels", "plot", "axis"]) $(id).replaceChildren();
+        $("now").hidden = true;
+        renderStatus(false);
+        showMessage(t("common.loading"));
+      }
+
       function renderStatus(failed) {
         const status = RainGraph.status(state.data, failed, language);
         $("status").textContent = status ? t(status.key, status.tokens) : "";
@@ -192,6 +203,7 @@
         state.debounce = setTimeout(() => {
           if (!state.needsFetch) return render();
           state.needsFetch = false;
+          clearChart();
           return poller.refresh();
         }, RainGraph.settingsDelay(state.needsFetch));
       }

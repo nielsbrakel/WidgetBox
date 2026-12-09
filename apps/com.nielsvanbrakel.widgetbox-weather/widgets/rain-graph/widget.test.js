@@ -172,6 +172,36 @@ describe("REQ-WTH-001 REQ-WTH-003 REQ-WTH-004 REQ-WTH-005 REQ-WTH-011 REQ-PLAT-0
     expect(document.querySelector("#status").textContent).toMatch(/^Offline · updated/);
   });
 
+  // A chart for the old place would read as the new place's rain, offline or not.
+  it("shows the error for a new location instead of the old chart", async () => {
+    const api = vi.fn().mockResolvedValueOnce(RAIN).mockRejectedValue(new Error("UPSTREAM"));
+    const { $, $$, setSetting } = await load({ api });
+    setSetting("latitude", "60");
+    await vi.advanceTimersByTimeAsync(600);
+    expect($$("#plot *")).toHaveLength(0);
+    expect($$("#levels *, #axis *")).toHaveLength(0);
+    expect($("#now").hidden).toBe(true);
+    expect($("#message").textContent).toBe("Could not load weather data. Retrying automatically.");
+    expect($("#status").textContent).toBe("");
+  });
+
+  it("shows loading while it fetches a new location, then its chart", async () => {
+    let answer;
+    const api = vi
+      .fn()
+      .mockResolvedValueOnce(RAIN)
+      .mockImplementationOnce(() => new Promise((resolve) => (answer = resolve)));
+    const { $, $$, setSetting } = await load({ api });
+    setSetting("longitude", "4.9");
+    await vi.advanceTimersByTimeAsync(600);
+    expect($("#message").textContent).toBe("Loading…");
+    expect($$("#plot *")).toHaveLength(0);
+    answer(DRY);
+    await vi.advanceTimersByTimeAsync(0);
+    expect($$("#plot rect")).toHaveLength(24);
+    expect($("#status").textContent).toBe("Updated 10:00");
+  });
+
   it("debounces location changes and updates the height for a new aspect ratio", async () => {
     const { Homey, setSetting } = await load();
     setSetting("latitude", "5");
