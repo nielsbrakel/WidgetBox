@@ -4,8 +4,6 @@
     "loading": "Loading…",
     "updated": "Updated {time}",
     "offline": "Offline · updated {time}",
-    "errorTitle": "Could not load weather data",
-    "errorRetry": "Retrying automatically",
     "error": "Could not load weather data. Retrying automatically.",
     "locationRequired": "Set a location in the widget settings",
     "invalidLocation": "The location in the widget settings is not valid"
