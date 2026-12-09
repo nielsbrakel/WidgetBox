@@ -20,19 +20,22 @@ apps/com.nielsvanbrakel.aquarium/widgets/aquarium/
   public/art-fish.js     fish definitions, sprites, fins, special bodies (AquaArtFish)
   public/art-decor.js    decor drawers, glow, outlines (AquaArtDecor)
   public/art.js          coins, algae, eggs, food, previews; assembles AquaArt
-  public/scene.js        animated tank: agents, food, effects, hit tests (AquaScene)
+  public/scene-geometry.js  where coins, debris, eggs, algae and decor stand, and what a tap hits (AquaSceneGeometry, UMD)
+  public/scene.js        animated tank: agents, food, effects, drawing (AquaScene)
   public/icons.js        pixel icon grids and their SVG shapes (AquaIcons, UMD)
   public/views.js        what the HUD, tray, cards, sheets and messages show, as data (AquaViews, UMD)
   public/ui.js           builds those views as elements, routes taps, i18n (AquaUI)
   public/main.js         Game: Homey wiring, optimistic actions, sync, tap routing
 apps/sandbox/src/lib/mocks/aquariumMocks.js   real engine against localStorage
 apps/sandbox/src/lib/mocks/aquariumScenarios.js  named scenarios as saves
-widgets/aquarium/*.test.js (in the aquarium app)  Vitest: engine, api, views, icons, pacing bot
+widgets/aquarium/*.test.js (in the aquarium app)  Vitest: catalog, engine, server, api, scene geometry, views, icons, pacing bot
 tests/e2e/aquarium.spec.ts, tests/pages/AquariumPage.ts   Playwright in the sandbox
 ```
 
 Scripts load in this order: catalog, engine, art-kit, art-biomes, art-fish, art-decor, art,
-scene, icons, views, ui, main. There is no
+scene-geometry, scene, icons, views, ui, main. A position or hit-test rule that depends only on
+the tank size, the time and ids goes in `scene-geometry.js` with a test in
+`scene-geometry.test.js`; agent movement and drawing stay in `scene.js`. There is no
 bundler. A new decision about what the interface shows goes in `views.js` with a test in
 `views.test.js`; `ui.js` only turns views into elements, with `textContent` and `createElement`,
 never `innerHTML`.
