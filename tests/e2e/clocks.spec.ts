@@ -251,9 +251,6 @@ test.describe("Clocks App", () => {
 
     test("should fit a narrow column", async ({ page }) => {
       await page.setViewportSize({ width: 600, height: 800 });
-      // The editor switches to its phone layout on the resize; wait for it, or the settings
-      // helper may read the old layout and look for a select that is folded away.
-      await expect.poll(() => clocks.breakpoint()).toBe("phone");
       await clocks.setSettingSelect("Size", { value: "xlarge" });
       const overflow = await clocks.wordGrid.evaluate(
         (matrix) => matrix.getBoundingClientRect().right - document.documentElement.clientWidth,

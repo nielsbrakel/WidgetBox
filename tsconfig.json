@@ -12,7 +12,10 @@
     "lib": ["es2024", "dom", "dom.iterable"],
     "types": ["node"],
     "noImplicitReturns": true,
-    "noUncheckedIndexedAccess": true
+    "noUncheckedIndexedAccess": true,
+    // Page objects import the sandbox's layout rules (lib/layout.js) and get their JSDoc types;
+    // tsconfig.js.json checks that file itself.
+    "allowJs": true
   },
   "include": ["tests/**/*.ts", "playwright.config.ts"]
 }

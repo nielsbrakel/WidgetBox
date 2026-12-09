@@ -1,6 +1,7 @@
 import { expect, type FrameLocator, type Locator, type Page } from "@playwright/test";
+import { breakpointFor, MEDIA } from "../../apps/sandbox/src/lib/layout.js";
 
-type Breakpoint = "phone" | "tablet" | "desktop";
+type Breakpoint = ReturnType<typeof breakpointFor>;
 
 /**
  * The sandbox editor at any viewport. On a desktop every control is on screen; on a tablet the
@@ -20,12 +21,27 @@ export class SandboxPage {
     await this.page.goto("/");
   }
 
-  /** The layout the sandbox chose for the current viewport (see apps/sandbox/src/lib/layout.js). */
+  /**
+   * The layout for the current viewport, once the sandbox shows it. Right after a resize the
+   * stylesheet already has the new layout while the editor (which hears of it through a media
+   * query listener and a React render) can still be on the old one; reading the class then
+   * made a helper skip opening a panel the new layout folds away.
+   */
   async breakpoint(): Promise<Breakpoint> {
     const app = this.page.locator(".app-container");
-    await expect(app).toHaveClass(/layout-/);
-    const match = (await app.getAttribute("class"))?.match(/layout-(phone|tablet|desktop)/);
-    return (match?.[1] ?? "desktop") as Breakpoint;
+    let expected: Breakpoint = "desktop";
+    await expect
+      .poll(async () => {
+        const matching = await this.page.evaluate(
+          (queries) => queries.filter((query) => window.matchMedia(query).matches),
+          Object.values(MEDIA),
+        );
+        expected = breakpointFor((query) => matching.includes(query));
+        const shown = (await app.getAttribute("class"))?.match(/\blayout-(\w+)/)?.[1];
+        return shown === expected ? "in step" : `shows ${shown}, viewport is ${expected}`;
+      })
+      .toBe("in step");
+    return expected;
   }
 
   get widgetsSheet() {
