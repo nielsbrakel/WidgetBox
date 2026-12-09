@@ -204,6 +204,7 @@
       size: settings.size || "medium",
       color: settings.color || "default",
       align: settings.horizontalAlignment || "center",
+      tickMs: 60000,
     };
   }
 

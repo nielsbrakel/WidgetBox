@@ -21,6 +21,7 @@
       createTicker,
       createTranslator,
       readClock,
+      readLanguage,
       spokenTime,
     } = WidgetKit;
     const WIDGET_ID = "flip-clock";
@@ -32,7 +33,7 @@
     let settings = {};
     let config = {};
     let locale = "en";
-    let periodLabels = { am: "AM", pm: "PM" };
+    let periodLabels = {};
     let cards = {};
     let renderedMinute = -1;
 
@@ -170,10 +171,9 @@
     }
 
     window.onHomeyReady = (Homey) => {
-      const t = createTranslator(Homey, `widgets.${WIDGET_ID}`);
       settings = Homey.getSettings();
-      locale = t("language", navigator.language || "en");
-      periodLabels = { am: t("am", "AM"), pm: t("pm", "PM") };
+      locale = readLanguage(Homey);
+      periodLabels = FlipClock.labels(createTranslator(Homey, `widgets.${WIDGET_ID}`));
       document.documentElement.lang = locale;
 
       const reportHeight = createHeightReporter(Homey);

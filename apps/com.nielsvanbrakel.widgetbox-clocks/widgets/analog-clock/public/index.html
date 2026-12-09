@@ -30,9 +30,7 @@
     <script src="analog-clock.js"></script>
 
     <script>
-    const { createHeightReporter, createTicker, createTranslator, readClock, spokenTime } =
-      WidgetKit;
-    const WIDGET_ID = "analog-clock";
+    const { createHeightReporter, createTicker, readClock, readLanguage, spokenTime } = WidgetKit;
     const SVG_NS = "http://www.w3.org/2000/svg";
 
     const app = document.getElementById("app");
@@ -99,9 +97,8 @@
     }
 
     window.onHomeyReady = (Homey) => {
-      const t = createTranslator(Homey, `widgets.${WIDGET_ID}`);
       settings = Homey.getSettings();
-      locale = t("language", navigator.language || "en");
+      locale = readLanguage(Homey);
       document.documentElement.lang = locale;
 
       const reportHeight = createHeightReporter(Homey);

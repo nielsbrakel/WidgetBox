@@ -8,6 +8,14 @@ const LABELS = { am: "AM", pm: "PM" };
 const reading = (hours, minutes, seconds, period = "am") => ({ hours, minutes, seconds, period });
 const config = (hour12, showSeconds) => ({ ...DigitalClock.readConfig({}), hour12, showSeconds });
 
+describe("labels", () => {
+  it("takes each label from the translator, with its default as the fallback", () => {
+    const untranslated = (_key, fallback) => fallback;
+    expect(DigitalClock.labels(untranslated)).toEqual({ am: "AM", pm: "PM" });
+    expect(DigitalClock.labels((key) => `x.${key}`)).toEqual({ am: "x.am", pm: "x.pm" });
+  });
+});
+
 describe("readConfig", () => {
   it("uses a 24-hour clock without seconds, with the short weekday date, medium, normal, theme colour and centred by default", () => {
     expect(DigitalClock.readConfig({})).toEqual({

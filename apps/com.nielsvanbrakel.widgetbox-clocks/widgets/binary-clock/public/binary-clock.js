@@ -72,5 +72,17 @@
     /** @type {number} */ natural,
   ) => Math.floor(fit * (available / natural) * 1000) / 1000;
 
-  return { appClasses, digits, dots, groups, nextFit, readConfig };
+  /**
+   * The clock's labels, translated with `t(key, fallback)`; the fallback is the label's default.
+   * @param {(key: string, fallback: string) => string} t
+   */
+  const labels = (t) => ({
+    hours: t("hours", "H"),
+    minutes: t("minutes", "M"),
+    seconds: t("seconds", "S"),
+    am: t("am", "AM"),
+    pm: t("pm", "PM"),
+  });
+
+  return { appClasses, digits, dots, groups, labels, nextFit, readConfig };
 });

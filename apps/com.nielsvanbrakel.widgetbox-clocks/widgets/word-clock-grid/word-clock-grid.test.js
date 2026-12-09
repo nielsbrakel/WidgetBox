@@ -125,6 +125,7 @@ describe("readConfig", () => {
       size: "medium",
       color: "default",
       align: "center",
+      tickMs: 60000,
     });
   });
 
@@ -136,7 +137,13 @@ describe("readConfig", () => {
         color: "red",
         horizontalAlignment: "left",
       }),
-    ).toEqual({ language: "nl", size: "small", color: "red", align: "left" });
+    ).toEqual({
+      language: "nl",
+      size: "small",
+      color: "red",
+      align: "left",
+      tickMs: 60000,
+    });
   });
 });
 

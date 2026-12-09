@@ -125,6 +125,7 @@
       fontWeight: settings.fontWeight || "normal",
       color: settings.color || "default",
       align: settings.horizontalAlignment || "center",
+      tickMs: 60000,
     };
   }
 

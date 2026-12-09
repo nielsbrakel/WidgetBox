@@ -19,8 +19,14 @@
     <script src="digital-clock.js"></script>
 
     <script>
-    const { contentWidth, createHeightReporter, createTicker, createTranslator, readClock } =
-      WidgetKit;
+    const {
+      contentWidth,
+      createHeightReporter,
+      createTicker,
+      createTranslator,
+      readClock,
+      readLanguage,
+    } = WidgetKit;
     const WIDGET_ID = "digital-clock";
 
     const app = document.getElementById("app");
@@ -33,7 +39,7 @@
     let settings = {};
     let config = {};
     let locale = "en";
-    let periodLabels = { am: "AM", pm: "PM" };
+    let periodLabels = {};
     let renderedDateKey = "";
     let renderedTimeLength = 0;
 
@@ -85,10 +91,9 @@
     }
 
     window.onHomeyReady = (Homey) => {
-      const t = createTranslator(Homey, `widgets.${WIDGET_ID}`);
       settings = Homey.getSettings();
-      locale = t("language", navigator.language || "en");
-      periodLabels = { am: t("am", "AM"), pm: t("pm", "PM") };
+      locale = readLanguage(Homey);
+      periodLabels = DigitalClock.labels(createTranslator(Homey, `widgets.${WIDGET_ID}`));
       document.documentElement.lang = locale;
 
       const reportHeight = createHeightReporter(Homey);

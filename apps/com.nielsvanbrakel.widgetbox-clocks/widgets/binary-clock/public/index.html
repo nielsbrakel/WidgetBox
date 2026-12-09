@@ -21,6 +21,7 @@
       createTicker,
       createTranslator,
       readClock,
+      readLanguage,
       spokenTime,
     } = WidgetKit;
     const WIDGET_ID = "binary-clock";
@@ -31,7 +32,7 @@
     let settings = {};
     let config = {};
     let locale = "en";
-    const labels = { hours: "H", minutes: "M", seconds: "S", am: "AM", pm: "PM" };
+    let labels = {};
     let columns = [];
     let periodElement = null;
     let renderedMinute = -1;
@@ -133,11 +134,10 @@
     }
 
     window.onHomeyReady = (Homey) => {
-      const t = createTranslator(Homey, `widgets.${WIDGET_ID}`);
       settings = Homey.getSettings();
-      locale = t("language", navigator.language || "en");
+      locale = readLanguage(Homey);
       document.documentElement.lang = locale;
-      for (const key of Object.keys(labels)) labels[key] = t(key, labels[key]);
+      labels = BinaryClock.labels(createTranslator(Homey, `widgets.${WIDGET_ID}`));
 
       const reportHeight = createHeightReporter(Homey);
       const ticker = createTicker(render, () => config.tickMs);

@@ -43,6 +43,14 @@ describe("periodSizer", () => {
   });
 });
 
+describe("labels", () => {
+  it("takes each label from the translator, with its default as the fallback", () => {
+    const untranslated = (_key, fallback) => fallback;
+    expect(FlipClock.labels(untranslated)).toEqual({ am: "AM", pm: "PM" });
+    expect(FlipClock.labels((key) => `x.${key}`)).toEqual({ am: "x.am", pm: "x.pm" });
+  });
+});
+
 describe("readConfig", () => {
   it("uses a 24-hour clock without seconds, with colons, medium, theme colour and centred by default", () => {
     expect(FlipClock.readConfig({})).toEqual({

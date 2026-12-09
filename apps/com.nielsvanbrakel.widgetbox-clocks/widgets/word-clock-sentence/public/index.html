@@ -14,9 +14,7 @@
     <script src="vendor/widget-kit.js"></script>
     <script src="word-clock-sentence.js"></script>
     <script>
-    const { createHeightReporter, createTicker } = WidgetKit;
-    const WIDGET_ID = "word-clock-sentence";
-    const MINUTE = 60 * 1000;
+    const { createHeightReporter, createTicker, readLanguage } = WidgetKit;
 
     const app = document.getElementById("app");
     const timeText = document.getElementById("time-text");
@@ -61,10 +59,10 @@
 
     window.onHomeyReady = (Homey) => {
       settings = Homey.getSettings();
-      homeyLanguage = Homey.__(`widgets.${WIDGET_ID}.language`);
+      homeyLanguage = readLanguage(Homey);
 
       const reportHeight = createHeightReporter(Homey);
-      const ticker = createTicker(render, () => MINUTE, { slackMs: 50 });
+      const ticker = createTicker(render, () => config.tickMs, { slackMs: 50 });
 
       applySettings();
       ticker.start();

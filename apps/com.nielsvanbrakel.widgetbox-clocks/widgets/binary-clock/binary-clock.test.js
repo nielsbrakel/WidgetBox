@@ -38,6 +38,26 @@ describe("dots", () => {
   });
 });
 
+describe("labels", () => {
+  it("takes each label from the translator, with its default as the fallback", () => {
+    const untranslated = (_key, fallback) => fallback;
+    expect(BinaryClock.labels(untranslated)).toEqual({
+      hours: "H",
+      minutes: "M",
+      seconds: "S",
+      am: "AM",
+      pm: "PM",
+    });
+    expect(BinaryClock.labels((key) => `x.${key}`)).toEqual({
+      hours: "x.hours",
+      minutes: "x.minutes",
+      seconds: "x.seconds",
+      am: "x.am",
+      pm: "x.pm",
+    });
+  });
+});
+
 describe("readConfig", () => {
   it("uses a 24-hour clock without seconds, labels, horizontal, medium, orange and centred by default", () => {
     expect(BinaryClock.readConfig({})).toEqual({

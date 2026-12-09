@@ -72,6 +72,7 @@ describe("readConfig", () => {
       fontWeight: "normal",
       color: "default",
       align: "center",
+      tickMs: 60000,
     });
   });
 
@@ -90,6 +91,7 @@ describe("readConfig", () => {
       fontWeight: "light",
       color: "purple",
       align: "right",
+      tickMs: 60000,
     });
   });
 });

@@ -88,5 +88,14 @@
   const fitScale = (/** @type {number} */ natural, /** @type {number} */ available) =>
     natural > available ? available / natural : 1;
 
-  return { appClasses, dateKey, fitScale, formatDate, readConfig, timeText };
+  /**
+   * The clock's labels, translated with `t(key, fallback)`; the fallback is the label's default.
+   * @param {(key: string, fallback: string) => string} t
+   */
+  const labels = (t) => ({
+    am: t("am", "AM"),
+    pm: t("pm", "PM"),
+  });
+
+  return { appClasses, dateKey, fitScale, formatDate, labels, readConfig, timeText };
 });

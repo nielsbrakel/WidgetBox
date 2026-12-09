@@ -1,10 +1,7 @@
 {
+  "language": "en",
   "widgets": {
-    "analog-clock": {
-      "language": "en"
-    },
     "binary-clock": {
-      "language": "en",
       "hours": "H",
       "minutes": "M",
       "seconds": "S",
@@ -12,20 +9,12 @@
       "pm": "PM"
     },
     "digital-clock": {
-      "language": "en",
       "am": "AM",
       "pm": "PM"
     },
     "flip-clock": {
-      "language": "en",
       "am": "AM",
       "pm": "PM"
-    },
-    "word-clock-grid": {
-      "language": "en"
-    },
-    "word-clock-sentence": {
-      "language": "en"
     },
     "stopwatch": {
       "name": "Stopwatch",
