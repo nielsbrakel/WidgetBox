@@ -4,9 +4,9 @@
 import { execSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
+import { staticCopies } from "./registry.js";
 
 const root = path.resolve(import.meta.dirname, "..");
-const apps = path.resolve(root, "..");
 const dist = path.join(root, "dist");
 const run = (cmd, env = {}) =>
   execSync(cmd, { cwd: root, stdio: "inherit", env: { ...process.env, ...env } });
@@ -15,19 +15,8 @@ try {
   run("node scripts/generate-registry.js", { SANDBOX_STATIC: "1" });
   run("npx vite build --base ./");
   const registry = JSON.parse(fs.readFileSync(path.join(root, "src/registry.json"), "utf-8"));
-  for (const app of new Set(registry.map((w) => w.app))) {
-    const appDir = path.join(apps, app);
-    const locales = path.join(appDir, "locales");
-    if (fs.existsSync(locales)) {
-      fs.cpSync(locales, path.join(dist, "widgets", app, "locales"), { recursive: true });
-    }
-    for (const w of registry.filter((x) => x.app === app)) {
-      fs.cpSync(
-        path.join(appDir, "widgets", w.id, "public"),
-        path.join(dist, "widgets", app, w.id),
-        { recursive: true },
-      );
-    }
+  for (const { from, to } of staticCopies(registry, path.resolve(root, ".."), dist)) {
+    if (fs.existsSync(from)) fs.cpSync(from, to, { recursive: true });
   }
   console.log(`Static sandbox with ${registry.length} widgets written to ${dist}`);
 } finally {

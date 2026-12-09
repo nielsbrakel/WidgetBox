@@ -4,7 +4,7 @@
  * The "real" scenarios call the public Buienradar endpoints from the browser.
  */
 
-const WEATHER_WIDGETS = ["rain-graph", "station", "daily-forecast", "weather-map"];
+export const WEATHER_WIDGETS = ["rain-graph", "station", "daily-forecast", "weather-map"];
 const MOCK_LOCATION = { latitude: 52.09, longitude: 5.12 };
 const ICON_BASE = "https://cdn.buienradar.nl/resources/images/icons/weather/96x96/";
 
@@ -169,13 +169,8 @@ const REAL_HANDLERS = {
   "daily-forecast": fetchRealForecast,
 };
 
-/**
- * Handles an API call for a weather widget.
- * Returns the response, or null when the widget is not a weather widget.
- */
-export async function handleWeatherApi(widgetId, scenario, _settings, _method, endpoint) {
-  if (!WEATHER_WIDGETS.includes(widgetId)) return null;
-
+/** Answers an API call of a weather widget (one of WEATHER_WIDGETS) in a debug scenario. */
+export async function handleWeatherApi(widgetId, scenario, endpoint) {
   if (endpoint.startsWith("/location")) {
     return scenario.id === "no-location" ? null : MOCK_LOCATION;
   }

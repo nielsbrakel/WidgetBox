@@ -19,6 +19,8 @@ export default {
     "apps/*/lib/**/*.js",
     "apps/*/widgets/*/api.js",
     "apps/*/widgets/*/public/*.js",
+    "apps/sandbox/src/lib/**/*.js",
+    "apps/sandbox/scripts/*.js",
     "packages/*/src/**/*.js",
     "scripts/*.mjs",
     "!**/*.test.js",
@@ -28,6 +30,10 @@ export default {
     "!apps/com.nielsvanbrakel.aquarium/widgets/aquarium/public/{art,scene,ui,main}.js",
     // Git hook installer and bundle check: no unit tests, run in CI as they are.
     "!scripts/{check-bundles,install-hooks}.mjs",
+    // Command-line shells around apps/sandbox/scripts/registry.js: they write files and run Vite.
+    "!apps/sandbox/scripts/{build-static,generate-registry}.js",
+    // The aquarium's debug saves: sandbox fixtures, loaded one by one in aquariumMocks.test.js.
+    "!apps/sandbox/src/lib/mocks/aquariumScenarios.js",
   ],
   // Mutants in module-level data (word clock grids, constant tables) can't be traced to a test, so
   // each one reruns the whole suite: they took half the run time, spent on table entries. This

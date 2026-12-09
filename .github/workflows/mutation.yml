@@ -13,6 +13,8 @@ on:
       - "apps/*/widgets/*/api.js"
       - "apps/*/widgets/*/public/*.js"
       - "apps/*/widgets/*/*.test.js"
+      - "apps/sandbox/src/lib/**"
+      - "apps/sandbox/scripts/**"
       - "packages/*/src/**"
       - "scripts/*.mjs"
       - "tests/repo/**"

@@ -1,86 +1,73 @@
-import { handleAquariumApi, resetAquariumScenario } from "./mocks/aquariumMocks";
-import { handleWeatherApi } from "./mocks/weatherMocks";
+import { handleAquariumApi } from "./mocks/aquariumMocks";
+import { handleWeatherApi, WEATHER_WIDGETS } from "./mocks/weatherMocks";
 import { SCENARIOS } from "./scenarios";
 
-class SimpleEventEmitter {
-  constructor() {
-    this.events = {};
+/**
+ * The text at a dotted key of a locale file, with `{token}`s filled in from `tokens` (unknown
+ * ones stay as they are); null when the key names no text.
+ * @param {Record<string, any> | null} locale
+ * @param {string} key
+ * @param {Record<string, unknown>} [tokens]
+ * @returns {string | null}
+ */
+export function translate(locale, key, tokens) {
+  /** @type {unknown} */
+  let value = locale;
+  for (const part of key.split(".")) {
+    value = value && typeof value === "object" && Object.hasOwn(value, part) ? value[part] : null;
+  }
+  if (typeof value !== "string") return null;
+  if (!tokens) return value;
+  return value.replace(/\{(\w+)\}/g, (text, name) =>
+    Object.hasOwn(tokens, name) && tokens[name] != null ? String(tokens[name]) : text,
+  );
+}
+
+/**
+ * The Homey widget SDK as the sandbox gives it to a widget page (`window.Homey`): settings,
+ * translations, height and the widget API, answered by the mocks of the active debug scenario.
+ * The e2e tests read `readyCount`, `missingTranslations` and `lastPopupUrl`
+ * (tests/e2e/widget-contract.spec.ts): a widget that never calls ready() spins forever on a
+ * Homey, calling it twice is undefined, and a missing translation shows as its key.
+ */
+class MockHomey {
+  /** @param {{ widgetId: string, onHeightChange?: (height: number | string) => void }} options */
+  constructor({ widgetId, onHeightChange = () => {} }) {
+    this.widgetId = widgetId;
+    this.onHeightChange = onHeightChange;
+    this.widgetInstanceId = "mock-widget-id-12345";
+    /** @type {Record<string, unknown>} */
+    this.settings = {};
+    /** @type {Record<string, any> | null} */
+    this.localeData = null;
+    this.activeScenario = "default";
+    this.readyCount = 0;
+    /** @type {Set<string>} */
+    this.missingTranslations = new Set();
+    /** @type {string | undefined} */
+    this.lastPopupUrl = undefined;
+    /** @type {Map<string, Function[]>} */
+    this.listeners = new Map();
   }
 
   on(event, listener) {
-    if (!this.events[event]) {
-      this.events[event] = [];
-    }
-    this.events[event].push(listener);
+    this.listeners.set(event, [...(this.listeners.get(event) ?? []), listener]);
     return this;
-  }
-
-  emit(event, ...args) {
-    if (!this.events[event]) return false;
-    for (const listener of this.events[event]) listener(...args);
-    return true;
-  }
-
-  removeListener(event, listener) {
-    if (!this.events[event]) return this;
-    this.events[event] = this.events[event].filter((l) => l !== listener);
-    return this;
-  }
-}
-
-class MockHomey extends SimpleEventEmitter {
-  constructor(options = {}) {
-    super();
-    this.settings = {};
-    this.onHeightChange = options.onHeightChange || (() => {});
-    this.widgetId = options.widgetId || "mock-widget-id-12345";
-    this.localeData = null;
-    this.widgetInstanceId = "mock-widget-id-12345";
-    this.activeScenario = "default";
-    // What a real Homey would get wrong: e2e tests read these (tests/e2e/widget-contract.spec.ts).
-    // A widget that never calls ready() spins forever on a Homey; calling it twice is undefined.
-    this.readyCount = 0;
-    this.missingTranslations = new Set();
   }
 
   setLocaleData(data) {
     this.localeData = data;
-    this.emit("update", {});
   }
 
   ready(options) {
     this.readyCount += 1;
     console.log("[MockHomey] Widget ready", options);
-    if (options?.height != null && this.onHeightChange) {
-      this.onHeightChange(options.height);
-    }
+    if (options?.height != null) this.onHeightChange(options.height);
   }
 
   __(key, tokens) {
-    // Try to resolve the key from locale data
-    if (this.localeData) {
-      const parts = key.split(".");
-      let value = this.localeData;
-
-      for (const part of parts) {
-        if (value && typeof value === "object" && part in value) {
-          value = value[part];
-        } else {
-          value = null;
-          break;
-        }
-      }
-
-      if (value && typeof value === "string") {
-        // Replace tokens if provided: {key} → value
-        if (tokens && typeof tokens === "object") {
-          return value.replace(/\{(\w+)\}/g, (_, k) => tokens[k] ?? `{${k}}`);
-        }
-        return value;
-      }
-    }
-
-    // Missing: record it and show the raw key, so the gap is visible instead of plausible text.
+    const text = translate(this.localeData, key, tokens);
+    if (text !== null) return text;
     this.missingTranslations.add(key);
     console.warn(`[MockHomey] Missing translation: ${key}`);
     return key;
@@ -90,17 +77,17 @@ class MockHomey extends SimpleEventEmitter {
     return { ...this.settings };
   }
 
-  updateSettings(newSettings) {
-    this.settings = { ...this.settings, ...newSettings };
-    this.emit("settings", this.settings);
-    Object.entries(newSettings).forEach(([key, value]) => {
-      this.emit("settings.set", key, value);
-    });
+  /** What the sandbox's settings panel calls: one `settings.set` event per changed key. */
+  updateSettings(changes) {
+    this.settings = { ...this.settings, ...changes };
+    for (const [key, value] of Object.entries(changes)) {
+      for (const listener of this.listeners.get("settings.set") ?? []) listener(key, value);
+    }
   }
 
   setHeight(height) {
     console.log(`[MockHomey] setHeight: ${height}`);
-    this.onHeightChange?.(height);
+    this.onHeightChange(height);
   }
 
   getWidgetInstanceId() {
@@ -114,57 +101,29 @@ class MockHomey extends SimpleEventEmitter {
 
   setScenario(scenarioId) {
     this.activeScenario = scenarioId;
-    // Reset persisted mock state so the new scenario loads fresh
-    if (this.widgetId === "aquarium") {
-      resetAquariumScenario(scenarioId);
-    }
   }
 
   async api(method, endpoint, body) {
-    const scenarioDef = SCENARIOS[this.widgetId]?.[this.activeScenario] || { type: "mock" };
+    if (endpoint.startsWith("/state")) return this.stateApi(method, endpoint, body);
 
-    // State endpoint (persistent via localStorage)
-    if (endpoint.startsWith("/state")) {
-      return this._handleStateApi(method, endpoint, body);
+    const scenario = SCENARIOS[this.widgetId]?.[this.activeScenario] ?? { type: "mock" };
+    if (scenario.type === "error") throw new Error("Simulated API Error (Debug Scenario)");
+
+    if (WEATHER_WIDGETS.includes(this.widgetId)) {
+      return handleWeatherApi(this.widgetId, { ...scenario, id: this.activeScenario }, endpoint);
     }
-
-    // Error scenario
-    if (scenarioDef.type === "error") {
-      throw new Error("Simulated API Error (Debug Scenario)");
-    }
-
-    // Delegate to widget-specific mock handlers
-    const weatherResult = await handleWeatherApi(
-      this.widgetId,
-      { ...scenarioDef, id: this.activeScenario },
-      this.settings,
-      method,
-      endpoint,
-    );
-    if (weatherResult !== null) return weatherResult;
-
-    // Aquarium widget
-    const aquariumResult = handleAquariumApi(
-      this.widgetId,
-      method,
-      endpoint,
-      body,
-      this.activeScenario,
-    );
-    if (aquariumResult !== null) return aquariumResult;
-
-    // Default fallback
+    if (this.widgetId === "aquarium") return handleAquariumApi(method, body, this.activeScenario);
     return { mock: true, message: "Mock response" };
   }
 
-  _handleStateApi(method, endpoint, body) {
-    const urlParts = endpoint.split("?");
-    const queryParams = new URLSearchParams(urlParts[1]);
-    const widgetId = queryParams.get("widgetId");
-    // Scoped per widget type, like the `<prefix>_<instanceId>` settings keys on a real Homey
-    const key = `mock_state_${this.widgetId}_${widgetId}`;
-
-    // Mirrors lib/widgetState.js: both calls return the stored state plus Homey's clock
+  /**
+   * The timer and stopwatch state endpoint, kept in localStorage per widget type and instance
+   * like the `<prefix>_<instanceId>` settings keys on a real Homey. Mirrors lib/widgetState.js:
+   * both reads and writes return the stored state plus Homey's clock.
+   */
+  stateApi(method, endpoint, body) {
+    const instanceId = new URLSearchParams(endpoint.split("?")[1]).get("widgetId");
+    const key = `mock_state_${this.widgetId}_${instanceId}`;
     if (method === "PUT") {
       const state = { ...body, updatedAt: Date.now() };
       localStorage.setItem(key, JSON.stringify(state));
@@ -174,10 +133,8 @@ class MockHomey extends SimpleEventEmitter {
       const data = localStorage.getItem(key);
       return data ? { ...JSON.parse(data), serverNow: Date.now() } : null;
     }
-    if (method === "DELETE") {
-      localStorage.removeItem(key);
-      return null;
-    }
+    if (method === "DELETE") localStorage.removeItem(key);
+    return null;
   }
 }
 

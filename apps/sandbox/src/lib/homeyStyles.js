@@ -2,9 +2,7 @@
  * Injects Homey CSS variables and classes into an iframe document.
  * Mirrors the real Homey widget runtime styling environment.
  */
-export function injectHomeyStyles(doc) {
-  if (!doc) return;
-
+function injectHomeyStyles(doc) {
   let style = doc.getElementById("homey-mock-styles");
   if (!style) {
     style = doc.createElement("style");
@@ -166,9 +164,8 @@ export function setIframeTheme(doc, theme) {
   doc.body.classList.toggle("homey-dark-mode", theme === "dark");
   doc.body.dataset.theme = theme;
 
-  // Ensure homey-widget class is present by default
+  // The default layout class, unless the page chose another one.
   if (
-    !doc.body.classList.contains("homey-widget") &&
     !doc.body.classList.contains("homey-widget-small") &&
     !doc.body.classList.contains("homey-widget-full")
   ) {

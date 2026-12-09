@@ -19,7 +19,8 @@ apps/com.nielsvanbrakel.aquarium/widgets/aquarium/
   public/scene.js        animated tank: agents, food, effects, hit tests (AquaScene)
   public/ui.js           HUD, dock, tray, cards, sheets, i18n (AquaUI)
   public/main.js         Game: Homey wiring, optimistic actions, sync, tap routing
-apps/sandbox/src/lib/mocks/aquariumMocks.js   real engine against localStorage, named scenarios
+apps/sandbox/src/lib/mocks/aquariumMocks.js   real engine against localStorage
+apps/sandbox/src/lib/mocks/aquariumScenarios.js  named scenarios as saves
 widgets/aquarium/*.test.js (in the aquarium app)  Vitest: engine, api, pacing bot
 tests/e2e/aquarium.spec.ts, tests/pages/AquariumPage.ts   Playwright in the sandbox
 ```

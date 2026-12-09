@@ -13,6 +13,8 @@ export default defineConfig({
       "scripts/**/*.test.js",
       "tests/helpers/**/*.test.js",
       "tests/repo/**/*.test.js",
+      "apps/sandbox/src/lib/**/*.test.js",
+      "apps/sandbox/scripts/**/*.test.js",
     ],
     exclude: ["**/node_modules/**", "**/.homeybuild/**"],
     coverage: {
@@ -22,6 +24,8 @@ export default defineConfig({
       include: [
         "apps/*/lib/**/*.js",
         "apps/*/widgets/*/public/*.js",
+        "apps/sandbox/src/lib/**/*.js",
+        "apps/sandbox/scripts/**/*.js",
         "packages/*/src/**/*.js",
         "scripts/**/*.mjs",
       ],
@@ -34,6 +38,8 @@ export default defineConfig({
         "apps/com.nielsvanbrakel.aquarium/widgets/aquarium/public/scene.js", // canvas renderer
         "apps/com.nielsvanbrakel.aquarium/widgets/aquarium/public/ui.js", // DOM panels and input
         "apps/com.nielsvanbrakel.aquarium/widgets/aquarium/public/main.js", // Homey wiring
+        // Command-line shells around the tested registry.js: they write files and run Vite.
+        "apps/sandbox/scripts/{build-static,generate-registry}.js",
         "scripts/check-bundles.mjs",
         "scripts/install-hooks.mjs",
       ],

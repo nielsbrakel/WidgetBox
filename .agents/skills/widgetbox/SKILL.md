@@ -399,7 +399,9 @@ The sandbox app (`apps/sandbox/`) is a Vite/React application for previewing and
 ```
 apps/sandbox/
 ├── scripts/
-│   └── generate-registry.js    # Scans widget.compose.json files, outputs src/registry.json
+│   ├── registry.js             # Registry entries and static-build copies (tested: registry.test.js)
+│   ├── generate-registry.js    # Writes src/registry.json (CLI around registry.js)
+│   └── build-static.js         # Static copy in dist/ (CLI around registry.js)
 ├── src/
 │   ├── components/
 │   │   ├── Icons.jsx            # SVG icon components
@@ -408,11 +410,13 @@ apps/sandbox/
 │   │   ├── WidgetPreview.jsx    # Iframe preview with Homey card framing
 │   │   └── SettingsPanel.jsx    # Settings controls + debug scenarios
 │   ├── lib/
-│   │   ├── MockHomey.js         # Mock Homey API (settings, height, translations, events)
+│   │   ├── MockHomey.js         # Fake Homey SDK: ready count, translations, settings events, api routing
 │   │   ├── homeyStyles.js       # Injects Homey CSS variables into iframe
 │   │   ├── scenarios.js         # Debug scenario definitions per widget
 │   │   └── mocks/
-│   │       └── weatherMocks.js     # Weather app mock data (Buienradar/Windy shapes)
+│   │       ├── weatherMocks.js      # Weather app mock data (Buienradar shapes)
+│   │       ├── aquariumMocks.js     # The aquarium's real request handler against localStorage
+│   │       └── aquariumScenarios.js # The aquarium's debug saves (fixtures)
 │   ├── App.jsx                  # Root component (state + composition only)
 │   ├── index.css                # All styles (no inline styles in components)
 │   ├── main.jsx                 # React entry point
@@ -426,9 +430,12 @@ apps/sandbox/
 
 To add mock data for a new widget:
 
-1. Create `src/lib/mocks/<widgetName>Mocks.js` with a handler function
-2. Import and call from `MockHomey.api()` method
+1. Create `src/lib/mocks/<widgetName>Mocks.js` with a handler function and a test next to it
+2. Route the widget's calls to it in `MockHomey.api()`
 3. Add debug scenarios in `src/lib/scenarios.js`
+
+`src/lib/` and `scripts/registry.js` are unit-tested (`*.test.js` next to them) and inside
+coverage, the type check and Stryker; every e2e test relies on `MockHomey`.
 
 ### Code Quality Rules
 
