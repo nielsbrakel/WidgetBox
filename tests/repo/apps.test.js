@@ -4,6 +4,7 @@ import { existsSync, readFileSync, statSync } from "node:fs";
 import { createRequire } from "node:module";
 import path from "node:path";
 import { planRelease } from "@homey-widgets/release/release-plan";
+import { main as syncVersions } from "@homey-widgets/release/sync-homey-versions";
 import { describe, expect, it } from "vitest";
 import { BRAND } from "../../design/store-images/brand.mjs";
 import { allWidgets, CONFIG, flatten, homeyApps, imageSize, ROOT, readJson } from "./workspace.js";
@@ -301,6 +302,44 @@ describe("Repository", () => {
   });
 });
 
+// tooling/release/src/release-plan.test.js proves which apps the plan emits; this proves the workflow keeps a
+// tag for uploaded versions only, and stops before an upload without a token.
+describe("REQ-REL-002 the release tags only what it uploaded", () => {
+  const release = readFileSync(path.join(ROOT, ".github/workflows/release.yml"), "utf8");
+  const job = (name) =>
+    release.match(new RegExp(`^ {2}${name}:$[\\s\\S]*?(?=^ {2}[\\w-]+:$|(?![\\s\\S]))`, "m"))[0];
+  const steps = (name) =>
+    job(name)
+      .split(/^ {6}- /m)
+      .slice(1);
+
+  it("creates no tag or release before the upload", () => {
+    expect(job("version")).not.toMatch(/publish-script|create-github-releases/);
+    for (const name of ["version", "plan", "validate"]) {
+      expect(job(name)).not.toMatch(/git tag (?!--list)|gh release|git push|release:tag/);
+    }
+  });
+
+  it("plans from the repository's tags", () => {
+    expect(job("plan")).toMatch(/fetch-depth: 0/);
+    expect(job("plan")).toContain("git tag --list");
+  });
+
+  it("checks the token first, uploads, and only then tags", () => {
+    const publish = steps("publish");
+    const guard = publish.findIndex((step) => step.includes('test -n "$HOMEY_PAT"'));
+    const upload = publish.findIndex((step) => step.includes("app publish"));
+    const tag = publish.findIndex((step) => step.includes("gh release create"));
+    expect(guard).toBe(0);
+    expect(upload).toBeGreaterThan(guard);
+    expect(tag).toBeGreaterThan(upload);
+    // The GitHub token reaches the tag step only, never the Homey CLI.
+    expect(publish[upload]).not.toMatch(/GH_TOKEN|github\.token/);
+    expect(publish[tag]).toMatch(/GH_TOKEN: \$\{\{ github\.token \}\}/);
+    expect(publish[tag]).not.toContain("HOMEY_PAT");
+  });
+});
+
 // tooling/release/src/check-bundles.test.js proves what the bundle check refuses; this proves a release runs it.
 describe("REQ-REL-004 the release checks each app's bundle", () => {
   it("runs the bundle check for every planned app, and publishes only when it passed", () => {
@@ -313,5 +352,15 @@ describe("REQ-REL-004 the release checks each app's bundle", () => {
     const publish = job("publish");
     expect(publish).toMatch(/needs: \[[^\]]*\bvalidate\b[^\]]*\]/);
     expect(publish).toContain("needs.validate.result == 'success'");
+  });
+});
+
+describe("REQ-REL-001 this repository's versions", () => {
+  it("has every app's Homey files at its package version already", () => {
+    expect(syncVersions(ROOT)).toEqual([]);
+  });
+
+  it("holds weather and the aquarium until the owner sets HOMEY_RELEASE_HOLD", () => {
+    expect(CONFIG.releaseHold).toEqual(["weather", "aquarium"]);
   });
 });

@@ -89,7 +89,9 @@ describe("REQ-CLK-001 REQ-CLK-002 REQ-CLK-003 REQ-CLK-007 REQ-PLAT-007 binary cl
         });
       },
     });
-    expect(widget.$("#app").style.getPropertyValue("--fit")).not.toBe("1");
-    expect(clockWidth()).toBeLessThanOrEqual(103);
+    // Three passes go 0.5 (120 px), 0.416 (106.56 px) and 0.39: 102.4 px, the closest three
+    // refinements get when 40 px of labels do not scale.
+    expect(widget.$("#app").style.getPropertyValue("--fit")).toBe("0.39");
+    expect(clockWidth()).toBeCloseTo(102.4, 6);
   });
 });

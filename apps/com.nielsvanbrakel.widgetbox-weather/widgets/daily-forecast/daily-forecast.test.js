@@ -84,6 +84,7 @@ describe("view: which days", () => {
       "Tomorrow",
       "Sunday",
     ]);
+    expect(rows([...days, day("2026-10-05", 1, 2)], { count: "3" })).toHaveLength(3);
   });
 
   it("keeps fewer days when the forecast is shorter", () => {
@@ -92,6 +93,10 @@ describe("view: which days", () => {
 
   it("drops days without a date and reads a missing list as empty", () => {
     expect(rows([{ date: null }, day("2026-10-02")])).toHaveLength(1);
+    // Remote data: a date that is not text is dropped, even one that reads like a date.
+    expect(rows([{ date: ["2026-10-03"] }, { date: { y: 2026 } }, day("2026-10-02")])).toHaveLength(
+      1,
+    );
     expect(DailyForecast.view(null, FRIDAY, DailyForecast.readConfig({}), "en", LABELS)).toEqual(
       [],
     );

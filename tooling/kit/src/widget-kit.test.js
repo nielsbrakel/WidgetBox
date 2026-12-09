@@ -340,6 +340,39 @@ describe("REQ-TMR-005 createStateSync", () => {
     expect(sync.isSaving()).toBe(false);
   });
 
+  it("waits the full delay after the last change before it saves", async () => {
+    const { sync, request } = setup({ responses: { PUT: {} } });
+    sync.saveSoon();
+    vi.advanceTimersByTime(200);
+    sync.saveSoon();
+    await vi.advanceTimersByTimeAsync(299);
+    expect(request).not.toHaveBeenCalled();
+    await vi.advanceTimersByTimeAsync(1);
+    expect(request).toHaveBeenCalledOnce();
+  });
+
+  it("cancels the pending save when it flushes, so the next change waits its full delay", async () => {
+    const { sync, request } = setup({ responses: { PUT: {} } });
+    sync.saveSoon();
+    vi.advanceTimersByTime(100);
+    await sync.flush();
+    vi.advanceTimersByTime(50);
+    sync.saveSoon();
+    await vi.advanceTimersByTimeAsync(299);
+    expect(request).toHaveBeenCalledOnce();
+    await vi.advanceTimersByTimeAsync(1);
+    expect(request).toHaveBeenCalledTimes(2);
+  });
+
+  it("takes a Homey without a stored state, or without its clock, as nothing new", async () => {
+    const empty = setup({ responses: { GET: null } });
+    expect(await empty.sync.load()).toBe(false);
+    expect(empty.onError).not.toHaveBeenCalled();
+    const clockless = setup({ responses: { GET: { items: [] } } });
+    await clockless.sync.load();
+    expect(clockless.sync.now()).toBe(1_000_000);
+  });
+
   it("does not take the echo of its own save as a change", async () => {
     const { sync, edit } = setup({ responses: { PUT: {} } });
     edit([{ id: "a", ms: 3 }]);

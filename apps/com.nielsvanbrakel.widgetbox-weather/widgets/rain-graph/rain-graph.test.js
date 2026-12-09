@@ -23,7 +23,7 @@ const scaled = (mm, maxMm) => (mm / maxMm) ** 0.7 * 100;
 const view = (values, config = BARS, start = "10:00") =>
   RainGraph.view({ points: points(values, start) }, config);
 
-describe("readConfig", () => {
+describe("REQ-PLAT-008 readConfig", () => {
   it.each([
     ["1:1", "100%"],
     ["4:3", "75%"],

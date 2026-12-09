@@ -18,7 +18,7 @@ function read() {
   try {
     return JSON.parse(localStorage.getItem(STORE_KEY) ?? "null");
   } catch {
-    return null;
+    // Not JSON: as if nothing were stored.
   }
 }
 

@@ -38,5 +38,12 @@ auditConfig:
 # ws 8 below 8.23.0 has a high advisory (GHSA-37g9-w4hg-h9qr). openai already accepts 8.23;
 # engine.io-client and socket.io-adapter (Homey CLI) pin `~8.21.0`, and a ws minor stays
 # compatible. Remove once their ranges reach 8.23. ws 7 (homey-api) is not affected.
+#
+# qs below 6.16.1 has four moderate advisories (GHSA-4mjr-xmp4-gh2g, GHSA-6pq8-jhm2-2vcw,
+# GHSA-q8mj-m7cp-5q26, GHSA-x5fp-wj9c-mxmx; the highest patched version is 6.16.1), which the
+# pull request dependency review fails on. typed-rest-client (Stryker) pins 6.15.1 exactly and
+# body-parser (Homey CLI) takes `~6.16.0`; `~6.16.1` serves both with one copy. Remove once
+# typed-rest-client allows a patched qs.
 overrides:
   "ws@>=8.0.0 <8.23.0": "^8.23.0"
+  "qs@<6.16.1": "~6.16.1"

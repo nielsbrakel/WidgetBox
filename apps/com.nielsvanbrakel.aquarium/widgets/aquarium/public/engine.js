@@ -849,9 +849,9 @@
     sell: (v) => typeof v === "boolean",
   };
 
+  // apply() has already turned away anything without a known action type.
   function validAction(action) {
-    if (!action || typeof action !== "object" || typeof action.type !== "string") return false;
-    if (!Object.hasOwn(ACTIONS, action.type)) return false;
+    if (typeof action.type !== "string") return false;
     for (const key of Object.keys(action)) {
       if (key === "type" || action[key] == null) continue;
       const check = PARAM_CHECKS[key];

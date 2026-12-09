@@ -83,7 +83,8 @@ class WeatherService {
     this.timeoutMs = timeoutMs;
   }
 
-  async request(url, type = "json") {
+  /** @param {string} url @param {"text"} [type] text, or JSON when left out */
+  async request(url, type) {
     let response;
     try {
       response = await this.fetchImpl(url, {

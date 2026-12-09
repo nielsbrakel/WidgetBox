@@ -21,7 +21,6 @@
     "mutation": "stryker run",
     "changeset": "changeset",
     "release:version": "changeset version && widget-release sync-versions && biome format --write apps && prettier --no-error-on-unmatched-pattern --write 'apps/*/CHANGELOG.md'",
-    "release:tag": "changeset git-tag",
     "kit:sync": "widget-kit sync",
     "kit:check": "widget-kit check",
     "sandbox:build": "widget-sandbox build"

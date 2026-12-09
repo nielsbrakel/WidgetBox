@@ -91,7 +91,7 @@ test.describe("Aquarium widget", () => {
     await aq.open();
     await aq.closeWelcome();
     await aq.tapThing("drop");
-    await expect.poll(() => aq.state((g) => g.queue.length)).toBe(0);
+    await expect.poll(() => aq.state((g) => g.sync.pending().length)).toBe(0);
     const stored = await aq
       .frame()
       .evaluate(() => JSON.parse(localStorage.getItem("aquarium2_sandbox") || "{}"));

@@ -109,6 +109,8 @@ export const CONFIG_FILE = "homey-widgets.config.json";
  * @property {string[]} stripPrefixes dropped from an app id's last segment to get its short name
  * @property {Record<string, number>} bundleBudgetsKb most KB an app bundle may ship, per app id
  *   or `default`
+ * @property {string[]} releaseHold short names a release never publishes on its own until the
+ *   owner sets a hold (`widget-release plan`)
  * @property {{ defaultWidget?: string }} sandbox
  */
 
@@ -118,6 +120,7 @@ export const DEFAULT_CONFIG = {
   languages: ["en"],
   stripPrefixes: [],
   bundleBudgetsKb: { default: 1024 },
+  releaseHold: [],
   sandbox: {},
 };
 

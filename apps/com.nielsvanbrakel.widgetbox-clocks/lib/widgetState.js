@@ -98,7 +98,7 @@ const createStateApi = ({ prefix, sanitizeItem }) => {
           state: withServerTime(state),
         });
       } catch (err) {
-        homey.error?.(`Failed to broadcast ${prefix} state`, err);
+        homey.error(`Failed to broadcast ${prefix} state`, err);
       }
       return withServerTime(state);
     },

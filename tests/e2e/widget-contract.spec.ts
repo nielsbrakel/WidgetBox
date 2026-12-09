@@ -15,14 +15,12 @@ for (const widget of widgets) {
       // console, as does what onHomeyReady throws (the sandbox catches and logs it).
       page.on("pageerror", (error) => errors.push(error.message));
       page.on("console", (message) => {
-        // Not what a sandboxed third-party frame logs, nor a missing file (no favicon).
+        // Not what a sandboxed third-party frame logs, nor the favicon the dev server lacks.
         const { url } = message.location();
         const foreign = url !== "" && !url.startsWith(new URL(page.url()).origin);
-        if (
-          message.type() === "error" &&
-          !foreign &&
-          !message.text().startsWith("Failed to load resource")
-        ) {
+        const favicon =
+          message.text().startsWith("Failed to load resource") && url.endsWith("/favicon.ico");
+        if (message.type() === "error" && !foreign && !favicon) {
           errors.push(message.text());
         }
       });

@@ -38,7 +38,7 @@ const section = (changelog, version) => {
  * @param {string[]} [languages]
  */
 export const releaseNotes = (changelog, version, languages = ["en"]) => {
-  const line = new RegExp(`^(?:\\s*\\w+:)?\\s*(${languages.join("|")}):\\s*(.+?)\\s*$`, "gm");
+  const line = new RegExp(`^(?:\\w+:)?\\s*(${languages.join("|")}):\\s*(.+?)\\s*$`, "gm");
   const changes = section(changelog, version)
     .split(/^- /m)
     .slice(1)

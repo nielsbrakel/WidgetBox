@@ -25,8 +25,9 @@ export default {
     // Game data (species, prices, colours), not logic; like SiteMark's public-suffix list.
     "!apps/com.nielsvanbrakel.aquarium/widgets/aquarium/public/catalog.js",
     // Canvas drawing and DOM wiring, driven by tests/e2e/aquarium.spec.ts instead; what the
-    // interface shows is decided in views.js and icons.js, and where things stand in the tank in
-    // scene-geometry.js, which are mutated.
+    // interface shows is decided in views.js and icons.js, where things stand in the tank in
+    // scene-geometry.js, and how saves sync and what a tap does in sync.js and controls.js,
+    // which are mutated.
     "!apps/com.nielsvanbrakel.aquarium/widgets/aquarium/public/{art*,scene,ui,main}.js",
     // The aquarium's debug saves: sandbox fixtures, loaded one by one in aquarium-mocks.test.js.
     "!apps/com.nielsvanbrakel.aquarium/sandbox/aquarium-scenarios.js",
@@ -35,7 +36,7 @@ export default {
   // each one reruns the whole suite: they took half the run time, spent on table entries. This
   // leaves module-level constants and regexes in the logic modules unmeasured.
   ignoreStatic: true,
-  thresholds: { high: 80, low: 60, break: 90 },
+  thresholds: { high: 90, low: 60, break: 90 },
   // Reuses earlier results for unchanged code and tests; git-ignored, like the reports, and
   // cached between CI runs by mutation.yml.
   incremental: true,

@@ -335,6 +335,10 @@ describe("upstream answers without data", () => {
     expect(broken.cause).toBeInstanceOf(SyntaxError);
   });
 
+  it("reads a response without a body as empty text", async () => {
+    await expect(service(() => new Response(null)).request(URLS.feed, "text")).resolves.toBe("");
+  });
+
   it("reads a response without a body as empty", async () => {
     await expect(service(() => new Response(null)).getRainForecast(UTRECHT)).rejects.toMatchObject({
       code: "NO_DATA",

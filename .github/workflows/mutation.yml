@@ -6,8 +6,9 @@ name: Mutation
 on:
   push:
     branches: [main]
-    # The `mutate` globs of stryker.config.mjs, the unit tests next to them and in tests/repo, and
-    # the configs that decide how they run.
+    # The `mutate` globs of stryker.config.mjs, the unit tests next to them and in tests/repo, the
+    # test helpers (loadWidget decides what every page test sees), and the configs that decide how
+    # they run.
     paths:
       - "apps/*/lib/**"
       - "apps/*/widgets/*/api.js"
@@ -34,7 +35,9 @@ jobs:
   mutation:
     name: mutation (Stryker, logic modules)
     runs-on: ubuntu-24.04
-    timeout-minutes: 90
+    # A fresh run took 45 minutes on four local workers; a 2-core runner can take twice that, and a
+    # run cut off by the timeout saves no incremental file for the next one.
+    timeout-minutes: 150
     permissions:
       contents: read
     steps:

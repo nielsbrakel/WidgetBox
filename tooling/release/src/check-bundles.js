@@ -40,6 +40,8 @@ export const checkBuild = (buildDir, budgetKb) => {
   return { files: files.length, kb, problems };
 };
 
+// Stryker disable all: runs the real Homey build, which `pnpm test:bundle` and the release do;
+// the unit tests pass their own build in.
 /** @param {string} appDir */
 const homeyBuild = (appDir) =>
   execFileSync("pnpm", ["exec", "homey", "app", "build"], {
@@ -47,6 +49,7 @@ const homeyBuild = (appDir) =>
     stdio: "ignore",
     env: { ...process.env, HOMEY_SKIP_STARTUP_NOTIFIERS: "1" },
   });
+// Stryker restore all
 
 /**
  * Builds the chosen apps (all when `args` is empty), logs a line per app and returns the exit code.

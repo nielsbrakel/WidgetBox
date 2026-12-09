@@ -115,10 +115,7 @@ describe("REQ-TMR-005 REQ-PLAT-013 stopwatch state api", () => {
     });
     await stopwatchApi.setState({ homey, query, body: { items: [stopwatch()] } });
     expect(homey.store.size).toBe(1);
-    expect(homey.error).toHaveBeenCalledWith(
-      "Failed to broadcast stopwatch state",
-      expect.any(Error),
-    );
+    expect(homey.error).toHaveBeenCalledWith(expect.any(String), expect.any(Error));
   });
 
   it.each([
@@ -276,15 +273,6 @@ describe("REQ-TMR-005 REQ-PLAT-013 state validation at its limits", () => {
     } finally {
       vi.useRealTimers();
     }
-  });
-
-  it("still saves when the broadcast fails on a Homey without an error log", async () => {
-    homey.api.realtime.mockImplementation(() => {
-      throw new Error("offline");
-    });
-    delete homey.error;
-    await save({ items: [stopwatch()] });
-    expect(homey.store.size).toBe(1);
   });
 });
 

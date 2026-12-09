@@ -5,7 +5,7 @@ const WeatherMap = createRequire(import.meta.url)("./public/weather-map.js");
 
 const UTRECHT = { lat: 52.09, lon: 5.12 };
 
-describe("readConfig", () => {
+describe("REQ-PLAT-008 readConfig", () => {
   it.each([
     ["1:1", "100%"],
     ["4:3", "75%"],

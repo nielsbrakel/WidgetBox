@@ -43,6 +43,37 @@ describe("REQ-REL-001 releaseNotes", () => {
     });
   });
 
+  it("keeps the last character of the last section", () => {
+    expect(releaseNotes(CHANGELOG.trimEnd(), "0.1.1", EN_NL)).toEqual({
+      en: "Older fix.",
+      nl: "Oudere fix.",
+    });
+  });
+
+  it("starts a change only at a dash that begins a line", () => {
+    const dashes = "## 1.0.0\n\n- abc: en: Timer - now louder.\n  nl: Timer - nu luider.\n";
+    expect(releaseNotes(dashes, "1.0.0", EN_NL)).toEqual({
+      en: "Timer - now louder.",
+      nl: "Timer - nu luider.",
+    });
+  });
+
+  it("reads en: and nl: with any spacing after the colon", () => {
+    const spacing = "## 1.0.0\n\n- abc: en:No space.\n  nl:   Three spaces.\n";
+    expect(releaseNotes(spacing, "1.0.0", EN_NL)).toEqual({ en: "No space.", nl: "Three spaces." });
+  });
+
+  it("reads en: and nl: only at the start of a line", () => {
+    const inline = "## 1.0.0\n\n- abc: Fixed the clock. en: Fixed.\n  nl: Opgelost.\n";
+    expect(() => releaseNotes(inline, "1.0.0", EN_NL)).toThrow(/no en: line/);
+  });
+
+  it("fails when the version's section lists no changes", () => {
+    expect(() => releaseNotes("## 1.0.0\n\n### Patch Changes\n", "1.0.0", EN_NL)).toThrow(
+      /1\.0\.0 lists no changes/,
+    );
+  });
+
   it("fails when the version has no section", () => {
     expect(() => releaseNotes(CHANGELOG, "9.9.9", EN_NL)).toThrow(/no section for 9\.9\.9/);
   });
@@ -178,5 +209,32 @@ describe("sync-homey-versions main", () => {
     }
     put("apps/preview/package.json", "{}");
     expect(main(root)).toEqual([{ id: "com.example.b", version: "1.1.0", changed: true }]);
+  });
+
+  it("syncs the Homey apps in a folder and returns only the ones that changed", () => {
+    const root = mkdtempSync(path.join(tmpdir(), "sync-homey-apps-"));
+    const apps = path.join(root, "apps");
+    mkdirSync(apps);
+    writeFileSync(path.join(root, "homey-widgets.config.json"), '{"languages":["en","nl"]}');
+    const app = (name, version, composeVersion) => {
+      const files = {
+        "package.json": { name, version },
+        ".homeycompose/app.json": { id: name, version: composeVersion },
+        "app.json": { id: name, version: composeVersion },
+        ".homeychangelog.json": {},
+        "CHANGELOG.md": CHANGELOG,
+      };
+      for (const [file, value] of Object.entries(files)) {
+        const target = path.join(apps, name, file);
+        mkdirSync(path.dirname(target), { recursive: true });
+        writeFileSync(target, typeof value === "string" ? value : JSON.stringify(value));
+      }
+    };
+    app("com.example.moved", "0.2.0", "0.1.1");
+    app("com.example.same", "0.1.1", "0.1.1");
+    // Not a Homey app: no compose manifest, so syncing it would fail.
+    mkdirSync(path.join(apps, "sandbox"));
+    writeFileSync(path.join(apps, "sandbox", "package.json"), "{}");
+    expect(main(root)).toEqual([{ id: "com.example.moved", version: "0.2.0", changed: true }]);
   });
 });
