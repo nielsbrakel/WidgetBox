@@ -13,12 +13,12 @@ test.describe("Widget Sandbox", () => {
   });
 
   test("should open the digital clock when the URL names no widget", async ({ page }) => {
-    await expect(page.locator(".preview-toolbar")).toContainText("Digital Clock");
+    await expect(page.locator(".preview-toolbar")).toContainText("Digital clock");
     await expect(page).toHaveURL(/widget=digital-clock/);
   });
 
   test("should load a widget in the iframe when selected", async ({ page }) => {
-    const widget = page.locator(".widget-item").filter({ hasText: "Binary Clock" });
+    const widget = page.locator(".widget-item").filter({ hasText: "Binary clock" });
     const widgetName = await widget.locator(".widget-name").textContent();
     await widget.click();
 

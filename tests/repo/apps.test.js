@@ -163,6 +163,61 @@ describe("Widgets: settings", () => {
   });
 });
 
+// Settings every widget that has them shares: same id, label and options (D-010). The default
+// value may differ per widget.
+const SHARED_SETTINGS = ["size", "color", "horizontalAlignment", "fontWeight", "clockFormat"];
+
+describe("Widgets: shared settings", () => {
+  it.each(SHARED_SETTINGS)("%s has the same label and options in every widget", (id) => {
+    const shapes = widgets.flatMap((widget) =>
+      (widget.compose.settings ?? [])
+        .filter((setting) => setting.id === id)
+        .map(({ type, label, values }) => ({ widget: widget.id, shape: { type, label, values } })),
+    );
+    expect(shapes.length, `${id} is used`).toBeGreaterThan(1);
+    for (const { widget, shape } of shapes) expect(shape, widget).toEqual(shapes[0].shape);
+  });
+});
+
+// Words that keep their capital in a sentence-case label: names, acronyms and date examples.
+const PROPER =
+  /^(YouTube\S*|Homey\S*|[A-Z0-9/]+|Noord-Amerika|North|America|Wednesday|Wed|January|Jan)$/;
+const BRANDS = /youtube|buienradar|windy/i;
+
+describe("Widgets: names and labels", () => {
+  const texts = widgets.flatMap((widget) => [
+    { where: `${widget.id} name`, text: widget.compose.name },
+    ...(widget.compose.settings ?? []).flatMap((setting) => [
+      { where: `${widget.id}.${setting.id}`, text: setting.label },
+      ...(setting.values ?? []).map((option) => ({
+        where: `${widget.id}.${setting.id}.${option.id}`,
+        text: option.label,
+      })),
+    ]),
+  ]);
+
+  it.each(texts)("$where is in sentence case", ({ text }) => {
+    for (const lang of LANGUAGES) {
+      const [, ...rest] = text[lang].split(/[\s(),]+/).filter(Boolean);
+      const capitalised = rest.filter((word) => /^[A-Z]/.test(word) && !PROPER.test(word));
+      expect(capitalised, `${lang}: ${text[lang]}`).toEqual([]);
+    }
+  });
+
+  const names = [
+    ...apps.map((app) => ({ where: app.short, name: app.compose.name })),
+    ...widgets.map((widget) => ({ where: widget.id, name: widget.compose.name })),
+  ];
+
+  it.each(names)("$where has no third-party brand in its name (D-002)", ({ name }) => {
+    for (const lang of LANGUAGES) expect(name[lang]).not.toMatch(BRANDS);
+  });
+
+  it.each(apps)("$short has no Homey or Athom in its name", (app) => {
+    for (const lang of LANGUAGES) expect(app.compose.name[lang]).not.toMatch(/homey|athom/i);
+  });
+});
+
 describe("Widgets: API", () => {
   it.each(widgets)("$app.short/$id api.js exports exactly the compose api keys", (widget) => {
     const apiFile = path.join(widget.dir, "api.js");

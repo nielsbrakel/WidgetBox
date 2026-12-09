@@ -53,7 +53,7 @@ for (const { name, viewport, touch } of VIEWPORTS) {
     test.beforeEach(async ({ page }) => {
       sandbox = new ClocksPage(page);
       await sandbox.goto();
-      await expect(page.locator(".preview-toolbar")).toContainText("Digital Clock");
+      await expect(page.locator(".preview-toolbar")).toContainText("Digital clock");
       await expect(sandbox.digitalTime).toBeVisible();
     });
 
@@ -84,14 +84,14 @@ for (const { name, viewport, touch } of VIEWPORTS) {
       const items = page.locator(".widget-item");
       await expect(items.first()).toBeInViewport();
       await expect(page.locator('.widget-item[aria-current="true"]')).toContainText(
-        "Digital Clock",
+        "Digital clock",
       );
       if (touch) await expectTouchTargets(items.first());
       await expectNoHorizontalOverflow(page);
     });
 
     test("selects a widget, changes a setting and shows the change", async ({ page }) => {
-      await sandbox.selectWidget("Binary Clock");
+      await sandbox.selectWidget("Binary clock");
       await expect(sandbox.widgetsSheet).toBeHidden();
       await expect(sandbox.binaryGroups).toHaveCount(3);
 
@@ -310,7 +310,7 @@ test.describe("Sandbox editor in a narrow frame", () => {
     );
     const frame = page.frameLocator('iframe[title="Sandbox"]');
     await expect(frame.locator(".app-container")).toHaveClass(/layout-phone/);
-    await expect(frame.locator(".preview-toolbar")).toContainText("Digital Clock");
+    await expect(frame.locator(".preview-toolbar")).toContainText("Digital clock");
 
     await frame.locator('[aria-controls="widgets-sheet"]').click();
     const sheet = frame.getByRole("dialog", { name: "Widgets" });

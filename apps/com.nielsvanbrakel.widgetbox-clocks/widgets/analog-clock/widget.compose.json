@@ -1,6 +1,6 @@
 {
   "name": {
-    "en": "Analog Clock",
+    "en": "Analog clock",
     "nl": "Analoge klok"
   },
   "description": {
@@ -21,7 +21,7 @@
         {
           "id": "modern",
           "label": {
-            "en": "Modern (Markers)",
+            "en": "Modern (markers)",
             "nl": "Modern (streepjes)"
           }
         },
@@ -35,14 +35,14 @@
         {
           "id": "classic",
           "label": {
-            "en": "Classic (Numbers)",
+            "en": "Classic (numbers)",
             "nl": "Klassiek (cijfers)"
           }
         },
         {
           "id": "classic-no-numbers",
           "label": {
-            "en": "Classic (Ticks)",
+            "en": "Classic (ticks)",
             "nl": "Klassiek (minuutstreepjes)"
           }
         },

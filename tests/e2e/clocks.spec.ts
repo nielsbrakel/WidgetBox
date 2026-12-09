@@ -9,9 +9,9 @@ test.describe("Clocks App", () => {
     await clocks.goto();
   });
 
-  test.describe("Analog Clock", () => {
+  test.describe("Analog clock", () => {
     test.beforeEach(async () => {
-      await clocks.selectWidget("Analog Clock");
+      await clocks.selectWidget("Analog clock");
       // The sandbox only applies setting changes once the widget has loaded.
       await clocks.verifyAnalogLoaded();
     });
@@ -58,7 +58,7 @@ test.describe("Clocks App", () => {
       const start = new Date(2026, 9, 2, 22, 15, 10);
       await page.clock.install({ time: start });
       await clocks.goto();
-      await clocks.selectWidget("Analog Clock");
+      await clocks.selectWidget("Analog clock");
       await clocks.verifyAnalogLoaded();
       await clocks.setSettingCheckbox("Show second hand", false);
       await expect(clocks.analogTitle).toHaveText(/10:15/);
@@ -72,9 +72,9 @@ test.describe("Clocks App", () => {
     });
   });
 
-  test.describe("Digital Clock", () => {
+  test.describe("Digital clock", () => {
     test.beforeEach(async () => {
-      await clocks.selectWidget("Digital Clock");
+      await clocks.selectWidget("Digital clock");
       await clocks.verifyDigitalLoaded();
     });
 
@@ -131,9 +131,9 @@ test.describe("Clocks App", () => {
     });
   });
 
-  test.describe("Flip Clock", () => {
+  test.describe("Flip clock", () => {
     test.beforeEach(async () => {
-      await clocks.selectWidget("Flip Clock");
+      await clocks.selectWidget("Flip clock");
       await clocks.verifyFlipLoaded();
     });
 
@@ -169,9 +169,9 @@ test.describe("Clocks App", () => {
     });
   });
 
-  test.describe("Binary Clock", () => {
+  test.describe("Binary clock", () => {
     test.beforeEach(async () => {
-      await clocks.selectWidget("Binary Clock");
+      await clocks.selectWidget("Binary clock");
       await expect(clocks.binaryGroups.first()).toBeVisible();
     });
 
@@ -229,9 +229,9 @@ test.describe("Clocks App", () => {
     });
   });
 
-  test.describe("Word Clock Grid", () => {
+  test.describe("Word clock grid", () => {
     test.beforeEach(async () => {
-      await clocks.selectWidget("Word Clock Grid");
+      await clocks.selectWidget("Word clock grid");
       await expect(clocks.wordGridCells).toHaveCount(100);
     });
 
@@ -259,9 +259,9 @@ test.describe("Clocks App", () => {
     });
   });
 
-  test.describe("Word Clock Sentence", () => {
+  test.describe("Word clock sentence", () => {
     test.beforeEach(async () => {
-      await clocks.selectWidget("Word Clock Sentence");
+      await clocks.selectWidget("Word clock sentence");
       await expect(clocks.wordSentence).not.toBeEmpty();
     });
 

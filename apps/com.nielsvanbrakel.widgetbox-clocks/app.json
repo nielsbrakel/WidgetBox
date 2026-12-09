@@ -69,7 +69,7 @@
   "widgets": {
     "analog-clock": {
       "name": {
-        "en": "Analog Clock",
+        "en": "Analog clock",
         "nl": "Analoge klok"
       },
       "description": {
@@ -90,7 +90,7 @@
             {
               "id": "modern",
               "label": {
-                "en": "Modern (Markers)",
+                "en": "Modern (markers)",
                 "nl": "Modern (streepjes)"
               }
             },
@@ -104,14 +104,14 @@
             {
               "id": "classic",
               "label": {
-                "en": "Classic (Numbers)",
+                "en": "Classic (numbers)",
                 "nl": "Klassiek (cijfers)"
               }
             },
             {
               "id": "classic-no-numbers",
               "label": {
-                "en": "Classic (Ticks)",
+                "en": "Classic (ticks)",
                 "nl": "Klassiek (minuutstreepjes)"
               }
             },
@@ -282,7 +282,7 @@
     },
     "binary-clock": {
       "name": {
-        "en": "Binary Clock",
+        "en": "Binary clock",
         "nl": "Binaire klok"
       },
       "description": {
@@ -495,7 +495,7 @@
     },
     "digital-clock": {
       "name": {
-        "en": "Digital Clock",
+        "en": "Digital clock",
         "nl": "Digitale klok"
       },
       "description": {
@@ -789,7 +789,7 @@
     },
     "flip-clock": {
       "name": {
-        "en": "Flip Clock",
+        "en": "Flip clock",
         "nl": "Flipklok"
       },
       "description": {
@@ -1179,7 +1179,7 @@
     },
     "word-clock-grid": {
       "name": {
-        "en": "Word Clock Grid",
+        "en": "Word clock grid",
         "nl": "Woordklok (raster)"
       },
       "description": {
@@ -1364,7 +1364,7 @@
     },
     "word-clock-sentence": {
       "name": {
-        "en": "Word Clock Sentence",
+        "en": "Word clock sentence",
         "nl": "Woordklok (zin)"
       },
       "description": {
