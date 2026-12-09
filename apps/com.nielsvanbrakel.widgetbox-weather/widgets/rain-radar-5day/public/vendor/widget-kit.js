@@ -178,7 +178,8 @@
     /** @type {ReturnType<typeof setTimeout> | null} */
     let saveTimer = null;
     let writesInFlight = 0;
-    let lastSyncedJson = "";
+    /** @type {string | null} */
+    let lastSyncedJson = null;
 
     const now = () => Date.now() + clockOffsetMs;
     const isSaving = () => saveTimer !== null || writesInFlight > 0;
