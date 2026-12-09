@@ -115,7 +115,10 @@ describe("REQ-TMR-005 REQ-PLAT-013 stopwatch state api", () => {
     });
     await stopwatchApi.setState({ homey, query, body: { items: [stopwatch()] } });
     expect(homey.store.size).toBe(1);
-    expect(homey.error).toHaveBeenCalled();
+    expect(homey.error).toHaveBeenCalledWith(
+      "Failed to broadcast stopwatch state",
+      expect.any(Error),
+    );
   });
 
   it.each([
@@ -179,7 +182,105 @@ describe("REQ-TMR-005 REQ-PLAT-013 timer state api", () => {
   });
 });
 
+describe("REQ-TMR-005 REQ-PLAT-013 state validation at its limits", () => {
+  let homey;
+  beforeEach(() => {
+    homey = createFakeHomey();
+  });
+  const save = (body, api = stopwatchApi, q = query) => api.setState({ homey, query: q, body });
+
+  it.each([
+    ["no body", null, "expected { items: [] }"],
+    ["an item that is null", { items: [null] }, "item is not an object"],
+    ["an item that is a string", { items: ["sw1"] }, "item is not an object"],
+    ["a numeric item id", { items: [stopwatch({ id: 5 })] }, "item id"],
+    [
+      "11 items",
+      { items: Array.from({ length: 11 }, (_, i) => stopwatch({ id: `s${i}` })) },
+      "more than 10 items",
+    ],
+    ["duplicate ids", { items: [stopwatch(), stopwatch()] }, "duplicate ids"],
+    ["string elapsed", { items: [stopwatch({ elapsedMs: "10" })] }, "elapsedMs is not a number"],
+    ["negative elapsed", { items: [stopwatch({ elapsedMs: -1 })] }, "elapsedMs is out of range"],
+    [
+      "an endless elapsed",
+      { items: [stopwatch({ elapsedMs: Infinity })] },
+      "elapsedMs is not a number",
+    ],
+    [
+      "a start in two days",
+      { items: [stopwatch({ startedAt: Date.now() + 2 * DAY_MS })] },
+      "startedAt is out of range",
+    ],
+    ["laps that are no list", { items: [stopwatch({ laps: "1,2" })] }, "laps"],
+    ["100 laps", { items: [stopwatch({ laps: Array(100).fill(1) })] }, "laps"],
+    ["a lap that is no number", { items: [stopwatch({ laps: ["x"] })] }, "lap is not a number"],
+  ])("names what is wrong with %s", async (_, body, message) => {
+    await expect(save(body)).rejects.toThrow(`Invalid state: ${message}`);
+    expect(homey.store.size).toBe(0);
+  });
+
+  it.each([
+    ["an unknown status", timer({ status: "finished" }), "status"],
+    [
+      "a duration over 23:59:59",
+      timer({ durationMs: 24 * 3600 * 1000 }),
+      "durationMs is out of range",
+    ],
+    ["running without a start", timer({ status: "running" }), "startedAt"],
+    [
+      "a start in two days",
+      timer({ status: "running", startedAt: Date.now() + 2 * DAY_MS }),
+      "startedAt is out of range",
+    ],
+    ["remaining above duration", timer({ remainingMs: 300001 }), "remainingMs is out of range"],
+  ])("names what is wrong with a timer with %s", async (_, item, message) => {
+    await expect(save({ items: [item] }, timerApi)).rejects.toThrow(`Invalid state: ${message}`);
+  });
+
+  it("accepts exactly the limits: 10 items, 99 laps, zero and 23:59:59", async () => {
+    const items = Array.from({ length: 10 }, (_, i) =>
+      stopwatch({ id: `s${i}`, elapsedMs: 0, laps: i === 0 ? Array(99).fill(0) : [] }),
+    );
+    expect((await save({ items })).items).toHaveLength(10);
+    const longest = timer({ durationMs: 86399000, remainingMs: 0 });
+    expect((await save({ items: [longest] }, timerApi)).items).toEqual([longest]);
+  });
+
+  it("rounds fractions and treats a missing start as not running", async () => {
+    const { startedAt, ...withoutStart } = stopwatch({ elapsedMs: 1499.6 });
+    const saved = await save({ items: [withoutStart] });
+    expect(saved.items[0]).toMatchObject({ elapsedMs: 1500, startedAt: null });
+    expect(startedAt).toBeNull();
+  });
+
+  it("names a missing or malformed widget id", async () => {
+    await expect(stopwatchApi.setState({ homey, body: { items: [] } })).rejects.toThrow(
+      "Invalid or missing widgetId",
+    );
+    await expect(stopwatchApi.getState({ homey })).rejects.toThrow("Invalid or missing widgetId");
+  });
+
+  it("still saves when the broadcast fails on a Homey without an error log", async () => {
+    homey.api.realtime.mockImplementation(() => {
+      throw new Error("offline");
+    });
+    delete homey.error;
+    await save({ items: [stopwatch()] });
+    expect(homey.store.size).toBe(1);
+  });
+});
+
 describe("REQ-TMR-008 pruneStaleStates", () => {
+  it("keeps a state written exactly at the limit and removes an empty one", () => {
+    const homey = createFakeHomey();
+    const now = Date.now();
+    homey.store.set("stopwatch_edge", { items: [], updatedAt: now - STALE_AFTER_MS });
+    homey.store.set("timer_empty", null);
+    expect(pruneStaleStates(homey, now)).toBe(1);
+    expect([...homey.store.keys()]).toEqual(["stopwatch_edge"]);
+  });
+
   it("removes stale and malformed widget states and keeps everything else", () => {
     const homey = createFakeHomey();
     const now = Date.now();
