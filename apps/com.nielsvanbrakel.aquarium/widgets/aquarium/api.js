@@ -1,4 +1,3 @@
-// biome-ignore lint/suspicious/noRedundantUseStrict: Homey loads this as CommonJS
 "use strict";
 
 /*

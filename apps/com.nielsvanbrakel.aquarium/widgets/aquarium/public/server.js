@@ -15,7 +15,6 @@
     module.exports = factory(require("./engine.js"));
   else root.AquaServer = factory(root.AquaEngine);
 })(typeof self !== "undefined" ? self : this, (E) => {
-  // biome-ignore lint/suspicious/noRedundantUseStrict: loaded as a classic script, not a module
   "use strict";
 
   const MAX_ACTIONS = 50;

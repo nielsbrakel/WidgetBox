@@ -13,7 +13,6 @@
     module.exports = factory(require("./catalog.js"), require("./engine.js"));
   else root.AquaViews = factory(root.AquaCatalog, root.AquaEngine);
 })(typeof self !== "undefined" ? self : this, (C, E) => {
-  // biome-ignore lint/suspicious/noRedundantUseStrict: loaded as a classic script, not a module
   "use strict";
 
   // ── Texts ────────────────────────────────────────────────────────

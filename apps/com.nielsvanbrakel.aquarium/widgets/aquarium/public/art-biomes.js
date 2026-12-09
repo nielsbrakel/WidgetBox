@@ -2,7 +2,6 @@
  * Aquarium art: the tank backgrounds of each biome, light rays and caustics.
  */
 ((root) => {
-  // biome-ignore lint/suspicious/noRedundantUseStrict: loaded as a classic script, not a module
   "use strict";
 
   const { TAU, rgba, prng, strSeed } = root.AquaArtKit;

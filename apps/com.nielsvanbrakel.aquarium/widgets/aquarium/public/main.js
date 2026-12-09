@@ -6,7 +6,6 @@
  * and replays any actions that were not yet sent, so the server stays the source of truth.
  */
 ((root) => {
-  // biome-ignore lint/suspicious/noRedundantUseStrict: loaded as a classic script, not a module
   "use strict";
 
   const E = root.AquaEngine;

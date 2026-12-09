@@ -15,7 +15,6 @@
     module.exports = factory(require("./catalog.js"));
   else root.AquaEngine = factory(root.AquaCatalog);
 })(typeof self !== "undefined" ? self : this, (C) => {
-  // biome-ignore lint/suspicious/noRedundantUseStrict: loaded as a classic script, not a module
   "use strict";
 
   const SAVE_VERSION = 2;

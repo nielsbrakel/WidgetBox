@@ -3,7 +3,6 @@
  * the other art scripts (art-biomes.js, art-fish.js, art-decor.js, art.js).
  */
 ((root) => {
-  // biome-ignore lint/suspicious/noRedundantUseStrict: loaded as a classic script, not a module
   "use strict";
 
   const TAU = Math.PI * 2;

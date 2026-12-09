@@ -9,7 +9,6 @@
  * art-decor.js, then this file with the coins, algae, eggs, food and shop previews.
  */
 ((root) => {
-  // biome-ignore lint/suspicious/noRedundantUseStrict: loaded as a classic script, not a module
   "use strict";
 
   const { TAU, rgba, shade, artPixel, prng, setArtPixel } = root.AquaArtKit;

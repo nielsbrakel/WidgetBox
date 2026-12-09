@@ -6,7 +6,6 @@
   if (typeof module === "object" && module.exports) module.exports = factory();
   else root.AquaIcons = factory();
 })(typeof self !== "undefined" ? self : this, () => {
-  // biome-ignore lint/suspicious/noRedundantUseStrict: loaded as a classic script, not a module
   "use strict";
 
   // ── Icons ──────────────────────────────────────────────────────────

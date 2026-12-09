@@ -7,7 +7,6 @@
  * Nothing here changes the save directly.
  */
 ((root) => {
-  // biome-ignore lint/suspicious/noRedundantUseStrict: loaded as a classic script, not a module
   "use strict";
 
   const A = root.AquaArt;

@@ -117,6 +117,13 @@
     {
       "includes": ["apps/*/widgets/video/public/index.html"],
       "javascript": { "globals": ["Video"] }
+    },
+    {
+      "includes": [
+        "apps/com.nielsvanbrakel.aquarium/widgets/aquarium/api.js",
+        "apps/com.nielsvanbrakel.aquarium/widgets/aquarium/public/*.js"
+      ],
+      "linter": { "rules": { "suspicious": { "noRedundantUseStrict": "off" } } }
     }
   ],
   "markdown": { "formatter": { "enabled": false } },

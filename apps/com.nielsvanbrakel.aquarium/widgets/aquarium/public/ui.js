@@ -7,7 +7,6 @@
  * nothing depends on swipe gestures, which the Homey dashboard keeps for itself.
  */
 ((root) => {
-  // biome-ignore lint/suspicious/noRedundantUseStrict: loaded as a classic script, not a module
   "use strict";
 
   const C = root.AquaCatalog;

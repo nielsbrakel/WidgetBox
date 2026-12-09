@@ -2,7 +2,6 @@
  * Aquarium art: decor drawers (plants, stones, wood, ornaments) and their glow and outlines.
  */
 ((root) => {
-  // biome-ignore lint/suspicious/noRedundantUseStrict: loaded as a classic script, not a module
   "use strict";
 
   const { TAU, rgba, shade, mix, artPixel, prng } = root.AquaArtKit;

@@ -3,7 +3,6 @@
  * (eel, rays, jellies and the like).
  */
 ((root) => {
-  // biome-ignore lint/suspicious/noRedundantUseStrict: loaded as a classic script, not a module
   "use strict";
 
   const { TAU, rgba, shade, mix, artPixel, ink, inkWidth, SMALL_FISH, prng, strSeed } =
