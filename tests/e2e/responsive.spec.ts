@@ -151,6 +151,31 @@ for (const { name, viewport, touch } of VIEWPORTS) {
     }
 
     if (name !== "desktop") {
+      test("lines up the widget list and keeps its rows compact", async ({ page }) => {
+        await sandbox.openWidgetList();
+        // The drawer slides in; measure where it comes to rest.
+        await page.evaluate(() =>
+          Promise.allSettled(document.getAnimations().map((a) => a.finished)),
+        );
+        const left = async (locator: Locator) => {
+          const text = await locator.evaluate((el) => {
+            const range = document.createRange();
+            range.selectNodeContents(el);
+            return range.getBoundingClientRect().x;
+          });
+          return Math.round(text);
+        };
+        const edges = await Promise.all([
+          left(sandbox.widgetsSheet.getByRole("heading", { name: "Widgets" })),
+          left(page.locator(".widget-group-label").first()),
+          left(page.locator(".widget-item .widget-name").first()),
+        ]);
+        expect(new Set(edges).size, `left edges ${edges.join(", ")}`).toBe(1);
+        const row = await page.locator(".widget-item").first().boundingBox();
+        expect(row?.height).toBeGreaterThanOrEqual(44);
+        expect(row?.height).toBeLessThanOrEqual(64);
+      });
+
       test("closes the widget list with Escape and returns focus", async ({ page }) => {
         await sandbox.openWidgetList();
         await expect(page.locator(".widget-item.active")).toBeFocused();

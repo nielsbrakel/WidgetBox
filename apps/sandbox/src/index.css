@@ -518,7 +518,7 @@ input[type="checkbox"] {
 .sheet-header {
   justify-content: space-between;
   min-height: 56px;
-  padding: 0.25rem 0.5rem 0.25rem 1.5rem;
+  padding: 0.25rem 0.5rem 0.25rem 1rem;
   box-sizing: border-box;
 }
 
@@ -529,9 +529,19 @@ input[type="checkbox"] {
   overscroll-behavior: contain;
 }
 
+/* Header, group labels and widget names share one left edge, 1rem in from the sheet's */
 .sheet .widget-list {
   overflow: visible;
-  padding: 0.75rem 1rem 1rem;
+  padding: 0.5rem 0.5rem 1rem;
+}
+
+.sheet .widget-group-label {
+  padding: 0 0.5rem;
+}
+
+.sheet .widget-item {
+  padding: 0.5rem calc(0.5rem - 1px);
+  margin-bottom: 0.25rem;
 }
 
 /*
