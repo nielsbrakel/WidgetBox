@@ -10,7 +10,7 @@ pre-commit:
       glob: "*.{md,yml,yaml}"
       run: pnpm exec prettier --check {staged_files}
     widget-kit:
-      glob: "{packages/widget-kit/**,apps/*/widgets/*/public/**}"
+      glob: "{tooling/kit/src/**,apps/*/widgets/*/public/**}"
       run: pnpm kit:check
 
 commit-msg:

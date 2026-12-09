@@ -1,5 +1,5 @@
+import { loadWidget } from "@homey-widgets/test/load-widget";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { loadWidget } from "../../../../tests/helpers/loadWidget.js";
 
 describe("REQ-WTH-003 REQ-WTH-009 rain-radar-5day widget", () => {
   beforeEach(() => vi.useFakeTimers());

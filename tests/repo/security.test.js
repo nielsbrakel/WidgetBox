@@ -21,8 +21,8 @@ const shippedFiles = (dir = APPS_DIR, base = APPS_DIR) =>
     return /\.(html|js)$/.test(name) ? [relative] : [];
   });
 
-// The widget kit ships too: `pnpm kit:sync` copies it into every widget's vendor/ folder.
-const KIT = path.join(ROOT, "packages/widget-kit/src/widget-kit.js");
+// The widget kit ships too: `widget-kit sync` copies it into every widget's vendor/ folder.
+const KIT = path.join(ROOT, "tooling/kit/src/widget-kit.js");
 
 const files = [
   ...shippedFiles().map((file) => ({
@@ -58,7 +58,7 @@ const ALLOWED_HOSTS = new Set([
 describe("REQ-PLAT-011 Security: no HTML or code from strings", () => {
   it("apps and the widget kit found to check", () => {
     expect(files.length).toBeGreaterThan(20);
-    expect(files.map((f) => f.file)).toContain("packages/widget-kit/src/widget-kit.js");
+    expect(files.map((f) => f.file)).toContain("tooling/kit/src/widget-kit.js");
   });
 
   it.each([

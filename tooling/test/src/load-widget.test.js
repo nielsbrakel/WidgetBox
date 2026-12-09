@@ -2,7 +2,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
-import { loadWidget } from "./loadWidget.js";
+import { loadWidget } from "./load-widget.js";
 
 /** A throwaway app with one widget whose page is `html`; returns the widget's folder. */
 const widgetWith = (html, files = {}) => {

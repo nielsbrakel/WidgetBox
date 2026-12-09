@@ -1,5 +1,5 @@
+import { loadWidget } from "@homey-widgets/test/load-widget";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { loadWidget } from "../../../../tests/helpers/loadWidget.js";
 
 function forecast(values, start = "10:00") {
   const [h, m] = start.split(":").map(Number);

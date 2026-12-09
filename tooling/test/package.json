@@ -1,0 +1,26 @@
+{
+  "name": "@homey-widgets/test",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Test helpers for Homey widgets: load a widget page in jsdom with a mocked Homey SDK and its own locales.",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    "./load-widget": "./src/load-widget.js"
+  },
+  "files": [
+    "src/*.js",
+    "!src/*.test.js"
+  ],
+  "peerDependencies": {
+    "jsdom": ">=26",
+    "vitest": ">=3"
+  },
+  "devDependencies": {
+    "jsdom": "31.0.1",
+    "vitest": "5.1.2"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

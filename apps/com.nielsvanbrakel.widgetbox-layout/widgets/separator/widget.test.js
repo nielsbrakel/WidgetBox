@@ -1,5 +1,5 @@
+import { loadWidget } from "@homey-widgets/test/load-widget";
 import { describe, expect, it } from "vitest";
-import { loadWidget } from "../../../../tests/helpers/loadWidget.js";
 
 const load = (settings) => loadWidget(import.meta.dirname, { settings });
 const line = (page) => page.$("#line");

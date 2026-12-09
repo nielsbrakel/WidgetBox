@@ -1,5 +1,5 @@
+import { loadWidget } from "@homey-widgets/test/load-widget";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { loadWidget } from "../../../../tests/helpers/loadWidget.js";
 
 describe("REQ-CLK-001 REQ-CLK-003 REQ-CLK-006 REQ-PLAT-007 REQ-PLAT-009 flip clock widget", () => {
   beforeEach(() => {

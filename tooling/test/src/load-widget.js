@@ -1,5 +1,5 @@
 // Loads a widget page in jsdom with a mocked Homey SDK, for the `widget.test.js` file next to a
-// widget (apps/*/widgets/<id>/widget.test.js). Shared by every app; the page itself stays as it
+// widget (`<app>/widgets/<id>/widget.test.js`). The page itself stays as it
 // ships. Only scripts are loaded: `style.css` is not, and jsdom does no layout, so a page test
 // cannot assert what CSS shows or hides (the e2e tests do).
 import fs from "node:fs";

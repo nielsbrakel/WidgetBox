@@ -2,9 +2,10 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { beforeEach, describe, expect, it } from "vitest";
-import { HEADER, main, syncKit } from "./sync-kit.mjs";
+import { HEADER, KIT_FILE, main, syncKit } from "./sync.mjs";
 
 let root;
+let opts;
 const SOURCE = "/* kit */\nconst x = 1;\n";
 const write = (file, text) => {
   mkdirSync(path.dirname(path.join(root, file)), { recursive: true });
@@ -15,7 +16,10 @@ const USES_KIT = '<script src="vendor/widget-kit.js"></script>';
 
 beforeEach(() => {
   root = mkdtempSync(path.join(tmpdir(), "sync-kit-"));
-  write("packages/widget-kit/src/widget-kit.js", SOURCE);
+  opts = { source: path.join(root, "kit.js") };
+  write("kit.js", SOURCE);
+  write("apps/com.a/app.json", "{}");
+  write("apps/com.b/app.json", "{}");
   write("apps/com.a/widgets/clock/public/index.html", `<body>${USES_KIT}</body>`);
   write("apps/com.a/widgets/plain/public/index.html", "<body></body>");
   write("apps/com.b/widgets/timer/public/index.html", `<body>${USES_KIT}</body>`);
@@ -23,7 +27,7 @@ beforeEach(() => {
 
 describe("REQ-PLAT-014 syncKit", () => {
   it("copies the kit, with a generated-file header, into every widget that loads it", () => {
-    const result = syncKit(root);
+    const result = syncKit(root, opts);
     expect(result.map((r) => [r.file, r.status])).toEqual([
       ["apps/com.a/widgets/clock/public/vendor/widget-kit.js", "written"],
       ["apps/com.b/widgets/timer/public/vendor/widget-kit.js", "written"],
@@ -33,26 +37,26 @@ describe("REQ-PLAT-014 syncKit", () => {
   });
 
   it("leaves copies that are up to date alone", () => {
-    syncKit(root);
-    expect(syncKit(root).map((r) => r.status)).toEqual(["ok", "ok"]);
+    syncKit(root, opts);
+    expect(syncKit(root, opts).map((r) => r.status)).toEqual(["ok", "ok"]);
   });
 
   it("only looks at the widgets of Homey apps, and only at widget pages", () => {
     // The sandbox is no Homey app, an app may have no widgets, a folder may hold no page.
     write("apps/sandbox/widgets/preview/public/index.html", `<body>${USES_KIT}</body>`);
-    mkdirSync(path.join(root, "apps/com.c"), { recursive: true });
+    write("apps/com.c/app.json", "{}");
     write("apps/com.a/widgets/draft/public/notes.txt", "no page yet");
-    expect(syncKit(root).map((r) => r.file)).toEqual([
+    expect(syncKit(root, opts).map((r) => r.file)).toEqual([
       "apps/com.a/widgets/clock/public/vendor/widget-kit.js",
       "apps/com.b/widgets/timer/public/vendor/widget-kit.js",
     ]);
   });
 
   it("in check mode reports stale and missing copies without writing", () => {
-    syncKit(root);
+    syncKit(root, opts);
     write("apps/com.a/widgets/clock/public/vendor/widget-kit.js", "edited by hand");
     write("apps/com.a/widgets/plain/public/index.html", `<body>${USES_KIT}</body>`);
-    const result = syncKit(root, { check: true });
+    const result = syncKit(root, { ...opts, check: true });
     expect(result.filter((r) => r.status !== "ok").map((r) => [r.file, r.status])).toEqual([
       ["apps/com.a/widgets/clock/public/vendor/widget-kit.js", "stale"],
       ["apps/com.a/widgets/plain/public/vendor/widget-kit.js", "missing"],
@@ -61,9 +65,9 @@ describe("REQ-PLAT-014 syncKit", () => {
   });
 
   it("flags a copy in a widget that no longer loads it", () => {
-    syncKit(root);
+    syncKit(root, opts);
     write("apps/com.b/widgets/timer/public/index.html", "<body></body>");
-    expect(syncKit(root, { check: true })).toContainEqual({
+    expect(syncKit(root, { ...opts, check: true })).toContainEqual({
       file: "apps/com.b/widgets/timer/public/vendor/widget-kit.js",
       status: "unused",
     });
@@ -73,9 +77,9 @@ describe("REQ-PLAT-014 syncKit", () => {
   });
 
   it("removes such an unused copy when not checking", () => {
-    syncKit(root);
+    syncKit(root, opts);
     write("apps/com.b/widgets/timer/public/index.html", "<body></body>");
-    expect(syncKit(root)).toContainEqual({
+    expect(syncKit(root, opts)).toContainEqual({
       file: "apps/com.b/widgets/timer/public/vendor/widget-kit.js",
       status: "removed",
     });
@@ -85,9 +89,9 @@ describe("REQ-PLAT-014 syncKit", () => {
   });
 
   it("rewrites a stale copy when not checking", () => {
-    syncKit(root);
+    syncKit(root, opts);
     write("apps/com.a/widgets/clock/public/vendor/widget-kit.js", "edited by hand");
-    expect(syncKit(root)).toContainEqual({
+    expect(syncKit(root, opts)).toContainEqual({
       file: "apps/com.a/widgets/clock/public/vendor/widget-kit.js",
       status: "written",
     });
@@ -95,33 +99,54 @@ describe("REQ-PLAT-014 syncKit", () => {
   });
 });
 
-describe("REQ-PLAT-014 the kit:sync and kit:check commands", () => {
+describe("REQ-PLAT-014 the widget-kit sync and check commands", () => {
   const run = (args) => {
     const lines = [];
-    const code = main(root, args, (line) => lines.push(line));
+    const code = main(root, args, (line) => lines.push(line), opts);
     return { code, lines };
   };
 
   it("syncs and lists what it wrote, and succeeds", () => {
-    expect(run([])).toEqual({
+    expect(run(["sync"])).toEqual({
       code: 0,
       lines: [
         "written  apps/com.a/widgets/clock/public/vendor/widget-kit.js",
         "written  apps/com.b/widgets/timer/public/vendor/widget-kit.js",
       ],
     });
-    expect(run(["--check"])).toEqual({ code: 0, lines: [] });
+    expect(run(["check"])).toEqual({ code: 0, lines: [] });
+    expect(run([])).toEqual({ code: 0, lines: [] });
   });
 
   it("fails a check that finds a copy to sync, and says how to fix it", () => {
-    syncKit(root);
+    syncKit(root, opts);
     write("apps/com.a/widgets/clock/public/vendor/widget-kit.js", "edited by hand");
-    expect(run(["--check"])).toEqual({
+    expect(run(["check"])).toEqual({
       code: 1,
       lines: [
         "stale    apps/com.a/widgets/clock/public/vendor/widget-kit.js",
-        "\nRun `pnpm kit:sync` and commit the result.",
+        "\nRun `widget-kit sync` and commit the result.",
       ],
     });
+  });
+
+  it("reads the apps from another folder with --apps", () => {
+    write("homey/com.d/app.json", "{}");
+    write("homey/com.d/widgets/w/public/index.html", `<body>${USES_KIT}</body>`);
+    expect(run(["sync", "--apps", "homey"]).lines).toEqual([
+      "written  homey/com.d/widgets/w/public/vendor/widget-kit.js",
+    ]);
+  });
+
+  it("explains its usage for an unknown command", () => {
+    expect(run(["copy"])).toEqual({
+      code: 2,
+      lines: ["Usage: widget-kit <sync|check> [--apps <folder>]"],
+    });
+  });
+
+  it("copies the package's own kit file by default", () => {
+    expect(KIT_FILE.endsWith(path.join("kit", "src", "widget-kit.js"))).toBe(true);
+    expect(syncKit(root, { check: true }).map((r) => r.status)).toEqual(["missing", "missing"]);
   });
 });

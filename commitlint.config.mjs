@@ -18,6 +18,7 @@ const SCOPES = [
   "ci",
   "deps",
   "release",
+  "tooling",
 ];
 
 /** @type {import('@commitlint/types').UserConfig} */

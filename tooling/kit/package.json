@@ -1,0 +1,25 @@
+{
+  "name": "@homey-widgets/kit",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Small shared helpers for Homey widget pages, and the `widget-kit` command that copies them into each widget's public/vendor/ (Homey serves nothing from outside a widget's public folder).",
+  "license": "MIT",
+  "bin": {
+    "widget-kit": "./bin/widget-kit.mjs"
+  },
+  "exports": {
+    "./widget-kit.js": "./src/widget-kit.js",
+    "./sync": "./src/sync.mjs"
+  },
+  "files": [
+    "bin",
+    "src/widget-kit.js",
+    "src/sync.mjs"
+  ],
+  "dependencies": {
+    "@homey-widgets/workspace": "workspace:*"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

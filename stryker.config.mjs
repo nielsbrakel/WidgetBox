@@ -1,7 +1,7 @@
 // Mutation testing of the logic modules (docs/decisions.md D-025). Runs on pushes to `main` that
 // change what it measures (.github/workflows/mutation.yml, whose `paths` mirror `mutate` below)
 // and locally with `pnpm mutation`; narrow a local run with
-// `pnpm mutation --mutate scripts/sync-kit.mjs`. Below a 90 % mutation score the run fails (D-035).
+// `pnpm mutation --mutate tooling/kit/src/sync.mjs`. Below a 90 % mutation score the run fails (D-035).
 
 export default {
   packageManager: "pnpm",
@@ -21,17 +21,14 @@ export default {
     "apps/*/widgets/*/public/*.js",
     "apps/sandbox/src/lib/**/*.js",
     "apps/sandbox/scripts/*.js",
-    "packages/*/src/**/*.js",
-    "scripts/*.mjs",
-    "!**/*.test.js",
+    "tooling/*/src/**/*.{js,mjs}",
+    "!**/*.test.{js,mjs}",
     // Game data (species, prices, colours), not logic; like SiteMark's public-suffix list.
     "!apps/com.nielsvanbrakel.aquarium/widgets/aquarium/public/catalog.js",
     // Canvas drawing and DOM wiring, driven by tests/e2e/aquarium.spec.ts instead; what the
     // interface shows is decided in views.js and icons.js, and where things stand in the tank in
     // scene-geometry.js, which are mutated.
     "!apps/com.nielsvanbrakel.aquarium/widgets/aquarium/public/{art*,scene,ui,main}.js",
-    // Git hook installer: no unit tests, run as it is by `pnpm install`.
-    "!scripts/install-hooks.mjs",
     // Command-line shells around apps/sandbox/scripts/registry.js: they write files and run Vite.
     "!apps/sandbox/scripts/{build-static,generate-registry}.js",
     // The aquarium's debug saves: sandbox fixtures, loaded one by one in aquariumMocks.test.js.

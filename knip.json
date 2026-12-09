@@ -3,11 +3,11 @@
   "workspaces": {
     ".": {
       "entry": [
-        "scripts/*.mjs",
         "design/widget-previews/render.mjs",
         "design/store-images/render.mjs",
         "tests/e2e/**/*.spec.ts",
-        "vitest.mutation.config.js"
+        "vitest.mutation.config.js",
+        "scripts/*.mjs"
       ],
       "project": [
         "scripts/**/*.mjs",
@@ -19,15 +19,17 @@
     "apps/sandbox": {
       "entry": ["scripts/*.js"],
       "project": ["src/**/*.{js,jsx}", "scripts/**/*.js"],
-      "paths": { "/apps/*": ["../*"] }
+      "paths": {
+        "/apps/*": ["../*"]
+      }
     },
     "apps/com.*": {
       "entry": ["widgets/*/api.js", "widgets/*/public/*.js"],
       "project": ["**/*.js", "!widgets/*/public/vendor/**"]
     },
-    "packages/*": {
-      "entry": ["src/*.js"],
-      "project": ["src/**/*.js"]
+    "tooling/*": {
+      "entry": ["src/*.js", "bin/*.js"],
+      "project": ["src/**/*.js", "bin/**/*.js"]
     }
   },
   "ignoreDependencies": ["@commitlint/types", "homey-apps-sdk-v3-types"],

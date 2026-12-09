@@ -1,12 +1,12 @@
 // Builds every Homey app with `homey app build` and checks what would be uploaded to the store:
-// no development files, and each app within its size budget (scripts/bundle-budgets.json).
-// Usage: node scripts/check-bundles.mjs [app-id or short name ...], e.g. "clocks" or
-// "com.nielsvanbrakel.aquarium"; no arguments checks every app.
+// no development files, and each app within its size budget (`bundleBudgetsKb` in
+// homey-widgets.config.json).
+// Usage: widget-release check-bundles [app-id or short name ...], e.g. "clocks" or
+// "com.example.aquarium"; no arguments checks every app.
 import { execFileSync } from "node:child_process";
-import { readdirSync, readFileSync, statSync } from "node:fs";
+import { readdirSync, statSync } from "node:fs";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
-import { shortName } from "./release-plan.mjs";
+import { appFolders, loadConfig, shortName } from "@homey-widgets/workspace";
 
 // `homey app build` adds its own node_modules/homey stub (the SDK entry point); anything else in
 // node_modules would be a runtime dependency, which apps must not have.
@@ -56,11 +56,12 @@ const homeyBuild = (appDir) =>
  * @param {(appDir: string) => unknown} [build] fills the app's `.homeybuild` folder
  */
 export const main = (root, args, log, build = homeyBuild) => {
-  const appsDir = path.join(root, "apps");
-  const budgets = JSON.parse(readFileSync(path.join(root, "scripts/bundle-budgets.json"), "utf8"));
-  const all = readdirSync(appsDir).filter((name) => name.startsWith("com."));
+  const config = loadConfig(root);
+  const appsDir = path.join(root, config.appsDir);
+  const budgets = config.bundleBudgetsKb;
+  const all = appFolders(appsDir);
   const matches = (/** @type {string} */ arg, /** @type {string} */ id) =>
-    arg === id || arg === shortName(id);
+    arg === id || arg === shortName(id, config.stripPrefixes);
   const unknown = args.filter((arg) => !all.some((id) => matches(arg, id)));
   if (unknown.length) throw new Error(`Unknown app: ${unknown.join(", ")}`);
 
@@ -68,7 +69,7 @@ export const main = (root, args, log, build = homeyBuild) => {
   for (const app of all.filter((id) => args.length === 0 || args.some((arg) => matches(arg, id)))) {
     const dir = path.join(appsDir, app);
     build(dir);
-    const budget = budgets.appKb[app] ?? budgets.appKb.default;
+    const budget = budgets[app] ?? budgets.default;
     const { files, kb, problems } = checkBuild(path.join(dir, ".homeybuild"), budget);
     log(`${problems.length ? "✗" : "✓"} ${app}: ${files} files, ${kb} KB`);
     for (const problem of problems) log(`    ${problem}`);
@@ -76,8 +77,3 @@ export const main = (root, args, log, build = homeyBuild) => {
   }
   return failed ? 1 : 0;
 };
-
-if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-  process.exitCode = main(root, process.argv.slice(2), console.log);
-}

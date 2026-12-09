@@ -2,25 +2,27 @@ import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { beforeEach, describe, expect, it } from "vitest";
-import { checkBuild, main } from "./check-bundles.mjs";
+import { checkBuild, main } from "./check-bundles.js";
 
 let root;
 const write = (file, bytes = 10) => {
   mkdirSync(path.dirname(path.join(root, file)), { recursive: true });
   writeFileSync(path.join(root, file), "x".repeat(bytes));
 };
-const CLOCKS = "apps/com.nielsvanbrakel.widgetbox-clocks";
-const LAYOUT = "apps/com.nielsvanbrakel.widgetbox-layout";
+const CLOCKS = "apps/com.example.widgets-clocks";
+const LAYOUT = "apps/com.example.widgets-layout";
 
 beforeEach(() => {
   root = mkdtempSync(path.join(tmpdir(), "check-bundles-"));
   write(`${CLOCKS}/app.json`);
   write(`${LAYOUT}/app.json`);
   write("apps/sandbox/package.json");
-  mkdirSync(path.join(root, "scripts"));
   writeFileSync(
-    path.join(root, "scripts/bundle-budgets.json"),
-    JSON.stringify({ appKb: { default: 4, "com.nielsvanbrakel.widgetbox-layout": 1 } }),
+    path.join(root, "homey-widgets.config.json"),
+    JSON.stringify({
+      stripPrefixes: ["widgets-"],
+      bundleBudgetsKb: { default: 4, "com.example.widgets-layout": 1 },
+    }),
   );
 });
 
@@ -76,8 +78,8 @@ describe("REQ-REL-004 check-bundles command", () => {
     expect(run([], [["app.js", 2 * 1024]])).toEqual({
       code: 1,
       lines: [
-        "✓ com.nielsvanbrakel.widgetbox-clocks: 1 files, 2 KB",
-        "✗ com.nielsvanbrakel.widgetbox-layout: 1 files, 2 KB",
+        "✓ com.example.widgets-clocks: 1 files, 2 KB",
+        "✗ com.example.widgets-layout: 1 files, 2 KB",
         "    bundle is 2 KB, budget 1 KB",
       ],
     });
@@ -86,9 +88,9 @@ describe("REQ-REL-004 check-bundles command", () => {
   it("exits 0 when every chosen app passes, and takes a short name or an id", () => {
     expect(run(["clocks"], [["app.js", 10]])).toEqual({
       code: 0,
-      lines: ["✓ com.nielsvanbrakel.widgetbox-clocks: 1 files, 0 KB"],
+      lines: ["✓ com.example.widgets-clocks: 1 files, 0 KB"],
     });
-    expect(run(["com.nielsvanbrakel.widgetbox-clocks"], [["app.js", 10]]).code).toBe(0);
+    expect(run(["com.example.widgets-clocks"], [["app.js", 10]]).code).toBe(0);
   });
 
   it("builds each app named, and only those", () => {
@@ -111,7 +113,7 @@ describe("REQ-REL-004 check-bundles command", () => {
     expect(run(["clocks"], [["README.md", 10]])).toEqual({
       code: 1,
       lines: [
-        "✗ com.nielsvanbrakel.widgetbox-clocks: 1 files, 0 KB",
+        "✗ com.example.widgets-clocks: 1 files, 0 KB",
         "    ships a development file: README.md",
       ],
     });

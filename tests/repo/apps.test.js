@@ -3,13 +3,13 @@
 import { existsSync, readFileSync, statSync } from "node:fs";
 import { createRequire } from "node:module";
 import path from "node:path";
+import { planRelease } from "@homey-widgets/release/release-plan";
 import { describe, expect, it } from "vitest";
 import { BRAND } from "../../design/store-images/brand.mjs";
-import { planRelease } from "../../scripts/release-plan.mjs";
-import { allWidgets, flatten, homeyApps, imageSize, ROOT, readJson } from "./workspace.js";
+import { allWidgets, CONFIG, flatten, homeyApps, imageSize, ROOT, readJson } from "./workspace.js";
 
 const require = createRequire(import.meta.url);
-const LANGUAGES = ["en", "nl"];
+const LANGUAGES = CONFIG.languages;
 
 const apps = homeyApps();
 const widgets = allWidgets();
@@ -291,13 +291,17 @@ describe("Repository", () => {
     expect(options.sort()).toEqual(apps.map((app) => app.short).sort());
     const all = apps.map((app) => ({ id: app.pkg.name, version: app.pkg.version }));
     for (const option of options) {
-      const [entry] = planRelease({ apps: all, dispatchApp: option });
+      const [entry] = planRelease({
+        apps: all,
+        dispatchApp: option,
+        stripPrefixes: CONFIG.stripPrefixes,
+      });
       expect(existsSync(path.join(ROOT, "apps", entry.id, "app.json")), entry.id).toBe(true);
     }
   });
 });
 
-// scripts/check-bundles.test.js proves what the bundle check refuses; this proves a release runs it.
+// tooling/release/src/check-bundles.test.js proves what the bundle check refuses; this proves a release runs it.
 describe("REQ-REL-004 the release checks each app's bundle", () => {
   it("runs the bundle check for every planned app, and publishes only when it passed", () => {
     const release = readFileSync(path.join(ROOT, ".github/workflows/release.yml"), "utf8");
@@ -305,7 +309,7 @@ describe("REQ-REL-004 the release checks each app's bundle", () => {
       release.match(new RegExp(`^ {2}${name}:$[\\s\\S]*?(?=^ {2}[\\w-]+:$|(?![\\s\\S]))`, "m"))[0];
     const validate = job("validate");
     expect(validate).toMatch(/app: \$\{\{ fromJSON\(needs\.plan\.outputs\.apps\) \}\}/);
-    expect(validate).toContain('node scripts/check-bundles.mjs "$APP_ID"');
+    expect(validate).toContain('pnpm exec widget-release check-bundles "$APP_ID"');
     const publish = job("publish");
     expect(publish).toMatch(/needs: \[[^\]]*\bvalidate\b[^\]]*\]/);
     expect(publish).toContain("needs.validate.result == 'success'");

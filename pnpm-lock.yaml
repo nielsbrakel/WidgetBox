@@ -184,6 +184,18 @@ importers:
       '@commitlint/config-conventional':
         specifier: 21.3.0
         version: 21.3.0
+      '@homey-widgets/kit':
+        specifier: workspace:*
+        version: link:tooling/kit
+      '@homey-widgets/release':
+        specifier: workspace:*
+        version: link:tooling/release
+      '@homey-widgets/test':
+        specifier: workspace:*
+        version: link:tooling/test
+      '@homey-widgets/workspace':
+        specifier: workspace:*
+        version: link:tooling/workspace
       '@playwright/test':
         specifier: 1.65.2
         version: 1.65.2
@@ -256,7 +268,28 @@ importers:
         specifier: ^8.4.1
         version: 8.4.1(@types/node@26.6.11)(jiti@2.7.0)(yaml@2.9.1)
 
-  packages/widget-kit: {}
+  tooling/kit:
+    dependencies:
+      '@homey-widgets/workspace':
+        specifier: workspace:*
+        version: link:../workspace
+
+  tooling/release:
+    dependencies:
+      '@homey-widgets/workspace':
+        specifier: workspace:*
+        version: link:../workspace
+
+  tooling/test:
+    devDependencies:
+      jsdom:
+        specifier: 31.0.1
+        version: 31.0.1
+      vitest:
+        specifier: 5.1.2
+        version: 5.1.2(@types/node@26.6.11)(@vitest/coverage-v8@5.1.2)(jsdom@31.0.1)(vite@8.4.1(@types/node@26.6.11)(jiti@2.7.0)(yaml@2.9.1))
+
+  tooling/workspace: {}
 
 packages:
 

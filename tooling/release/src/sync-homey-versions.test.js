@@ -2,9 +2,11 @@ import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { beforeEach, describe, expect, it } from "vitest";
-import { main, releaseNotes, syncApp } from "./sync-homey-versions.mjs";
+import { main, releaseNotes, syncApp } from "./sync-homey-versions.js";
 
-const CHANGELOG = `# com.nielsvanbrakel.widgetbox-clocks
+const EN_NL = ["en", "nl"];
+
+const CHANGELOG = `# com.example.clocks
 
 ## 0.2.0
 
@@ -28,28 +30,31 @@ const CHANGELOG = `# com.nielsvanbrakel.widgetbox-clocks
 
 describe("REQ-REL-001 releaseNotes", () => {
   it("joins the en and nl lines of every change in the version's section", () => {
-    expect(releaseNotes(CHANGELOG, "0.2.0")).toEqual({
+    expect(releaseNotes(CHANGELOG, "0.2.0", EN_NL)).toEqual({
       en: "The timer beeps when it ends. Analog clock redraws after waking.",
       nl: "De timer piept als hij afloopt. Analoge klok tekent opnieuw na het ontwaken.",
     });
   });
 
   it("reads only the requested version", () => {
-    expect(releaseNotes(CHANGELOG, "0.1.1")).toEqual({ en: "Older fix.", nl: "Oudere fix." });
+    expect(releaseNotes(CHANGELOG, "0.1.1", EN_NL)).toEqual({
+      en: "Older fix.",
+      nl: "Oudere fix.",
+    });
   });
 
   it("fails when the version has no section", () => {
-    expect(() => releaseNotes(CHANGELOG, "9.9.9")).toThrow(/no section for 9\.9\.9/);
+    expect(() => releaseNotes(CHANGELOG, "9.9.9", EN_NL)).toThrow(/no section for 9\.9\.9/);
   });
 
   it("fails when a change has no Dutch line", () => {
     const missingNl = "## 1.0.0\n\n### Patch Changes\n\n- abc: en: Only English.\n";
-    expect(() => releaseNotes(missingNl, "1.0.0")).toThrow(/nl/);
+    expect(() => releaseNotes(missingNl, "1.0.0", EN_NL)).toThrow(/nl/);
   });
 
   it("fails when a change has no en:/nl: lines at all", () => {
     const plain = "## 1.0.0\n\n### Patch Changes\n\n- abc: Something changed.\n";
-    expect(() => releaseNotes(plain, "1.0.0")).toThrow(/en: and nl:/);
+    expect(() => releaseNotes(plain, "1.0.0", EN_NL)).toThrow(/en: and nl:/);
   });
 });
 
@@ -74,7 +79,7 @@ describe("REQ-REL-001 syncApp", () => {
   });
 
   it("copies the package.json version into the Homey manifests", () => {
-    expect(syncApp(dir)).toEqual({ id: "com.example.app", version: "0.2.0", changed: true });
+    expect(syncApp(dir, EN_NL)).toEqual({ id: "com.example.app", version: "0.2.0", changed: true });
     expect(read(".homeycompose/app.json")).toEqual({
       id: "com.example.app",
       version: "0.2.0",
@@ -84,7 +89,7 @@ describe("REQ-REL-001 syncApp", () => {
   });
 
   it("adds the release notes to .homeychangelog.json and keeps older entries", () => {
-    syncApp(dir);
+    syncApp(dir, EN_NL);
     expect(read(".homeychangelog.json")).toEqual({
       "0.1.0": { en: "First release.", nl: "Eerste versie." },
       "0.2.0": {
@@ -96,7 +101,11 @@ describe("REQ-REL-001 syncApp", () => {
 
   it("does nothing when the versions already match", () => {
     write("package.json", { name: "com.example.app", version: "0.1.0" });
-    expect(syncApp(dir)).toEqual({ id: "com.example.app", version: "0.1.0", changed: false });
+    expect(syncApp(dir, EN_NL)).toEqual({
+      id: "com.example.app",
+      version: "0.1.0",
+      changed: false,
+    });
     expect(read(".homeychangelog.json")).toEqual({
       "0.1.0": { en: "First release.", nl: "Eerste versie." },
     });
@@ -104,7 +113,7 @@ describe("REQ-REL-001 syncApp", () => {
 
   it("writes nothing when the release notes are incomplete", () => {
     write("CHANGELOG.md", "## 0.2.0\n\n- abc: en: Only English.\n");
-    expect(() => syncApp(dir)).toThrow(/nl/);
+    expect(() => syncApp(dir, EN_NL)).toThrow(/nl/);
     expect(read(".homeycompose/app.json").version).toBe("0.1.0");
   });
 
@@ -114,12 +123,42 @@ describe("REQ-REL-001 syncApp", () => {
       "CHANGELOG.md",
       `## 0.2.0\n\n- a: en: ${long}\n  nl: ${long}\n- b: en: ${long}\n  nl: kort\n`,
     );
-    expect(() => syncApp(dir)).toThrow(/400/);
+    expect(() => syncApp(dir, EN_NL)).toThrow(/400/);
+  });
+});
+
+describe("releaseNotes languages", () => {
+  it("needs only English by default", () => {
+    expect(releaseNotes("## 1.0.0\n\n- abc: en: Only English.\n", "1.0.0")).toEqual({
+      en: "Only English.",
+    });
+  });
+
+  it("reads any configured language", () => {
+    const changelog = "## 1.0.0\n\n- abc: en: Hi.\n  de: Hallo.\n";
+    expect(releaseNotes(changelog, "1.0.0", ["en", "de"])).toEqual({ en: "Hi.", de: "Hallo." });
   });
 });
 
 describe("sync-homey-versions main", () => {
-  it("finds every app in this repository already in sync", () => {
-    expect(main()).toEqual([]);
+  it("syncs every app under the root with the configured languages, and lists the changed ones", () => {
+    const root = mkdtempSync(path.join(tmpdir(), "sync-main-"));
+    const put = (file, text) => {
+      mkdirSync(path.dirname(path.join(root, file)), { recursive: true });
+      writeFileSync(path.join(root, file), text);
+    };
+    put("homey-widgets.config.json", JSON.stringify({ languages: ["en", "nl"] }));
+    for (const [id, version] of [
+      ["com.example.a", "1.0.0"],
+      ["com.example.b", "1.1.0"],
+    ]) {
+      put(`apps/${id}/package.json`, JSON.stringify({ name: id, version }));
+      put(`apps/${id}/.homeycompose/app.json`, JSON.stringify({ id, version: "1.0.0" }));
+      put(`apps/${id}/app.json`, JSON.stringify({ id, version: "1.0.0" }));
+      put(`apps/${id}/.homeychangelog.json`, "{}");
+      put(`apps/${id}/CHANGELOG.md`, "## 1.1.0\n\n- abc: en: New.\n  nl: Nieuw.\n");
+    }
+    put("apps/preview/package.json", "{}");
+    expect(main(root)).toEqual([{ id: "com.example.b", version: "1.1.0", changed: true }]);
   });
 });

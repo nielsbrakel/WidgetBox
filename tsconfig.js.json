@@ -18,7 +18,8 @@
     }
   },
   "include": [
-    "packages/widget-kit/src/**/*.js",
+    "tooling/*/src/**/*.{js,mjs}",
+    "tooling/*/bin/*.{js,mjs}",
     "scripts/**/*.mjs",
     "apps/com.*/app.js",
     "apps/com.*/lib/**/*.js",
