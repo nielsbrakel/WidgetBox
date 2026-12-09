@@ -9,7 +9,7 @@ export default defineConfig({
     include: [
       "apps/*/widgets/**/*.test.js",
       "apps/*/lib/**/*.test.js",
-      "tooling/*/src/**/*.test.{js,mjs}",
+      "tooling/**/*.test.{js,mjs}",
       "tests/repo/**/*.test.js",
       "apps/*/sandbox/**/*.test.js",
     ],

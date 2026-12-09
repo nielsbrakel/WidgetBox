@@ -52,7 +52,7 @@ export const main = (root, env) => {
     apps,
     published: JSON.parse(env.PUBLISHED || "[]"),
     dispatchApp: env.APP || undefined,
-    hold: env.HOLD ?? "",
+    hold: env.HOLD,
     stripPrefixes: config.stripPrefixes,
   });
   return `apps=${JSON.stringify(plan)}`;

@@ -56,7 +56,9 @@ describe("REQ-SBX-004 the clocks' sandbox state API", () => {
     api("timer", "PUT", STATE, { n: 1 });
     expect(api("timer", "DELETE", STATE)).toBeNull();
     expect(api("timer", "GET", STATE)).toBeNull();
+    api("timer", "PUT", STATE, { n: 2 });
     expect(api("timer", "POST", STATE)).toBeNull();
+    expect(api("timer", "GET", STATE).n).toBe(2);
   });
 
   it("leaves every other endpoint to the sandbox", () => {

@@ -138,6 +138,11 @@ describe("REQ-PLAT-014 the widget-kit sync and check commands", () => {
     ]);
   });
 
+  it("keeps the apps folder when --apps has no value, or another argument follows the command", () => {
+    expect(run(["sync", "--apps"]).lines).toHaveLength(2);
+    expect(run(["check", "homey"])).toEqual({ code: 0, lines: [] });
+  });
+
   it("explains its usage for an unknown command", () => {
     expect(run(["copy"])).toEqual({
       code: 2,

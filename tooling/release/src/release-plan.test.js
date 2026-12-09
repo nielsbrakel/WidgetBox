@@ -87,6 +87,11 @@ describe("release-plan main", () => {
     );
   });
 
+  it("holds back the apps HOLD names", () => {
+    const published = JSON.stringify([{ name: "com.example.pond", version: "2.0.0" }]);
+    expect(main(root, { PUBLISHED: published, HOLD: "pond" })).toBe("apps=[]");
+  });
+
   it("plans the tagged apps after a version merge", () => {
     const published = JSON.stringify([{ name: "com.example.pond", version: "2.0.0" }]);
     expect(main(root, { PUBLISHED: published })).toBe(

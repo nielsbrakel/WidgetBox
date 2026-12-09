@@ -52,9 +52,18 @@ describe("REQ-REL-001 releaseNotes", () => {
     expect(() => releaseNotes(missingNl, "1.0.0", EN_NL)).toThrow(/nl/);
   });
 
-  it("fails when a change has no en:/nl: lines at all", () => {
+  it("fails when a change has no en:/nl: lines at all, and quotes the change", () => {
     const plain = "## 1.0.0\n\n### Patch Changes\n\n- abc: Something changed.\n";
-    expect(() => releaseNotes(plain, "1.0.0", EN_NL)).toThrow(/en: and nl:/);
+    expect(() => releaseNotes(plain, "1.0.0", EN_NL)).toThrow(
+      'Change in 1.0.0 needs en: and nl: lines: "abc: Something changed."',
+    );
+  });
+
+  it("fails when the section lists no changes", () => {
+    const empty = "## 1.0.0\n\nNothing here.\n\n## 0.9.0\n\n- abc: en: Old.\n";
+    expect(() => releaseNotes(empty, "1.0.0", EN_NL)).toThrow(
+      "CHANGELOG.md section 1.0.0 lists no changes",
+    );
   });
 });
 
@@ -123,7 +132,16 @@ describe("REQ-REL-001 syncApp", () => {
       "CHANGELOG.md",
       `## 0.2.0\n\n- a: en: ${long}\n  nl: ${long}\n- b: en: ${long}\n  nl: kort\n`,
     );
-    expect(() => syncApp(dir, EN_NL)).toThrow(/400/);
+    expect(() => syncApp(dir, EN_NL)).toThrow(
+      "com.example.app 0.2.0: the en release notes are 501 characters; the store allows 400. " +
+        "Shorten the changesets.",
+    );
+  });
+
+  it("allows store text of exactly 400 characters", () => {
+    const text = "x".repeat(400);
+    write("CHANGELOG.md", `## 0.2.0\n\n- a: en: ${text}\n  nl: ${text}\n`);
+    expect(syncApp(dir, EN_NL).changed).toBe(true);
   });
 });
 

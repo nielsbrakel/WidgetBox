@@ -53,6 +53,13 @@ describe("finding apps", () => {
     expect(apps[1].dir).toBe(path.join(root, "apps/com.b"));
   });
 
+  it("prefers the id in app.json over the package name", () => {
+    write("apps/com.b/package.json", JSON.stringify({ name: "b-package" }));
+    expect(homeyApps(path.join(root, "apps"))[1].id).toBe("com.b");
+    write("apps/com.b/app.json", "{}");
+    expect(homeyApps(path.join(root, "apps"))[1].id).toBe("b-package");
+  });
+
   it("lists an app's widgets that have a compose file", () => {
     const [a, b] = homeyApps(path.join(root, "apps"));
     expect(widgetsOf(a).map((w) => [w.id, w.compose.name.en])).toEqual([["clock", "Clock"]]);
@@ -78,6 +85,21 @@ describe("imageSize", () => {
     ]);
     write("a.jpg", jpeg);
     expect(imageSize(path.join(root, "a.jpg"))).toEqual({ type: "jpeg", width: 500, height: 300 });
+  });
+
+  it("reads the last frame type, SOF15", () => {
+    const jpeg = Buffer.from([0xff, 0xd8, 0xff, 0xcf, 0x00, 0x08, 0x08, 0x00, 0x10, 0x00, 0x20]);
+    write("b.jpg", jpeg);
+    expect(imageSize(path.join(root, "b.jpg"))).toEqual({ type: "jpeg", width: 32, height: 16 });
+  });
+
+  it("refuses a JPEG without a frame header, and a file that only starts like one", () => {
+    write("c.jpg", Buffer.from([0xff, 0xd8, 0xff, 0xe0, 0x00, 0x02]));
+    expect(() => imageSize(path.join(root, "c.jpg"))).toThrow("Not a PNG or JPEG");
+    write("d.bin", Buffer.from([0xff, 0x00, 0xff, 0xc0, 0x00, 0x08, 0x08, 0x00, 0x10, 0x00, 0x20]));
+    expect(() => imageSize(path.join(root, "d.bin"))).toThrow("Not a PNG or JPEG");
+    write("e.bin", Buffer.from([0x00, 0xd8, 0xff, 0xc0, 0x00, 0x08, 0x08, 0x00, 0x10, 0x00, 0x20]));
+    expect(() => imageSize(path.join(root, "e.bin"))).toThrow("Not a PNG or JPEG");
   });
 
   it("refuses anything else", () => {

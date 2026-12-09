@@ -20,7 +20,7 @@ export default {
     "apps/*/widgets/*/api.js",
     "apps/*/widgets/*/public/*.js",
     "apps/*/sandbox/**/*.js",
-    "tooling/*/src/**/*.{js,mjs}",
+    "tooling/*/{src,scripts}/**/*.{js,mjs}",
     "!**/*.test.{js,mjs}",
     // Game data (species, prices, colours), not logic; like SiteMark's public-suffix list.
     "!apps/com.nielsvanbrakel.aquarium/widgets/aquarium/public/catalog.js",
