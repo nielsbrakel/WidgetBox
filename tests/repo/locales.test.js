@@ -2,6 +2,9 @@
 // no key the code names that is missing. Static text matching, so a key built at run time counts
 // as read when a template literal such as `help.${page}.title` can produce it. The e2e widget
 // contract still catches keys a widget reaches but that do not exist.
+// The unused-key check is loose: a key also counts as read when what follows `widgets.<id>.` is a
+// quoted string anywhere in the app, so a short key such as `widgets.timer.done` passes on any
+// "done" (an event name, an id). A green run finds most dead keys, not all of them.
 import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
