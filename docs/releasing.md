@@ -21,6 +21,10 @@ one-time setup; publishing always waits for the owner's approval.
    the submission note why the app is separate from similar apps (for Weather, what it adds over
    Athom's own Buienradar app).
 
+An app that has never been in the store needs no changeset for its changes: its first version is
+0.1.0 with the changelog "First release.". Upload it with a manual run of the **Release**
+workflow (below), so that the store's first changelog does not list fixes nobody met.
+
 Apps listed in the repository variable `HOMEY_RELEASE_HOLD` (for example `weather,aquarium`) are
 versioned and tagged but never uploaded automatically. To upload one anyway, or to retry an
 upload, run the **Release** workflow by hand: pick the app and untick **dry run**. A manual run
