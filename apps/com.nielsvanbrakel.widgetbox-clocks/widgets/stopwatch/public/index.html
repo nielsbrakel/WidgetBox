@@ -90,45 +90,86 @@
 
     // --- View ---
 
-    const icon = (name) => `<svg class="icon" aria-hidden="true"><use href="#i-${name}"/></svg>`;
+    const SVG_NS = "http://www.w3.org/2000/svg";
 
-    const button = ({ action, icon: iconName, label, variant, disabled }) =>
-      `<button type="button" class="btn ${variant}" data-action="${action}" aria-label="${label}"${
-        disabled ? " disabled" : ""
-      }>${icon(iconName)}</button>`;
-
-    const renderLaps = (laps) => {
-      const rows = laps.map(
-        ({ number, split, total, mark }) => `<li class="lap${mark ? ` ${mark}` : ""}">
-            <span class="lap-number">${t("lapNumber", { number })}</span>
-            <span class="lap-split">${split}</span>
-            <span class="lap-total">${total}</span>
-          </li>`,
-      );
-      return `<ol class="laps" aria-label="${t("laps")}">${rows.join("")}</ol>`;
+    /** An element with attributes (false leaves one out, true sets it empty) and children. */
+    const el = (tag, attributes = {}, children = []) => {
+      const element = document.createElement(tag);
+      for (const [name, value] of Object.entries(attributes)) {
+        if (value !== false) element.setAttribute(name, value === true ? "" : String(value));
+      }
+      element.append(...children);
+      return element;
     };
 
-    const renderItem = (item) => {
-      const actions = item.buttons
-        .map((spec) => button({ ...spec, label: t(spec.label) }))
-        .join("");
+    const icon = (name) => {
+      const svg = document.createElementNS(SVG_NS, "svg");
+      svg.setAttribute("class", "icon");
+      svg.setAttribute("aria-hidden", "true");
+      const use = document.createElementNS(SVG_NS, "use");
+      use.setAttribute("href", `#i-${name}`);
+      svg.append(use);
+      return svg;
+    };
 
-      return `<section class="${item.classes.join(" ")}" data-id="${item.id}" aria-label="${t(item.name.key, { number: item.name.number })}">
-          <div class="row">
-            <div class="time" role="timer"><span class="time-main"></span><span class="time-fraction"></span></div>
-            <div class="actions">${actions}</div>
-          </div>
-          ${item.laps ? renderLaps(item.laps) : ""}
-        </section>`;
+    const button = ({ action, icon: iconName, label, variant, disabled }) =>
+      el(
+        "button",
+        {
+          type: "button",
+          class: variant ? `btn ${variant}` : "btn",
+          "data-action": action,
+          "aria-label": label,
+          disabled: Boolean(disabled),
+        },
+        [icon(iconName)],
+      );
+
+    const renderLaps = (laps) =>
+      el(
+        "ol",
+        { class: "laps", "aria-label": t("laps") },
+        laps.map(({ number, split, total, mark }) =>
+          el("li", { class: mark ? `lap ${mark}` : "lap" }, [
+            el("span", { class: "lap-number" }, [t("lapNumber", { number })]),
+            el("span", { class: "lap-split" }, [split]),
+            el("span", { class: "lap-total" }, [total]),
+          ]),
+        ),
+      );
+
+    const renderItem = (item) => {
+      const actions = item.buttons.map((spec) => button({ ...spec, label: t(spec.label) }));
+      const name = t(item.name.key, { number: item.name.number });
+
+      return el(
+        "section",
+        { class: item.classes.join(" "), "data-id": item.id, "aria-label": name },
+        [
+          el("div", { class: "row" }, [
+            el("div", { class: "time", role: "timer" }, [
+              el("span", { class: "time-main" }),
+              el("span", { class: "time-fraction" }),
+            ]),
+            el("div", { class: "actions" }, actions),
+          ]),
+          ...(item.laps ? [renderLaps(item.laps)] : []),
+        ],
+      );
     };
 
     const render = () => {
       const view = Stopwatch.view(stopwatches, config);
       for (const sw of stopwatches) sw.isNew = false;
       const addButton = view.canAdd
-        ? `<button type="button" class="add" data-action="add">${icon("add")}${t("addStopwatch")}</button>`
-        : "";
-      app.innerHTML = `<div class="list">${view.items.map(renderItem).join("")}</div>${addButton}`;
+        ? [
+            el("button", { type: "button", class: "add", "data-action": "add" }, [
+              icon("add"),
+              t("addStopwatch"),
+            ]),
+          ]
+        : [];
+      app.replaceChildren(el("div", { class: "list" }, view.items.map(renderItem)), ...addButton);
 
       timeNodes = new Map(
         [...app.querySelectorAll("[data-id]")].map((el) => [

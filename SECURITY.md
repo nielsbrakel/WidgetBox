@@ -38,8 +38,9 @@ Each WidgetBox app runs in two places: the app process on the Homey Pro (`app.js
 - **No runtime dependencies.** The apps ship no npm packages; everything that runs on the Homey is in this repository.
 - **Fixed outbound hosts.** Apps and widgets only talk to the hosts listed in
   `tests/repo/security.test.js`; adding one needs a deliberate test change.
-- **No HTML from data.** Widget scripts don't put settings or remote data into `innerHTML`; the
-  security test keeps a short allow-list of files that build markup from trusted constants.
+- **No HTML from data.** Widget scripts build their elements with DOM calls and `textContent`; the
+  security test forbids `innerHTML`, `outerHTML`, `insertAdjacentHTML`, `document.write` and
+  `srcdoc` in every app file.
 - **Supply chain.** Frozen lockfile, pnpm's minimum release age and build-script allow-list,
   SHA-pinned Actions, least-privilege workflow tokens, Dependabot with a cooldown, and the Homey token
   only inside a protected release environment with a required reviewer (docs/releasing.md).

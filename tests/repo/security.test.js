@@ -26,13 +26,6 @@ const files = shippedFiles().map((file) => ({
   source: readFileSync(path.join(APPS_DIR, file), "utf8"),
 }));
 
-// Files that build markup with innerHTML, and how often. Their templates only interpolate
-// translations, numbers, icons and ids the Homey has validated (lib/widgetState.js). New sinks need
-// a review and a change here.
-const HTML_SINK_ALLOWANCE = {
-  "com.nielsvanbrakel.widgetbox-clocks/widgets/stopwatch/public/index.html": 1,
-  "com.nielsvanbrakel.widgetbox-clocks/widgets/timer/public/index.html": 1,
-};
 const HTML_SINK = /\.(innerHTML|outerHTML)\s*=|insertAdjacentHTML|document\.write|srcdoc/g;
 const CODE_FROM_STRING = /\beval\s*\(|new\s+Function\s*\(|set(Timeout|Interval)\s*\(\s*["'`]/g;
 
@@ -59,11 +52,11 @@ describe("Security: no HTML or code from strings", () => {
     expect(files.length).toBeGreaterThan(20);
   });
 
-  it.each(files)("$file builds HTML only where allowed", ({ file, source }) => {
-    const count = source.match(HTML_SINK)?.length ?? 0;
-    expect(count, "new innerHTML-style sink: use textContent or DOM nodes").toBeLessThanOrEqual(
-      HTML_SINK_ALLOWANCE[file] ?? 0,
-    );
+  it.each(files)("$file never builds HTML from a string", ({ source }) => {
+    expect(
+      source.match(HTML_SINK),
+      "innerHTML-style sink: use textContent or DOM nodes",
+    ).toBeNull();
   });
 
   it.each(files)("$file never turns strings into code", ({ source }) => {

@@ -172,12 +172,41 @@
 
     // --- View ---
 
-    const icon = (name) => `<svg class="icon" aria-hidden="true"><use href="#i-${name}"/></svg>`;
+    const SVG_NS = "http://www.w3.org/2000/svg";
 
-    const button = ({ action, icon: iconName, label, variant = "", disabled = false }, data = "") =>
-      `<button type="button" class="btn ${variant}" data-action="${action}" ${data} aria-label="${label}"${
-        disabled ? " disabled" : ""
-      }>${icon(iconName)}</button>`;
+    /** An element with attributes (false leaves one out, true sets it empty) and children. */
+    const el = (tag, attributes = {}, children = []) => {
+      const element = document.createElement(tag);
+      for (const [name, value] of Object.entries(attributes)) {
+        if (value !== false) element.setAttribute(name, value === true ? "" : String(value));
+      }
+      element.append(...children);
+      return element;
+    };
+
+    const icon = (name) => {
+      const svg = document.createElementNS(SVG_NS, "svg");
+      svg.setAttribute("class", "icon");
+      svg.setAttribute("aria-hidden", "true");
+      const use = document.createElementNS(SVG_NS, "use");
+      use.setAttribute("href", `#i-${name}`);
+      svg.append(use);
+      return svg;
+    };
+
+    const button = ({ action, icon: iconName, label, variant = "", disabled = false }, data = {}) =>
+      el(
+        "button",
+        {
+          type: "button",
+          class: variant ? `btn ${variant}` : "btn",
+          "data-action": action,
+          ...data,
+          "aria-label": label,
+          disabled,
+        },
+        [icon(iconName)],
+      );
 
     const renderStepper = ({ units }) => {
       const columns = units.map(({ field, value }) => {
@@ -190,16 +219,22 @@
               label: t(key, { unit: label.toLowerCase() }),
               variant: "btn-step",
             },
-            `data-field="${field}" data-delta="${delta}"`,
+            { "data-field": field, "data-delta": delta },
           );
-        return `<div class="unit" role="group" aria-label="${label}">
-            ${step(1, "up", "increase")}
-            <span class="unit-value" data-field="${field}">${value}</span>
-            <span class="unit-label">${t(`${field}Short`)}</span>
-            ${step(-1, "down", "decrease")}
-          </div>`;
+        return el("div", { class: "unit", role: "group", "aria-label": label }, [
+          step(1, "up", "increase"),
+          el("span", { class: "unit-value", "data-field": field }, [value]),
+          el("span", { class: "unit-label" }, [t(`${field}Short`)]),
+          step(-1, "down", "decrease"),
+        ]);
       });
-      return `<div class="stepper">${columns.join('<span class="separator">:</span>')}</div>`;
+      return el(
+        "div",
+        { class: "stepper" },
+        columns.flatMap((column, i) =>
+          i ? [el("span", { class: "separator" }, [":"]), column] : [column],
+        ),
+      );
     };
 
     const updateStepper = (timer) => {
@@ -214,22 +249,27 @@
 
     const renderItem = (item) => {
       const display = item.stepper
-        ? renderStepper(item.stepper)
-        : `${item.finished ? `<div class="status">${t("timeUp")}</div>` : ""}
-               <div class="countdown" role="timer">${item.countdown}</div>`;
-      const progress =
-        item.progress === null ? "" : '<div class="progress" aria-hidden="true"></div>';
-      const actions = item.buttons
-        .map((spec) => button({ ...spec, label: t(spec.label) }))
-        .join("");
+        ? [renderStepper(item.stepper)]
+        : [
+            ...(item.finished ? [el("div", { class: "status" }, [t("timeUp")])] : []),
+            el("div", { class: "countdown", role: "timer" }, [item.countdown]),
+          ];
+      const actions = item.buttons.map((spec) => button({ ...spec, label: t(spec.label) }));
+      const name = t(item.name.key, { number: item.name.number });
 
-      return `<section class="${item.classes.join(" ")}" data-id="${item.id}" aria-label="${t(item.name.key, { number: item.name.number })}">
-          <div class="row">
-            <div class="display">${display}</div>
-            <div class="actions">${actions}</div>
-          </div>
-          ${progress}
-        </section>`;
+      return el(
+        "section",
+        { class: item.classes.join(" "), "data-id": item.id, "aria-label": name },
+        [
+          el("div", { class: "row" }, [
+            el("div", { class: "display" }, display),
+            el("div", { class: "actions" }, actions),
+          ]),
+          ...(item.progress === null
+            ? []
+            : [el("div", { class: "progress", "aria-hidden": "true" })]),
+        ],
+      );
     };
 
     const render = () => {
@@ -237,9 +277,14 @@
       const view = Timer.view(timers, now(), config);
       for (const timer of timers) timer.isNew = false;
       const addButton = view.canAdd
-        ? `<button type="button" class="add" data-action="add">${icon("add")}${t("addTimer")}</button>`
-        : "";
-      app.innerHTML = `<div class="list">${view.items.map(renderItem).join("")}</div>${addButton}`;
+        ? [
+            el("button", { type: "button", class: "add", "data-action": "add" }, [
+              icon("add"),
+              t("addTimer"),
+            ]),
+          ]
+        : [];
+      app.replaceChildren(el("div", { class: "list" }, view.items.map(renderItem)), ...addButton);
       updateCountdowns();
     };
 
