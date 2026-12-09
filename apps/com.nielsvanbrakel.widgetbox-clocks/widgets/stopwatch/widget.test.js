@@ -88,6 +88,10 @@ describe("stopwatch widget", () => {
     const widget = await load();
     let hidden = false;
     Object.defineProperty(widget.document, "hidden", { configurable: true, get: () => hidden });
+    Object.defineProperty(widget.document, "visibilityState", {
+      configurable: true,
+      get: () => (hidden ? "hidden" : "visible"),
+    });
     const visibility = (value) => {
       hidden = value;
       widget.document.dispatchEvent(new widget.window.Event("visibilitychange"));

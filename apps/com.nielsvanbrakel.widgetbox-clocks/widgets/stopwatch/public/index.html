@@ -29,7 +29,7 @@
     <script src="vendor/widget-kit.js"></script>
     <script src="stopwatch.js"></script>
     <script>
-    const { createStateSync, createTranslator } = WidgetKit;
+    const { createStateSync, createTranslator, isHidden } = WidgetKit;
     const SAVE_DELAY_MS = 300;
     const NARROW_WIDTH = 340;
 
@@ -200,7 +200,7 @@
       clearTimeout(tickTimeout);
       tickTimeout = null;
       const delay = Stopwatch.nextTickDelay(stopwatches, now(), config.showMilliseconds);
-      if (document.hidden || delay === null) return;
+      if (isHidden() || delay === null) return;
 
       tickTimeout = setTimeout(() => {
         updateTimes();
@@ -209,7 +209,7 @@
     };
 
     const onVisibilityChange = () => {
-      if (document.hidden) {
+      if (isHidden()) {
         clearTimeout(tickTimeout);
         sync.flush();
         return;

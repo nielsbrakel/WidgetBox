@@ -20,6 +20,7 @@
       createHeightReporter,
       createTicker,
       createTranslator,
+      isHidden,
       readClock,
       readLanguage,
       spokenTime,
@@ -78,7 +79,7 @@
       clearFlaps(card);
       card.value = value;
 
-      if (!FlipClock.animates({ reducedMotion: reducedMotion.matches, hidden: document.hidden })) {
+      if (!FlipClock.animates({ reducedMotion: reducedMotion.matches, hidden: isHidden() })) {
         setHalfText(card.top, value);
         setHalfText(card.bottom, value);
         return;

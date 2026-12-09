@@ -35,7 +35,7 @@
     <script src="vendor/widget-kit.js"></script>
     <script src="timer.js"></script>
     <script>
-    const { createStateSync, createTranslator } = WidgetKit;
+    const { createStateSync, createTranslator, isHidden } = WidgetKit;
     const SAVE_DELAY_MS = 400;
     const NARROW_WIDTH = 360;
     const REPEAT_DELAY_MS = 400;
@@ -310,7 +310,7 @@
     const tick = () => {
       clearTimeout(tickTimeout);
       tickTimeout = null;
-      if (document.hidden) return;
+      if (isHidden()) return;
 
       updateCountdowns();
       alertFinished();
@@ -320,7 +320,7 @@
     };
 
     const onVisibilityChange = () => {
-      if (document.hidden) {
+      if (isHidden()) {
         clearTimeout(tickTimeout);
         stopRepeat();
         sync.flush();
