@@ -191,7 +191,9 @@
     }
 
     function getHeight(settings) {
-      return ASPECT_RATIOS[settings.aspectRatio] || ASPECT_RATIOS[DEFAULT_ASPECT_RATIO];
+      return Object.hasOwn(ASPECT_RATIOS, settings.aspectRatio)
+        ? ASPECT_RATIOS[settings.aspectRatio]
+        : ASPECT_RATIOS[DEFAULT_ASPECT_RATIO];
     }
 
     function parseUrl(text) {

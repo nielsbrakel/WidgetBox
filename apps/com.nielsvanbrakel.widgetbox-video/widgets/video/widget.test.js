@@ -18,6 +18,16 @@ describe("video widget", () => {
     expect(page.Homey.ready).toHaveBeenCalledWith({ height: "56.25%" });
   });
 
+  it("uses the 16:9 height for an aspect ratio named like an object property", () => {
+    expect(load({ aspectRatio: "constructor" }).Homey.ready).toHaveBeenCalledWith({
+      height: "56.25%",
+    });
+    const page = load({ aspectRatio: "1:1" });
+    page.setSetting("aspectRatio", "__proto__");
+    vi.advanceTimersByTime(150);
+    expect(page.Homey.setHeight).toHaveBeenCalledWith("56.25%");
+  });
+
   it("asks for a video when none is set", () => {
     const page = load({ videoId: "", playlistId: "" });
     expect(page.$(".message-title").textContent).toBe("No video yet");
