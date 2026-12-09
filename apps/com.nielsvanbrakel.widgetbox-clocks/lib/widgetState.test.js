@@ -4,7 +4,7 @@ import path from "node:path";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const require = createRequire(import.meta.url);
-const { DAY_MS, STALE_AFTER_MS, pruneStaleStates } = require("./widgetState");
+const { DAY_MS, STALE_AFTER_MS, createStateApi, pruneStaleStates } = require("./widgetState");
 const stopwatchApi = require("../widgets/stopwatch/api");
 const timerApi = require("../widgets/timer/api");
 
@@ -261,6 +261,23 @@ describe("REQ-TMR-005 REQ-PLAT-013 state validation at its limits", () => {
     await expect(stopwatchApi.getState({ homey })).rejects.toThrow("Invalid or missing widgetId");
   });
 
+  it("refuses a state over 16 KB and keeps one of exactly 16 KB", async () => {
+    // The stopwatch and timer limits stay under 16 KB; the cap guards any widget built on it.
+    vi.useFakeTimers({ now: 1_800_000_000_000 });
+    const notesApi = createStateApi({ prefix: "notes", sanitizeItem: ({ note }) => ({ note }) });
+    const body = (length) => ({ items: [{ id: "n1", note: "x".repeat(length) }] });
+    const overhead = JSON.stringify({ ...body(0), updatedAt: Date.now() }).length;
+    try {
+      await expect(save(body(16 * 1024 - overhead), notesApi)).resolves.toBeTruthy();
+      await expect(save(body(16 * 1024 - overhead + 1), notesApi)).rejects.toThrow(
+        "Invalid state: state is too large",
+      );
+      expect(homey.store.get(`notes_${widgetId}`).items[0].note).toHaveLength(16 * 1024 - overhead);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it("still saves when the broadcast fails on a Homey without an error log", async () => {
     homey.api.realtime.mockImplementation(() => {
       throw new Error("offline");
@@ -287,9 +304,10 @@ describe("REQ-TMR-008 pruneStaleStates", () => {
     homey.store.set("stopwatch_fresh", { items: [], updatedAt: now - DAY_MS });
     homey.store.set("timer_stale", { items: [], updatedAt: now - STALE_AFTER_MS - 1 });
     homey.store.set("timer_legacy", { timers: [] });
+    homey.store.set("timer_text", { items: [], updatedAt: String(now) });
     homey.store.set("unrelated_setting", { updatedAt: 0 });
 
-    expect(pruneStaleStates(homey, now)).toBe(2);
+    expect(pruneStaleStates(homey, now)).toBe(3);
     expect([...homey.store.keys()].sort()).toEqual(["stopwatch_fresh", "unrelated_setting"]);
   });
 });

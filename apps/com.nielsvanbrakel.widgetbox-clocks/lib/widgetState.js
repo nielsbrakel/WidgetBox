@@ -24,8 +24,8 @@ const assertWidgetId = (widgetId) => {
 
 /** Returns an integer in [min, max] or throws. Fractions are rounded. */
 const toInt = (value, min, max, name) => {
-  if (typeof value !== "number" || !Number.isFinite(value))
-    throw invalid(`${name} is not a number`);
+  // Number.isFinite is false for anything that is not a number, strings included.
+  if (!Number.isFinite(value)) throw invalid(`${name} is not a number`);
   const rounded = Math.round(value);
   if (rounded < min || rounded > max) throw invalid(`${name} is out of range`);
   return rounded;
@@ -47,7 +47,7 @@ const toItemId = (value) => {
  * Unknown fields are dropped; anything malformed throws.
  */
 const sanitizeState = (body, sanitizeItem) => {
-  if (!body || typeof body !== "object" || !Array.isArray(body.items)) {
+  if (!Array.isArray(body?.items)) {
     throw invalid("expected { items: [] }");
   }
   if (body.items.length > MAX_ITEMS) throw invalid(`more than ${MAX_ITEMS} items`);
