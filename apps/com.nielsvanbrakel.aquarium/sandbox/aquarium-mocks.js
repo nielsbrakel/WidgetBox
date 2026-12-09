@@ -1,15 +1,15 @@
 /**
  * Sandbox backend for the Aquarium widget: the real request handler (the same file the Homey
  * API uses) against localStorage instead of Homey settings, so the sandbox never drifts from
- * production rules. Each debug scenario starts from its own save (aquariumScenarios.js).
+ * production rules. Each debug scenario starts from its own save (aquarium-scenarios.js).
  */
 // UMD files: the dev server runs them as scripts that set globals, while a production build
 // bundles them as CommonJS, so take whichever one the current mode provides. As scripts, the
 // server needs the catalog and the engine to have run first.
-import "/apps/com.nielsvanbrakel.aquarium/widgets/aquarium/public/catalog.js";
-import "/apps/com.nielsvanbrakel.aquarium/widgets/aquarium/public/engine.js";
-import * as serverModule from "/apps/com.nielsvanbrakel.aquarium/widgets/aquarium/public/server.js";
-import { scenarioSave } from "./aquariumScenarios";
+import "../widgets/aquarium/public/catalog.js";
+import "../widgets/aquarium/public/engine.js";
+import * as serverModule from "../widgets/aquarium/public/server.js";
+import { scenarioSave } from "./aquarium-scenarios.js";
 
 const Server = globalThis.AquaServer ?? serverModule.default;
 const STORE_KEY = "aquarium2_sandbox";

@@ -1,6 +1,6 @@
 /**
- * Mock API responses for the WidgetBox Weather widgets.
- * The shapes match what the app's WeatherService returns (see apps/…-weather/lib).
+ * Sandbox mock API responses for the weather widgets.
+ * The shapes match what the app's WeatherService returns (see ../lib).
  * The "real" scenarios call the public Buienradar endpoints from the browser.
  */
 

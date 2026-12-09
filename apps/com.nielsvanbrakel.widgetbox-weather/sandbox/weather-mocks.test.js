@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { handleWeatherApi } from "./weatherMocks.js";
+import { handleWeatherApi } from "./weather-mocks.js";
 
 const mock = (id) => ({ id, type: "mock" });
 const real = { id: "real", type: "real" };

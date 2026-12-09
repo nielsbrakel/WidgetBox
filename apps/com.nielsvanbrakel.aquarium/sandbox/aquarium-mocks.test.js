@@ -1,19 +1,19 @@
+import { scenarioProblems } from "@homey-widgets/sandbox/scenarios";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { SCENARIOS } from "../scenarios.js";
-import { handleAquariumApi } from "./aquariumMocks.js";
+import { handleAquariumApi } from "./aquarium-mocks.js";
+import plugin from "./index.js";
 
-// The game modules are page scripts that the sandbox imports by their root-relative path. Load
-// them as CommonJS, as the Homey and the aquarium's own tests do: a second, Vite-transformed copy
-// would split their unit coverage in two.
-vi.mock("/apps/com.nielsvanbrakel.aquarium/widgets/aquarium/public/catalog.js", () => ({}));
-vi.mock("/apps/com.nielsvanbrakel.aquarium/widgets/aquarium/public/engine.js", async () => ({
+// The game modules are page scripts. Load them as CommonJS, as the Homey and the aquarium's own
+// tests do: a second, Vite-transformed copy would split their unit coverage in two.
+vi.mock("../widgets/aquarium/public/catalog.js", () => ({}));
+vi.mock("../widgets/aquarium/public/engine.js", async () => ({
   default: (await import("node:module")).createRequire(import.meta.url)(
-    "../../../../com.nielsvanbrakel.aquarium/widgets/aquarium/public/engine.js",
+    "../widgets/aquarium/public/engine.js",
   ),
 }));
-vi.mock("/apps/com.nielsvanbrakel.aquarium/widgets/aquarium/public/server.js", async () => ({
+vi.mock("../widgets/aquarium/public/server.js", async () => ({
   default: (await import("node:module")).createRequire(import.meta.url)(
-    "../../../../com.nielsvanbrakel.aquarium/widgets/aquarium/public/server.js",
+    "../widgets/aquarium/public/server.js",
   ),
 }));
 
@@ -37,9 +37,21 @@ afterEach(() => {
 
 const load = (scenario) => handleAquariumApi("GET", undefined, scenario).save;
 const fishIn = (save) => Object.values(save.tanks).flatMap((tank) => tank.fish);
-const scenarioIds = Object.keys(SCENARIOS.aquarium);
+const scenarioIds = Object.keys(plugin.scenarios.aquarium);
 
 describe("REQ-SBX-004 aquarium scenarios", () => {
+  it("are complete and for the aquarium widget", () => {
+    expect(scenarioProblems(plugin.scenarios, ["aquarium"])).toEqual([]);
+  });
+
+  it("are answered by the plugin for the aquarium only", () => {
+    expect(
+      plugin.api({ widgetId: "aquarium", method: "GET", scenarioId: "rich" }).save.tanks.abyss
+        .unlocked,
+    ).toBe(true);
+    expect(plugin.api({ widgetId: "other", method: "GET", scenarioId: "rich" })).toBeUndefined();
+  });
+
   it("starts the default scenario as a brand-new widget, in the tutorial", () => {
     const state = handleAquariumApi("GET", undefined, "default");
     expect(state.created).toBe(true);

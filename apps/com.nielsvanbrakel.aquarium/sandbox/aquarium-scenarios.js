@@ -1,11 +1,11 @@
 /**
- * The aquarium's debug scenarios (src/lib/scenarios.js) as saves, built with the real game engine
+ * The aquarium's debug scenarios (index.js) as saves, built with the real game engine
  * so they always match its rules. Fixtures for the sandbox and its tests, not game logic.
  */
 // These are UMD files: the dev server runs them as scripts that set globals, while a production
 // build bundles them as CommonJS, so take whichever one the current mode provides.
-import "/apps/com.nielsvanbrakel.aquarium/widgets/aquarium/public/catalog.js";
-import * as engineModule from "/apps/com.nielsvanbrakel.aquarium/widgets/aquarium/public/engine.js";
+import "../widgets/aquarium/public/catalog.js";
+import * as engineModule from "../widgets/aquarium/public/engine.js";
 
 const Engine = globalThis.AquaEngine ?? engineModule.default;
 const C = Engine.C;

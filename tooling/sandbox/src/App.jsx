@@ -1,3 +1,6 @@
+import sandboxConfig from "virtual:widget-sandbox/config";
+import plugins from "virtual:widget-sandbox/plugins";
+import registry from "virtual:widget-sandbox/registry";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import BottomBar from "./components/BottomBar";
 import SettingsPanel from "./components/SettingsPanel";
@@ -8,12 +11,15 @@ import WidgetPreview from "./components/WidgetPreview";
 import { setIframeTheme } from "./lib/homeyStyles";
 import MockHomey from "./lib/MockHomey";
 import { DEFAULT_SCENARIO } from "./lib/scenarios";
-import registry from "./registry.json";
 import useLayout from "./useLayout";
 import "./index.css";
 
-// Opened when the URL names no widget: light and quick to start, unlike the aquarium game.
-const DEFAULT_WIDGET_ID = "digital-clock";
+// Opened when the URL names no widget (`sandbox.defaultWidget` in homey-widgets.config.json).
+const DEFAULT_WIDGET_ID = sandboxConfig.defaultWidget;
+const LANGUAGES = sandboxConfig.languages;
+
+/** The debug scenarios of a widget, from its app's sandbox plugin. */
+const scenariosOf = (widget) => (widget && plugins[widget.app]?.scenarios?.[widget.id]) || null;
 
 function App() {
   const layout = useLayout();
@@ -41,7 +47,7 @@ function App() {
   });
   const [activeScenario, setActiveScenario] = useState(DEFAULT_SCENARIO);
   const [language, setLanguage] = useState(
-    () => new URLSearchParams(window.location.search).get("lang") ?? "en",
+    () => new URLSearchParams(window.location.search).get("lang") ?? LANGUAGES[0],
   );
 
   // Group widgets by app for sidebar
@@ -118,7 +124,7 @@ function App() {
   }, []);
 
   const toggleLanguage = useCallback(() => {
-    setLanguage((prev) => (prev === "en" ? "nl" : "en"));
+    setLanguage((prev) => LANGUAGES[(LANGUAGES.indexOf(prev) + 1) % LANGUAGES.length]);
     setKey((prev) => prev + 1);
   }, []);
 
@@ -145,6 +151,7 @@ function App() {
     const mock = new MockHomey({
       onHeightChange: (h) => setWidgetHeight(h),
       widgetId: selectedWidget.id,
+      plugin: plugins[selectedWidget.app],
     });
 
     if (localeData) {
@@ -161,8 +168,8 @@ function App() {
 
     win.Homey = mock;
 
-    // Inject iOS simulation flag for debug scenarios
-    win.__SIMULATE_IOS__ = activeScenario === "ios";
+    // Globals the active debug scenario sets for the page, such as a platform flag.
+    Object.assign(win, scenariosOf(selectedWidget)?.[activeScenario]?.globals);
 
     if (typeof win.onHomeyReady === "function") {
       try {
@@ -245,6 +252,7 @@ function App() {
 
       <SettingsPanel
         selectedWidget={selectedWidget}
+        scenarios={scenariosOf(selectedWidget)}
         settingsValues={settingsValues}
         onUpdateSetting={updateSetting}
         activeScenario={activeScenario}

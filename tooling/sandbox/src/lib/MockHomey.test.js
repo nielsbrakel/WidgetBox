@@ -1,40 +1,13 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import MockHomey, { translate } from "./MockHomey.js";
 
-// The game modules are page scripts that the sandbox imports by their root-relative path. Load
-// them as CommonJS, as the Homey and the aquarium's own tests do: a second, Vite-transformed copy
-// would split their unit coverage in two.
-vi.mock("/apps/com.nielsvanbrakel.aquarium/widgets/aquarium/public/catalog.js", () => ({}));
-vi.mock("/apps/com.nielsvanbrakel.aquarium/widgets/aquarium/public/engine.js", async () => ({
-  default: (await import("node:module")).createRequire(import.meta.url)(
-    "../../../com.nielsvanbrakel.aquarium/widgets/aquarium/public/engine.js",
-  ),
-}));
-vi.mock("/apps/com.nielsvanbrakel.aquarium/widgets/aquarium/public/server.js", async () => ({
-  default: (await import("node:module")).createRequire(import.meta.url)(
-    "../../../com.nielsvanbrakel.aquarium/widgets/aquarium/public/server.js",
-  ),
-}));
-
 const LOCALE = {
   common: { loading: "Loading…", offline: "Offline since {time}" },
   widgets: { clock: { title: "Clock" } },
 };
 
-/** localStorage as the browser has it, for the state and aquarium endpoints. */
-const memoryStorage = () => {
-  const items = new Map();
-  return {
-    getItem: (key) => (items.has(key) ? items.get(key) : null),
-    setItem: (key, value) => items.set(key, String(value)),
-    removeItem: (key) => items.delete(key),
-    keys: () => [...items.keys()],
-  };
-};
-
 beforeEach(() => {
   vi.useFakeTimers({ now: Date.UTC(2026, 9, 2, 8, 0) });
-  vi.stubGlobal("localStorage", memoryStorage());
   vi.spyOn(console, "log").mockImplementation(() => {});
   vi.spyOn(console, "warn").mockImplementation(() => {});
 });
@@ -195,92 +168,64 @@ describe("REQ-SBX-002 REQ-SBX-003 MockHomey", () => {
     });
   });
 
-  describe("state API", () => {
-    const STATE = "/state?widgetId=mock-widget-id-12345";
-
-    it("stores the state with its time and returns it with Homey's clock", async () => {
-      const homey = create({ widgetId: "timer" });
-      expect(await homey.api("GET", STATE)).toBeNull();
-      const now = Date.now();
-      expect(await homey.api("PUT", STATE, { timers: [1] })).toEqual({
-        timers: [1],
-        updatedAt: now,
-        serverNow: now,
-      });
-      vi.advanceTimersByTime(5000);
-      expect(await homey.api("GET", STATE)).toEqual({
-        timers: [1],
-        updatedAt: now,
-        serverNow: now + 5000,
-      });
-      expect(localStorage.keys()).toEqual(["mock_state_timer_mock-widget-id-12345"]);
-    });
-
-    it("keeps the state per widget type and instance", async () => {
-      await create({ widgetId: "timer" }).api("PUT", "/state?widgetId=a", { n: 1 });
-      await create({ widgetId: "stopwatch" }).api("PUT", "/state?widgetId=a", { n: 2 });
-      await create({ widgetId: "timer" }).api("PUT", "/state?widgetId=b", { n: 3 });
-      expect((await create({ widgetId: "timer" }).api("GET", "/state?widgetId=a")).n).toBe(1);
-      expect((await create({ widgetId: "stopwatch" }).api("GET", "/state?widgetId=a")).n).toBe(2);
-      expect((await create({ widgetId: "timer" }).api("GET", "/state?widgetId=b")).n).toBe(3);
-    });
-
-    it("forgets the state on DELETE", async () => {
-      const homey = create({ widgetId: "timer" });
-      await homey.api("PUT", STATE, { n: 1 });
-      expect(await homey.api("DELETE", STATE)).toBeNull();
-      expect(await homey.api("GET", STATE)).toBeNull();
-    });
-
-    it("keeps working in the API error scenario", async () => {
-      const homey = create({ widgetId: "rain-graph" });
-      homey.setScenario("error");
-      await homey.api("PUT", STATE, { n: 1 });
-      expect((await homey.api("GET", STATE)).n).toBe(1);
-    });
-  });
-
   describe("widget APIs", () => {
-    it("fails every call in a widget's error scenario", async () => {
-      const homey = create({ widgetId: "station" });
-      homey.setScenario("error");
+    const plugin = {
+      scenarios: {
+        station: {
+          default: { label: "Normal", type: "mock" },
+          down: { label: "Down", type: "error" },
+          empty: { label: "Empty", type: "mock" },
+        },
+      },
+      api: vi.fn(async ({ widgetId, endpoint, scenarioId }) =>
+        widgetId === "station" && scenarioId !== "empty" ? { endpoint, scenarioId } : undefined,
+      ),
+    };
+    beforeEach(() => {
+      plugin.api.mockClear();
+    });
+
+    it("fails every call in a widget's error scenario, without asking the plugin", async () => {
+      const homey = create({ widgetId: "station", plugin });
+      homey.setScenario("down");
       await expect(homey.api("GET", "/station")).rejects.toThrow(
         "Simulated API Error (Debug Scenario)",
       );
+      expect(plugin.api).not.toHaveBeenCalled();
     });
 
-    it("answers a weather widget with its mock data", async () => {
-      const homey = create({ widgetId: "rain-graph" });
-      expect(await homey.api("GET", "/location")).toEqual({ latitude: 52.09, longitude: 5.12 });
-      const forecast = await homey.api("GET", "/rain?latitude=52.09&longitude=5.12");
-      expect(forecast.points).toHaveLength(24);
-      homey.setScenario("no-location");
-      expect(await homey.api("GET", "/location")).toBeNull();
+    it("asks the app's plugin, with the call and the active scenario", async () => {
+      const homey = create({ widgetId: "station", plugin });
+      expect(await homey.api("PUT", "/station", { a: 1 })).toEqual({
+        endpoint: "/station",
+        scenarioId: "default",
+      });
+      expect(plugin.api).toHaveBeenCalledWith({
+        widgetId: "station",
+        method: "PUT",
+        endpoint: "/station",
+        body: { a: 1 },
+        scenarioId: "default",
+        scenario: { label: "Normal", type: "mock" },
+      });
     });
 
-    it("passes the scenario to the weather mocks", async () => {
-      const homey = create({ widgetId: "rain-graph" });
-      homey.setScenario("no-rain");
-      const forecast = await homey.api("GET", "/rain");
-      expect(forecast.points.every((point) => point.mmPerHour === 0)).toBe(true);
+    it("passes an unknown scenario on as a mock", async () => {
+      const homey = create({ widgetId: "station", plugin });
+      homey.setScenario("constructor");
+      expect(await homey.api("GET", "/x")).toEqual({ endpoint: "/x", scenarioId: "constructor" });
+      expect(plugin.api).toHaveBeenLastCalledWith(
+        expect.objectContaining({ scenario: { label: "", type: "mock" } }),
+      );
     });
 
-    it("runs the aquarium on the real game rules, from the scenario's save", async () => {
-      const homey = create({ widgetId: "aquarium" });
-      homey.setScenario("rich");
-      const state = await homey.api("GET", "/?widgetId=x");
-      expect(state.save.tanks.abyss.unlocked).toBe(true);
+    it("answers with a placeholder when the plugin has no answer", async () => {
+      const homey = create({ widgetId: "station", plugin });
+      homey.setScenario("empty");
+      expect(await homey.api("GET", "/x")).toEqual({ mock: true, message: "Mock response" });
     });
 
-    it("loads a fresh aquarium save when the scenario changes", async () => {
-      const homey = create({ widgetId: "aquarium" });
-      homey.setScenario("default");
-      expect((await homey.api("GET", "/?widgetId=x")).save.tanks.amazon.unlocked).toBe(false);
-      homey.setScenario("amazon");
-      expect((await homey.api("GET", "/?widgetId=x")).save.tanks.amazon.unlocked).toBe(true);
-    });
-
-    it("answers any other widget with a placeholder, also for an unknown scenario", async () => {
+    it("answers with a placeholder without a plugin, also for an unknown scenario", async () => {
       const homey = create({ widgetId: "video" });
       homey.setScenario("no-such-scenario");
       expect(await homey.api("GET", "/anything")).toEqual({

@@ -19,8 +19,7 @@ export default {
     "apps/*/lib/**/*.js",
     "apps/*/widgets/*/api.js",
     "apps/*/widgets/*/public/*.js",
-    "apps/sandbox/src/lib/**/*.js",
-    "apps/sandbox/scripts/*.js",
+    "apps/*/sandbox/**/*.js",
     "tooling/*/src/**/*.{js,mjs}",
     "!**/*.test.{js,mjs}",
     // Game data (species, prices, colours), not logic; like SiteMark's public-suffix list.
@@ -29,10 +28,8 @@ export default {
     // interface shows is decided in views.js and icons.js, and where things stand in the tank in
     // scene-geometry.js, which are mutated.
     "!apps/com.nielsvanbrakel.aquarium/widgets/aquarium/public/{art*,scene,ui,main}.js",
-    // Command-line shells around apps/sandbox/scripts/registry.js: they write files and run Vite.
-    "!apps/sandbox/scripts/{build-static,generate-registry}.js",
     // The aquarium's debug saves: sandbox fixtures, loaded one by one in aquariumMocks.test.js.
-    "!apps/sandbox/src/lib/mocks/aquariumScenarios.js",
+    "!apps/com.nielsvanbrakel.aquarium/sandbox/aquarium-scenarios.js",
   ],
   // Mutants in module-level data (word clock grids, constant tables) can't be traced to a test, so
   // each one reruns the whole suite: they took half the run time, spent on table entries. This

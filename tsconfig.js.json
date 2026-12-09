@@ -12,9 +12,7 @@
     "noUncheckedIndexedAccess": false,
     "paths": {
       // `require("homey")` resolves on the Homey itself; Athom's SDK types stand in for it.
-      "homey": ["./node_modules/homey-apps-sdk-v3-types"],
-      // The sandbox imports widget modules by Vite's root-relative path.
-      "/apps/*": ["./apps/*"]
+      "homey": ["./node_modules/homey-apps-sdk-v3-types"]
     }
   },
   "include": [
@@ -25,8 +23,9 @@
     "apps/com.*/lib/**/*.js",
     "apps/com.*/widgets/*/api.js",
     "apps/com.*/widgets/*/public/*.js",
-    "apps/sandbox/src/lib/**/*.js",
-    "apps/sandbox/scripts/**/*.js"
+    "apps/com.*/sandbox/**/*.js",
+    "tooling/sandbox/src/lib/**/*.js",
+    "tooling/sandbox/scripts/**/*.js"
   ],
   "exclude": [
     "**/*.test.*",

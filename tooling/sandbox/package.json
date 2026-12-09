@@ -1,0 +1,39 @@
+{
+  "name": "@homey-widgets/sandbox",
+  "version": "0.0.0",
+  "private": true,
+  "description": "A browser sandbox that previews every Homey widget in a repository with a mock Homey SDK: settings editor, light and dark theme, languages, debug scenarios from each app's sandbox plugin, and a static build.",
+  "license": "MIT",
+  "type": "module",
+  "bin": {
+    "widget-sandbox": "./bin/widget-sandbox.js"
+  },
+  "exports": {
+    "./registry": "./scripts/registry.js",
+    "./vite-plugin": "./scripts/vite-plugin.js",
+    "./scenarios": "./src/lib/scenarios.js",
+    "./layout": "./src/lib/layout.js",
+    "./mock-homey": "./src/lib/MockHomey.js"
+  },
+  "files": [
+    "bin",
+    "scripts/*.js",
+    "src",
+    "index.html",
+    "!**/*.test.js"
+  ],
+  "dependencies": {
+    "@homey-widgets/workspace": "workspace:*",
+    "@vitejs/plugin-react": "^6.3.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "vite": "^8.4.1"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

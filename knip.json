@@ -16,20 +16,17 @@
         "*.config.{js,ts,mjs}"
       ]
     },
-    "apps/sandbox": {
-      "entry": ["scripts/*.js"],
-      "project": ["src/**/*.{js,jsx}", "scripts/**/*.js"],
-      "paths": {
-        "/apps/*": ["../*"]
-      }
-    },
     "apps/com.*": {
-      "entry": ["widgets/*/api.js", "widgets/*/public/*.js"],
+      "entry": ["widgets/*/api.js", "widgets/*/public/*.js", "sandbox/index.js"],
       "project": ["**/*.js", "!widgets/*/public/vendor/**"]
     },
     "tooling/*": {
       "entry": ["src/*.js", "bin/*.js"],
       "project": ["src/**/*.js", "bin/**/*.js"]
+    },
+    "tooling/sandbox": {
+      "entry": ["bin/*.js", "src/main.jsx", "scripts/*.js"],
+      "project": ["bin/**/*.js", "src/**/*.{js,jsx}", "scripts/**/*.js"]
     }
   },
   "ignoreDependencies": ["@commitlint/types", "homey-apps-sdk-v3-types"],

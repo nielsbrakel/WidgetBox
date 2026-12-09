@@ -108,7 +108,7 @@ export default function Toolbar({
         <button
           type="button"
           onClick={onToggleLanguage}
-          title="Switch language (English / Dutch)"
+          title="Switch language"
           className="toolbar-btn"
         >
           {compact && <span className="tool-label">Language</span>}

@@ -11,8 +11,7 @@ export default defineConfig({
       "apps/*/lib/**/*.test.js",
       "tooling/*/src/**/*.test.{js,mjs}",
       "tests/repo/**/*.test.js",
-      "apps/sandbox/src/lib/**/*.test.js",
-      "apps/sandbox/scripts/**/*.test.js",
+      "apps/*/sandbox/**/*.test.js",
     ],
     exclude: ["**/node_modules/**", "**/.homeybuild/**"],
     coverage: {
@@ -22,8 +21,9 @@ export default defineConfig({
       include: [
         "apps/*/lib/**/*.js",
         "apps/*/widgets/*/public/*.js",
-        "apps/sandbox/src/lib/**/*.js",
-        "apps/sandbox/scripts/**/*.js",
+        "apps/*/sandbox/**/*.js",
+        "tooling/sandbox/src/lib/**/*.js",
+        "tooling/sandbox/scripts/**/*.js",
         "tooling/*/src/**/*.{js,mjs}",
       ],
       exclude: [
@@ -36,8 +36,6 @@ export default defineConfig({
         "apps/com.nielsvanbrakel.aquarium/widgets/aquarium/public/scene.js", // canvas renderer
         "apps/com.nielsvanbrakel.aquarium/widgets/aquarium/public/ui.js", // builds views.js's views
         "apps/com.nielsvanbrakel.aquarium/widgets/aquarium/public/main.js", // Homey wiring
-        // Command-line shells around the tested registry.js: they write files and run Vite.
-        "apps/sandbox/scripts/{build-static,generate-registry}.js",
       ],
       reporter: ["text-summary", "html"],
       thresholds: { lines: 95, statements: 90, functions: 95, branches: 85 },

@@ -1,6 +1,7 @@
-// The sandbox's widget registry (src/registry.json): every widget in apps/*/widgets/*/ with its
-// name, settings, size and the URLs of its page and locales. In a static build (build-static.js)
-// the URLs point at copies in dist/, which `staticCopies` lists.
+// The sandbox's widget registry (a virtual module, see vite-plugin.js): every widget in
+// <apps>/*/widgets/*/ with its name, settings, size and the URLs of its page and locales. In a
+// static build (`widget-sandbox build`) the URLs point at copies in the build folder, which
+// `staticCopies` lists.
 import fs from "node:fs";
 import path from "node:path";
 

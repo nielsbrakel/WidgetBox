@@ -1,6 +1,13 @@
-import { handleAquariumApi } from "./mocks/aquariumMocks";
-import { handleWeatherApi, WEATHER_WIDGETS } from "./mocks/weatherMocks";
-import { SCENARIOS } from "./scenarios";
+/**
+ * @typedef {{ label: string, type: "mock" | "error" | "real", group?: string,
+ *   globals?: Record<string, unknown> }} Scenario
+ * @typedef {{ widgetId: string, method: string, endpoint: string, body: any,
+ *   scenarioId: string, scenario: Scenario }} ApiCall
+ * @typedef {{ scenarios?: Record<string, Record<string, Scenario>>,
+ *   api?: (call: ApiCall) => unknown }} SandboxPlugin
+ *   What an app's `sandbox/index.js` exports: debug scenarios per widget id, and answers to the
+ *   widget API calls (undefined for a placeholder answer).
+ */
 
 /**
  * The text at a dotted key of a locale file, with `{token}`s filled in from `tokens` (unknown
@@ -25,15 +32,20 @@ export function translate(locale, key, tokens) {
 
 /**
  * The Homey widget SDK as the sandbox gives it to a widget page (`window.Homey`): settings,
- * translations, height and the widget API, answered by the mocks of the active debug scenario.
+ * translations, height and the widget API, answered by the app's sandbox plugin in the active
+ * debug scenario.
  * The e2e tests read `readyCount`, `missingTranslations` and `lastPopupUrl`
  * (tests/e2e/widget-contract.spec.ts): a widget that never calls ready() spins forever on a
  * Homey, calling it twice is undefined, and a missing translation shows as its key.
  */
 class MockHomey {
-  /** @param {{ widgetId: string, onHeightChange?: (height: number | string) => void }} options */
-  constructor({ widgetId, onHeightChange = () => {} }) {
+  /**
+   * @param {{ widgetId: string, plugin?: SandboxPlugin,
+   *   onHeightChange?: (height: number | string) => void }} options
+   */
+  constructor({ widgetId, plugin = {}, onHeightChange = () => {} }) {
     this.widgetId = widgetId;
+    this.plugin = plugin;
     this.onHeightChange = onHeightChange;
     this.widgetInstanceId = "mock-widget-id-12345";
     /** @type {Record<string, unknown>} */
@@ -104,37 +116,15 @@ class MockHomey {
   }
 
   async api(method, endpoint, body) {
-    if (endpoint.startsWith("/state")) return this.stateApi(method, endpoint, body);
-
-    const scenario = SCENARIOS[this.widgetId]?.[this.activeScenario] ?? { type: "mock" };
+    const scenarios = this.plugin.scenarios?.[this.widgetId] ?? {};
+    /** @type {Scenario} */
+    const scenario = Object.hasOwn(scenarios, this.activeScenario)
+      ? scenarios[this.activeScenario]
+      : { label: "", type: "mock" };
     if (scenario.type === "error") throw new Error("Simulated API Error (Debug Scenario)");
-
-    if (WEATHER_WIDGETS.includes(this.widgetId)) {
-      return handleWeatherApi(this.widgetId, { ...scenario, id: this.activeScenario }, endpoint);
-    }
-    if (this.widgetId === "aquarium") return handleAquariumApi(method, body, this.activeScenario);
-    return { mock: true, message: "Mock response" };
-  }
-
-  /**
-   * The timer and stopwatch state endpoint, kept in localStorage per widget type and instance
-   * like the `<prefix>_<instanceId>` settings keys on a real Homey. Mirrors lib/widgetState.js:
-   * both reads and writes return the stored state plus Homey's clock.
-   */
-  stateApi(method, endpoint, body) {
-    const instanceId = new URLSearchParams(endpoint.split("?")[1]).get("widgetId");
-    const key = `mock_state_${this.widgetId}_${instanceId}`;
-    if (method === "PUT") {
-      const state = { ...body, updatedAt: Date.now() };
-      localStorage.setItem(key, JSON.stringify(state));
-      return { ...state, serverNow: Date.now() };
-    }
-    if (method === "GET") {
-      const data = localStorage.getItem(key);
-      return data ? { ...JSON.parse(data), serverNow: Date.now() } : null;
-    }
-    if (method === "DELETE") localStorage.removeItem(key);
-    return null;
+    const call = { widgetId: this.widgetId, method, endpoint, body, scenario };
+    const answer = await this.plugin.api?.({ ...call, scenarioId: this.activeScenario });
+    return answer === undefined ? { mock: true, message: "Mock response" } : answer;
   }
 }
 

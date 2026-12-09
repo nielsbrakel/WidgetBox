@@ -14,7 +14,7 @@
     "test:watch": "vitest",
     "test:e2e": "playwright test",
     "validate": "pnpm -r --filter \"./apps/com.*\" run homey:validate",
-    "sandbox": "pnpm --filter sandbox dev",
+    "sandbox": "widget-sandbox dev",
     "prepare": "node scripts/install-hooks.mjs",
     "test:bundle": "widget-release check-bundles",
     "test:coverage": "vitest run --coverage",
@@ -23,7 +23,8 @@
     "release:version": "changeset version && widget-release sync-versions && biome format --write apps && prettier --no-error-on-unmatched-pattern --write 'apps/*/CHANGELOG.md'",
     "release:tag": "changeset git-tag",
     "kit:sync": "widget-kit sync",
-    "kit:check": "widget-kit check"
+    "kit:check": "widget-kit check",
+    "sandbox:build": "widget-sandbox build"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",
@@ -33,6 +34,7 @@
     "@commitlint/config-conventional": "21.3.0",
     "@homey-widgets/kit": "workspace:*",
     "@homey-widgets/release": "workspace:*",
+    "@homey-widgets/sandbox": "workspace:*",
     "@homey-widgets/test": "workspace:*",
     "@homey-widgets/workspace": "workspace:*",
     "@playwright/test": "1.65.2",

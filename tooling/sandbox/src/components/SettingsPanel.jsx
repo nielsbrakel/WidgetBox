@@ -1,5 +1,4 @@
 import { useEffect, useRef } from "react";
-import { SCENARIOS } from "../lib/scenarios";
 import { BugIcon, CloseIcon, SettingsIcon } from "./Icons";
 
 /**
@@ -11,6 +10,7 @@ import { BugIcon, CloseIcon, SettingsIcon } from "./Icons";
  */
 export default function SettingsPanel({
   selectedWidget,
+  scenarios,
   settingsValues,
   onUpdateSetting,
   activeScenario,
@@ -20,7 +20,7 @@ export default function SettingsPanel({
   onClose,
   compact,
 }) {
-  const hasScenarios = selectedWidget && SCENARIOS[selectedWidget.id];
+  const hasScenarios = Boolean(scenarios && Object.keys(scenarios).length);
   const headingRef = useRef(null);
   const docked = Boolean(onClose);
 
@@ -71,7 +71,6 @@ export default function SettingsPanel({
                 }}
               >
                 {(() => {
-                  const scenarios = SCENARIOS[selectedWidget.id];
                   const entries = Object.entries(scenarios);
                   const hasGroups = entries.some(([, def]) => def.group);
                   if (!hasGroups) {
@@ -113,7 +112,7 @@ export default function SettingsPanel({
               </select>
             </div>
 
-            {SCENARIOS[selectedWidget.id][activeScenario]?.type === "real" && (
+            {scenarios[activeScenario]?.type === "real" && (
               <div className="setting-hint warning">
                 Warning: Fetching real data may fail due to browser CORS restrictions.
               </div>
