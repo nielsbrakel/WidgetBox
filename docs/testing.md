@@ -47,6 +47,9 @@ The [quality gates](#quality-gates) below say where each of these runs.
   forms) and load no CSS: whether something shows or hides is an e2e question.
 - **E2E page objects** extend `SandboxPage` (`selectWidget`, `setSettingSelect`,
   `setSettingCheckbox`, `setSettingInput`) and expose elements as getters.
+- **An e2e test waits until the widget is ready** (its content shows, or `waitForWidgetReload()`)
+  before it changes a setting: a change that arrives after the widget read its settings but
+  before it listens for `settings.set` is lost.
 
 ### Requirement ids
 

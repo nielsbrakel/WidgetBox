@@ -140,11 +140,15 @@ Call `Homey.ready()` once, when the widget can be shown.
 | `Homey.api(method, path, body?)`   | Call widget API endpoints                        |
 | `Homey.on(event, callback)`        | Listen for app-emitted events                    |
 | `Homey.__(key, tokens?)`           | Translate string from `/locales/*.json`          |
-| `Homey.getWidgetInstanceId()`      | Get unique instance ID                           |
+| `Homey.getWidgetInstanceId()`      | Get unique instance ID (`await` it, see below)   |
 | `Homey.getSettings()`              | Get user-configured settings                     |
 | `Homey.setHeight(height)`          | Change widget height at runtime                  |
 | `Homey.popup(url)`                 | Open in-app browser                              |
 | `Homey.hapticFeedback()`           | Trigger haptic feedback (call after touch event) |
+
+Await `Homey.getWidgetInstanceId()`. Athom's docs and SDK types say it returns a string, but
+WidgetBox's widgets have always awaited it in case a Homey returns a Promise, and awaiting a string
+is harmless. Unverified: whether any Homey returns a Promise.
 
 ---
 

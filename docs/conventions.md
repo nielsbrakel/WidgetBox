@@ -51,7 +51,8 @@ split with views per panel (D-031).
   `widget.compose.json`, or measure the content (not `body`, which loops with a
   ResizeObserver) and report it with `Homey.ready({ height })` and later `Homey.setHeight()`,
   only when it changed (`WidgetKit.createHeightReporter`). An aspect ratio is a percentage of the
-  width (`"56.25%"` for 16:9).
+  width (`"56.25%"` for 16:9). A widget that measures its content never puts `height: 100%` on
+  `html` or `body`: the measured height then follows the viewport and can only grow.
 - Tick only as often as the display changes, aligned to the second or minute, and not while the
   page is hidden (`WidgetKit.createTicker`, `isHidden`); poll data with `WidgetKit.createPoller`.
 - Taps only: no hover, swipe or drag, which the dashboard uses for scrolling. Buttons are at
@@ -80,6 +81,8 @@ const COLORS = new Map([
 ]);
 ```
 
+The fallbacks are the values of the sandbox's Homey palette (`apps/sandbox/src/lib/homeyStyles.js`),
+so a widget looks the same in the sandbox and on a Homey; a new fallback is taken from there.
 Homey has no purple variable, so purple always uses its fallback. For a line or a border,
 `default` is a mono step such as `var(--homey-color-mono-300, #b3b3b3)`, which flips with the
 theme. Look a setting value up among the listed options only (a `Map` or `Object.hasOwn`), so a

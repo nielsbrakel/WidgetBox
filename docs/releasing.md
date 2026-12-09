@@ -17,7 +17,9 @@ one-time setup; publishing always waits for the owner's approval.
 4. **After approval** the Homey CLI uploads the build (`homey app publish`, headless). The run
    summary links to the app in the Homey developer tools.
 5. **You release the build** to Test or Live in the
-   [Homey developer tools](https://tools.developer.homey.app). Athom reviews Live releases.
+   [Homey developer tools](https://tools.developer.homey.app). Athom reviews Live releases: say in
+   the submission note why the app is separate from similar apps (for Weather, what it adds over
+   Athom's own Buienradar app).
 
 Apps listed in the repository variable `HOMEY_RELEASE_HOLD` (for example `weather,aquarium`) are
 versioned and tagged but never uploaded automatically. To upload one anyway, or to retry an
