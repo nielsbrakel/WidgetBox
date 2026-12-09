@@ -4,9 +4,12 @@ name: Release
 #
 # 1. On every push to main, changesets/action opens or updates a "Release: version apps" pull
 #    request that bumps each changed app and writes its en/nl store changelog.
-# 2. Merging that pull request tags each bumped app (<app id>@x.y.z).
-# 3. Each tagged app is validated and uploaded with the Homey CLI from the protected
-#    `homey-app-store` environment, which waits for the owner's approval and holds HOMEY_PAT.
+# 2. Every app whose checked-in version has no tag yet, and that is not on hold
+#    (scripts/release-plan.mjs: weather and the aquarium while HOMEY_RELEASE_HOLD is unset), is
+#    validated and uploaded with the Homey CLI from the protected `homey-app-store` environment,
+#    which waits for the owner's approval and holds HOMEY_PAT. Without the token it stops first.
+# 3. Only after a successful upload is the version tagged (<app id>@x.y.z) with a GitHub
+#    release, so a tag always means "uploaded" and a failed upload is retried by the next push.
 #    The upload creates a Test build; moving it to Live stays a manual step in Homey's
 #    developer tools.
 #
@@ -34,15 +37,13 @@ concurrency:
 
 jobs:
   version:
-    name: version (open the version PR, or tag merged versions)
+    name: version (open or update the version PR)
     if: github.event_name == 'push'
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
-      contents: write # version branch commits and release tags
+      contents: write # version branch commits
       pull-requests: write # the version pull request
-    outputs:
-      published: ${{ steps.changesets.outputs.published-packages }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -55,14 +56,12 @@ jobs:
           node-version-file: .nvmrc
           package-manager-cache: false
       - run: pnpm install --frozen-lockfile
-      - id: changesets
-        uses: changesets/action@ae32849d5ba541f9ae29e40e22a623bc13562f51 # v2.1.2
+      # No publish script: tags are made by the publish job, after the upload.
+      - uses: changesets/action@ae32849d5ba541f9ae29e40e22a623bc13562f51 # v2.1.2
         with:
           version-script: pnpm release:version
-          publish-script: pnpm release:tag
           commit-message: "chore(release): version apps"
           pr-title: "Release: version apps"
-          create-github-releases: true
 
   plan:
     name: plan (which apps to publish)
@@ -78,6 +77,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          fetch-depth: 0 # all tags: a tagged version was uploaded already
       - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
         with:
           node-version-file: .nvmrc
@@ -85,10 +85,9 @@ jobs:
       # Plain Node: the script has no dependencies.
       - id: plan
         env:
-          PUBLISHED: ${{ needs.version.outputs.published }}
           APP: ${{ inputs.app }}
           HOLD: ${{ vars.HOMEY_RELEASE_HOLD }}
-        run: node scripts/release-plan.mjs >> "$GITHUB_OUTPUT"
+        run: TAGS="$(git tag --list)" node scripts/release-plan.mjs >> "$GITHUB_OUTPUT"
 
   validate:
     name: validate (${{ matrix.app.short }} ${{ matrix.app.version }})
@@ -129,13 +128,22 @@ jobs:
     timeout-minutes: 15
     environment: homey-app-store
     permissions:
-      contents: read
+      contents: write # the tag and GitHub release after the upload
     strategy:
       fail-fast: false
       max-parallel: 1
       matrix:
         app: ${{ fromJSON(needs.plan.outputs.apps) }}
     steps:
+      # Without the token the CLI asks for a login it cannot get; say why at once instead.
+      - name: Check the Homey token
+        env:
+          HOMEY_PAT: ${{ secrets.HOMEY_PAT }}
+        run: |
+          test -n "$HOMEY_PAT" || {
+            echo "::error::HOMEY_PAT is empty: add it as a secret of the homey-app-store environment (docs/releasing.md). Nothing was uploaded or tagged."
+            exit 1
+          }
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
@@ -164,3 +172,18 @@ jobs:
             echo
             echo "Release it to Test or Live in the [Homey developer tools](https://tools.developer.homey.app/apps/app/$APP_ID)."
           } >> "$GITHUB_STEP_SUMMARY"
+      # The tag marks the version as uploaded, so the next push does not plan it again. A manual
+      # run of a version that is tagged already leaves the tag alone.
+      - name: Tag the uploaded version
+        working-directory: apps/${{ matrix.app.id }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ matrix.app.id }}@${{ matrix.app.version }}
+          APP_VERSION: ${{ matrix.app.version }}
+        run: |
+          if gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$TAG" --silent 2>/dev/null; then
+            echo "$TAG exists already"
+          else
+            notes="$(node -p 'require("./.homeychangelog.json")[process.env.APP_VERSION]?.en ?? ""')"
+            gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "$TAG" --notes "$notes"
+          fi

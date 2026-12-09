@@ -1,8 +1,10 @@
 // Decides which Homey apps the release workflow publishes (.github/workflows/release.yml).
 // Prints `apps=<json>` for $GITHUB_OUTPUT. Inputs come from the environment:
-//   PUBLISHED  changesets/action's published-packages output (after a version merge)
-//   APP        the app chosen in a manual run (short name, e.g. "clocks")
-//   HOLD       repository variable HOMEY_RELEASE_HOLD: short names never published automatically
+//   TAGS  the repository's tags, one per line; the workflow tags `<app id>@<version>` only after
+//         that version was uploaded, so an untagged version is one still to publish
+//   APP   the app chosen in a manual run (short name, e.g. "clocks")
+//   HOLD  repository variable HOMEY_RELEASE_HOLD: short names never published automatically.
+//         Unset, it is DEFAULT_HOLD, so nothing unready is published before the owner sets it.
 import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -13,10 +15,16 @@ const PREFIX = "com.nielsvanbrakel.";
 /** @param {string} id */
 export const shortName = (id) => id.slice(PREFIX.length).replace(/^widgetbox-/, "");
 
+/** Held until the owner sets HOMEY_RELEASE_HOLD (docs/releasing.md); "none" holds nothing. */
+export const DEFAULT_HOLD = "weather,aquarium";
+
 const toEntry = (app) => ({ id: app.id, short: shortName(app.id), version: app.version });
 
-/** @returns {{ id: string, short: string, version: string }[]} */
-export const planRelease = ({ apps, published = [], dispatchApp, hold = "" }) => {
+/**
+ * @param {{ apps: { id: string, version: string }[], tags?: string[], dispatchApp?: string, hold?: string }} input
+ * @returns {{ id: string, short: string, version: string }[]}
+ */
+export const planRelease = ({ apps, tags = [], dispatchApp, hold = "" }) => {
   if (dispatchApp) {
     const app = apps.find((candidate) => shortName(candidate.id) === dispatchApp);
     if (!app) throw new Error(`Unknown app "${dispatchApp}"`);
@@ -28,9 +36,9 @@ export const planRelease = ({ apps, published = [], dispatchApp, hold = "" }) =>
       .map((name) => name.trim().toLowerCase())
       .filter(Boolean),
   );
-  const tagged = new Set(published.map((pkg) => `${pkg.name}@${pkg.version}`));
+  const tagged = new Set(tags);
   return apps
-    .filter((app) => tagged.has(`${app.id}@${app.version}`))
+    .filter((app) => !tagged.has(`${app.id}@${app.version}`))
     .filter((app) => !onHold.has(shortName(app.id)))
     .map(toEntry);
 };
@@ -45,9 +53,10 @@ export const main = (env = process.env, appsDir = APPS_DIR) => {
     .map((pkg) => ({ id: pkg.name, version: pkg.version }));
   const plan = planRelease({
     apps,
-    published: JSON.parse(env.PUBLISHED || "[]"),
+    tags: (env.TAGS ?? "").split("\n").map((tag) => tag.trim()),
     dispatchApp: env.APP || undefined,
-    hold: env.HOLD ?? "",
+    // An unset repository variable reaches the workflow as "".
+    hold: env.HOLD || DEFAULT_HOLD,
   });
   return `apps=${JSON.stringify(plan)}`;
 };

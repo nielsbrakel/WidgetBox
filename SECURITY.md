@@ -44,7 +44,8 @@ Each WidgetBox app runs in two places: the app process on the Homey Pro (`app.js
   `document.write` and `srcdoc` in every app file and in the widget kit.
 - **Supply chain.** Frozen lockfile, pnpm's minimum release age and build-script allow-list,
   SHA-pinned Actions, least-privilege workflow tokens, Dependabot with a cooldown, and the Homey token
-  only inside a protected release environment with a required reviewer (docs/releasing.md).
+  only inside a protected release environment with a required reviewer, which the owner sets up once
+  (docs/releasing.md); without the token the release stops before it uploads or tags anything.
 
 ### Non-goals
 

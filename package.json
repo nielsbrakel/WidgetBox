@@ -21,7 +21,6 @@
     "mutation": "stryker run",
     "changeset": "changeset",
     "release:version": "changeset version && node scripts/sync-homey-versions.mjs && biome format --write apps && prettier --no-error-on-unmatched-pattern --write 'apps/*/CHANGELOG.md'",
-    "release:tag": "changeset git-tag",
     "kit:sync": "node scripts/sync-kit.mjs",
     "kit:check": "node scripts/sync-kit.mjs --check"
   },
