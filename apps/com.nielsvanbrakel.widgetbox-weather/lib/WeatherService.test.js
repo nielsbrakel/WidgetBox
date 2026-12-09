@@ -400,7 +400,9 @@ describe("default clock", () => {
     });
     const before = Date.now();
     const { updatedAt } = await weather.getForecast(UTRECHT, 1);
+    const after = Date.now();
     expect(Date.parse(updatedAt)).toBeGreaterThanOrEqual(before);
+    expect(Date.parse(updatedAt)).toBeLessThanOrEqual(after);
   });
 });
 
