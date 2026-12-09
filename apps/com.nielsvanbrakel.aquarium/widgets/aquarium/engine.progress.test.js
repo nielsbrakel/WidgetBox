@@ -131,6 +131,16 @@ describe("REQ-AQ-004 tutorial", () => {
     expect(save.tutProg).toBe(0);
   });
 
+  it("counts only a decor purchase for the decor lesson and a fish for the fish lesson", () => {
+    const feeding = lesson(1);
+    E.apply(feeding, { type: "buyDecor", tank: "pond", d: "anubias", x: 0.5, row: "front" }, T0);
+    expect(feeding.tutProg).toBe(0);
+    const buying = lesson(4);
+    E.apply(buying, { type: "scrub", tank: "pond", id: buying.tanks.pond.algae[0].id }, T0);
+    expect(buying.tut).toBe(4);
+    expect(buying.tutProg).toBe(0);
+  });
+
   it("pays coins and 15 xp for a finished lesson", () => {
     const save = lesson(2);
     const coins = save.coins;

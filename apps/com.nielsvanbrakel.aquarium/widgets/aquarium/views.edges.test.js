@@ -247,3 +247,128 @@ describe("REQ-AQ-005 shop", () => {
     expect(food.find((i) => i.id === "worms").lock).toBe(6);
   });
 });
+
+describe("REQ-AQ-005 shop details", () => {
+  const layout = () => ({ cols: 3, rows: 2, per: 6, itemH: 80 });
+  const body = (save, sheet) =>
+    V.sheetBody(save, { kind: "shop", page: 0, sel: null, ...sheet }, layout, T0);
+
+  it("names and prices every kind of item", () => {
+    const save = fresh();
+    save.level = 2;
+    const fish = body(save, { tab: "fish", page: 1 }).grid.items;
+    expect(fish.map((i) => i.id)).toEqual(["egg_mystery", "egg_golden"]);
+    expect(fish[0].name).toEqual([{ key: "egg.mystery" }]);
+    const decor = body(save, { tab: "decor" }).grid.items;
+    expect(decor[0]).toMatchObject({
+      name: [{ key: "decor.vallisneria" }],
+      price: { currency: "coin" },
+    });
+    const food = body(save, { tab: "food" }).grid.items;
+    expect(food[0].price).toMatchObject({ currency: "coin", amount: "15" });
+  });
+
+  it("offers a buy with just enough coins and says how much is missing one short", () => {
+    const save = fresh();
+    save.level = 2;
+    save.coins = C.SPECIES.danio.price;
+    expect(body(save, { tab: "fish", sel: "danio" }).foot.button.tone).toBe("primary");
+    save.coins = C.DECOR.hairgrass.price - 1;
+    const decor = body(save, { tab: "decor", sel: "hairgrass" }).foot;
+    expect(decor.info.title).toEqual([{ key: "decor.hairgrass" }]);
+    expect(decor.button).toMatchObject({ tone: "short", disabled: false });
+    save.coins = C.FOODS.flakes.price - 1;
+    const food = body(save, { tab: "food", sel: "flakes" }).foot.button;
+    expect(food).toMatchObject({ tone: "short", action: "buyFood:flakes" });
+  });
+
+  it("opens an egg at its level and locks a decor piece above it", () => {
+    const save = fresh();
+    save.level = 2;
+    expect(body(save, { tab: "fish", sel: "egg_mystery" }).foot.button.disabled).toBe(false);
+    expect(body(save, { tab: "decor", sel: "driftwood" }).foot.button.disabled).toBe(true);
+  });
+
+  it("highlights an upgrade that the coins just pay", () => {
+    const save = fresh();
+    save.coins = E.upgradeCost(save.tanks.pond, "size");
+    const rows = V.sheetBody(save, { kind: "shop", tab: "upgrades", page: 0 }, layout, T0).rows;
+    expect(rows[0].end.button.tone).toBe("primary");
+  });
+});
+
+describe("REQ-AQ-004 small view rules", () => {
+  it("leaves icons out of spoken text", () => {
+    expect(V.say(t, { icon: "coin" })).toBe("");
+  });
+
+  it("shows whole coins per hour from ten on", () => {
+    const save = fresh();
+    save.tanks.pond.algae = [];
+    save.tanks.pond.fish = [adult("x", "goldfish", { buff: T0 + 1 })];
+    expect(show(V.card(save, "fish", "x", T0).tags[0].text)).toBe("[coin] 12/hourShort");
+  });
+
+  it("shows how far a young fish has grown", () => {
+    const save = fresh();
+    save.tanks.pond.fish = [adult("x", "guppy", { stage: E.STAGE.JUVENILE, growth: 6 })];
+    expect(V.card(save, "fish", "x", T0).stats[2].pct).toBe(50);
+  });
+
+  it("counts a fan that likes any of a piece's tags", () => {
+    const save = fresh();
+    save.tanks.amazon.unlocked = true;
+    save.active = "amazon";
+    save.tanks.amazon.fish = [adult("p", "pleco")];
+    save.tanks.amazon.decor = [{ id: "d1", d: "root", at: 0, x: 0.5, row: "back" }];
+    expect(V.card(save, "decor", "d1", T0).subs[1]).toEqual([{ key: "decorFans", vars: { n: 1 } }]);
+  });
+
+  it("titles a ready clutch by its species", () => {
+    const save = fresh();
+    save.tanks.pond.eggs = [{ id: "e1", s: "guppy", at: T0 - 3 * E.HOUR, x: 0.5 }];
+    expect(V.card(save, "egg", "e1", T0).title).toEqual([
+      { key: "eggsOf", vars: { name: { key: "species.guppy" } } },
+    ]);
+  });
+
+  it("warns about the water below 65 only", () => {
+    const save = fresh();
+    const pond = save.tanks.pond;
+    for (const f of pond.fish) f.fed = 100;
+    pond.algae = [{ id: "a", x: 0.5, y: 0.5, hp: 1, max: 1 }];
+    pond.debris = Array.from({ length: 5 }, (_, i) => ({ id: `w${i}`, x: 0.5 }));
+    expect(E.tankInfo(save, "pond", T0).water).toBe(65);
+    expect(V.chips(save, T0)).toEqual([]);
+  });
+
+  it("tells the feeding lesson to open the tray first", () => {
+    const save = fresh();
+    save.tut = 1;
+    expect(V.coach(save, "look", false).text).toEqual({ key: "tut.feed" });
+    expect(V.coach(save, "feed", false).text).toEqual({ key: "tut.feedTap" });
+  });
+
+  it("counts every colour found in the menu", () => {
+    const save = fresh();
+    save.dex = { guppy: 0b111, platy: 0b001 };
+    const menu = V.sheetBody(save, { kind: "menu", page: 0 }, () => ({}), T0);
+    expect(menu.tiles[1].sub[0].vars.n).toBe(4);
+  });
+
+  it("names the unlock action of a closed tank", () => {
+    const save = fresh();
+    const rows = V.sheetBody(
+      save,
+      { kind: "tanks", page: 0 },
+      () => ({ cols: 1, rows: 9, per: 9, itemH: 50 }),
+      T0,
+    ).rows;
+    expect(rows[1].end.button.action).toBe("unlock:amazon");
+  });
+
+  it("sizes pixels by the narrower side of the tank", () => {
+    expect(V.pixelSizes({ W: 1000, H: 100, dev: 1 })).toEqual({ px: "1px", ip: "1px", ips: "1px" });
+    expect(V.pixelSizes({ W: 100, H: 1000, dev: 1 })).toEqual({ px: "1px", ip: "1px", ips: "1px" });
+  });
+});

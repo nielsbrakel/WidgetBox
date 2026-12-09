@@ -287,11 +287,17 @@ describe("REQ-AQ-004 action edges", () => {
   });
 
   it("refuses decor from another tank, food and tanks that were not named", () => {
-    const save = rich();
+    const save = rich((s) => {
+      s.tanks.abyss.unlocked = false;
+    });
     const err = (a) => E.apply(save, a, T0).error;
     expect(err({ type: "buyDecor", tank: "pond", d: "idol", x: 0.5, row: "back" })).toBe("invalid");
     expect(err({ type: "buyFood" })).toBe("invalid");
+    expect(err({ type: "buyDecor", tank: "pond", x: 0.5, row: "back" })).toBe("invalid");
     expect(err({ type: "unlockTank" })).toBe("invalid");
+    expect(err({ type: "buyDecor", tank: "abyss", d: "vent", x: 0.5, row: "back" })).toBe(
+      "invalid",
+    );
   });
 });
 
@@ -308,6 +314,7 @@ describe("REQ-PLAT-013 action fields", () => {
     expect(err({ type: "upgrade", tank: "pond", kind: ["size"] })).toBe("invalid");
     expect(err({ type: "scrub", tank: "pond", id: ["a1"] })).toBe("invalid");
     expect(err({ type: "play", tank: "pond", fish: ["f1"] })).toBe("invalid");
+    expect(err({ type: "sellFish", tank: "pond", fish: ["f1"] })).toBe("invalid");
     expect(err({ type: "moveDecor", tank: "pond", id: "d1", x: 0.5, row: ["back"] })).toBe(
       "invalid",
     );
@@ -379,12 +386,27 @@ describe("REQ-AQ-008 save repair", () => {
       s.tanks.pond.drops = "coins";
       s.tanks.pond.algae = null;
       s.tanks.pond.debris = 5;
+      s.tanks.pond.autoFed = {};
     });
     expect(save.tanks.pond.fish).toHaveLength(2);
     expect(save.tanks.pond.decor.map((d) => d.d)).toEqual(["vallisneria", "pebbles"]);
     expect(save.tanks.pond.drops).toEqual([]);
     expect(save.tanks.pond.algae).toEqual([]);
     expect(save.tanks.pond.debris).toEqual([]);
+    expect(save.tanks.pond.autoFed).toEqual([]);
+  });
+
+  it("keeps at most the decor a tank holds", () => {
+    const save = stored((s) => {
+      s.tanks.pond.decor = Array.from({ length: C.RULES.maxDecor + 3 }, (_, i) => ({
+        id: `d${i}`,
+        d: "anubias",
+        x: 0.5,
+        row: "front",
+        at: 0,
+      }));
+    });
+    expect(save.tanks.pond.decor).toHaveLength(C.RULES.maxDecor);
   });
 
   it("puts decor with a layer but no usable spot back on its old slot", () => {

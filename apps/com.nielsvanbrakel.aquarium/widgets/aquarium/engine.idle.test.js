@@ -256,6 +256,50 @@ describe("REQ-AQ-003 feeder", () => {
   });
 });
 
+describe("REQ-AQ-003 edges of a step", () => {
+  // One step is ten minutes; a guppy loses 0.75 of its food in it.
+  const young = (extra) =>
+    calm((_s, pond) => {
+      pond.fish.push(fish("guppy", { stage: E.STAGE.JUVENILE, ...extra }));
+    });
+
+  it("grows a young fish only while it is fed above 30", () => {
+    const at30 = young({ fed: 30.75 });
+    E.simulate(at30, T0 + STEP);
+    expect(at30.tanks.pond.fish[0].growth).toBe(0);
+    const fed = young({ fed: 31.75 });
+    E.simulate(fed, T0 + STEP);
+    expect(fed.tanks.pond.fish[0].growth).toBeCloseTo(STEP / HOUR, 10);
+  });
+
+  it("grows up the moment its growing time is reached", () => {
+    const save = young({ fed: 100, growth: C.SPECIES.guppy.grow - STEP / HOUR });
+    E.simulate(save, T0 + STEP);
+    expect(save.tanks.pond.fish[0].stage).toBe(E.STAGE.ADULT);
+  });
+
+  it("leaves a tank at exactly 30 for the feeder's next round", () => {
+    const save = calm((s, pond) => {
+      pond.up.feeder = 1;
+      s.food = { flakes: 5 };
+      pond.fish.push(fish("guppy", { fed: 30.75 }));
+    });
+    E.simulate(save, T0 + STEP);
+    expect(save.tanks.pond.autoFed).toEqual([]);
+  });
+
+  it("takes a cleaner's bite the moment it is due", () => {
+    const save = calm((_s, pond) => {
+      pond.fish.push(fish("snail"));
+      pond.algae = algae(3);
+      // One step short of a whole bite.
+      pond.crew.algae = 1 - C.SPECIES.snail.cleans.algae * (STEP / HOUR);
+    });
+    E.simulate(save, T0 + STEP);
+    expect(save.tanks.pond.algae).toHaveLength(2);
+  });
+});
+
 describe("REQ-AQ-004 breeding", () => {
   const pair = (edit) =>
     calm((s, pond) => {
@@ -281,6 +325,21 @@ describe("REQ-AQ-004 breeding", () => {
     expect(lay(two(E.STAGE.JUVENILE))).toEqual([]);
     expect(lay((_s, pond) => pond.fish.push(fish("guppy")))).toEqual([]);
     expect(lay((_s, pond) => pond.fish.push(fish("guppy"), fish("platy")))).toEqual([]);
+  });
+
+  it("counts a pair exactly at 70 happiness, not an unhappy one, and lays on the hour", () => {
+    // No plant: fed 45 in clean water is 50 + 5 + 15 = 70.
+    const lays = (fed) => {
+      const save = calm((_s, pond) => {
+        pond.decor = [];
+        pond.fish.push(fish("guppy", { fed }), fish("guppy", { fed }));
+        pond.breed = { guppy: C.SPECIES.guppy.breed - STEP / HOUR };
+      });
+      E.simulate(save, T0 + STEP);
+      return save.tanks.pond.eggs.length;
+    };
+    expect(lays(45.75)).toBe(1);
+    expect(lays(5)).toBe(0);
   });
 
   it("lets one species breed while another species' eggs wait", () => {
@@ -315,6 +374,14 @@ describe("REQ-AQ-003 coins while away", () => {
     expect(save.tanks.pond.pending).toBe(0);
   });
 
+  it("stops below the chest when the next coin would not fit", () => {
+    // 10.2 coins an hour in coins of 3: a chest of 61 holds 60 and no fourth-of-a-coin more.
+    const save = earning((_s, pond) => pond.fish.push(fish("white_cloud")));
+    expect(E.coinCap(save.tanks.pond)).toBe(61);
+    E.simulate(save, T0 + 2 * DAY);
+    expect(total(save.tanks.pond)).toBe(60);
+  });
+
   it("adds new coins to the smallest coin once the sand holds the most coins", () => {
     const save = earning((_s, pond) => {
       pond.up.chest = 4;
@@ -330,10 +397,12 @@ describe("REQ-AQ-003 coins while away", () => {
       pond.algae = algae(2);
       pond.debris = [{ id: "w0", x: 0.5, at: T0 }];
       pond.eggs = [{ id: "e0", s: "platy", at: T0, x: 0.5 }];
+      pond.breed = { guppy: 17 };
+      pond.pending = 1.5;
       pond.nextAlgae = T0 + HOUR;
       pond.nextDebris = T0 + HOUR;
     });
-    const before = total(save.tanks.pond);
+    const before = total(save.tanks.pond) + 1.5;
     const summary = E.simulate(save, T0 + 10 * HOUR);
     const pond = save.tanks.pond;
     expect(summary.hours).toBe(10);
@@ -343,8 +412,8 @@ describe("REQ-AQ-003 coins while away", () => {
     expect(summary.algae).toBeGreaterThan(0);
     expect(summary.debris).toBe(pond.debris.length - 1);
     expect(summary.debris).toBeGreaterThan(0);
-    expect(summary.eggs).toBe(pond.eggs.length - 1);
-    expect(summary.eggs).toBe(0);
+    expect(summary.eggs).toBe(1);
+    expect(pond.eggs).toHaveLength(2);
   });
 
   it("does not count coins collected before as new", () => {
