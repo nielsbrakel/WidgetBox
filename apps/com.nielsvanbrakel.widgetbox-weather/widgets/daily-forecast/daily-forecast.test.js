@@ -163,11 +163,11 @@ describe("view: temperatures", () => {
 
   it("takes the lowest minimum and highest maximum, skipping missing temperatures", () => {
     const shown = rows([
-      day("2026-10-02", 8, 15),
-      day("2026-10-03", -2, null),
-      day("2026-10-04", null, 18),
+      day("2026-10-02", 5, 15),
+      day("2026-10-03", 3, null),
+      day("2026-10-04", null, 23),
     ]);
-    expect(shown.map((row) => row.fill)).toEqual([{ left: 50, right: 15 }, null, null]);
+    expect(shown.map((row) => row.fill)).toEqual([{ left: 10, right: 40 }, null, null]);
   });
 
   it("uses at least a 1 degree scale", () => {

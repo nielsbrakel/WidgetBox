@@ -107,9 +107,12 @@
     return { peak, maxMm: Math.max(peak * 1.1, MIN_SCALE_MM) };
   };
 
-  /** The light, moderate and heavy lines below the top of the scale, `top` in %. */
+  /**
+   * The light, moderate and heavy lines, `top` in %. All three are below the top of the scale,
+   * which is at least MIN_SCALE_MM.
+   */
   const levels = (maxMm) =>
-    LEVELS.filter((level) => level.mm < maxMm).map((level) => ({
+    LEVELS.map((level) => ({
       key: `widgets.rain-graph.${level.key}`,
       top: 100 - scale(level.mm, maxMm),
     }));

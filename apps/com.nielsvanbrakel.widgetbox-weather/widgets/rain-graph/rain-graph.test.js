@@ -291,6 +291,18 @@ describe("nowPosition", () => {
     );
   });
 
+  it("counts a forecast that starts at midnight from 0 minutes", () => {
+    const hourly = Array.from({ length: 14 }, (_, i) => ({
+      time: `${String(i).padStart(2, "0")}:00`,
+      mmPerHour: 0,
+    }));
+    // 12:30 is more than 12 hours after the first point and still inside the forecast.
+    expect(RainGraph.nowPosition(hourly, new Date("2026-10-02T10:30:00Z"))).toBeCloseTo(
+      (12.5 / 13) * 100,
+      10,
+    );
+  });
+
   it("keeps equal times equal instead of reading the second as the next day", () => {
     const repeated = [
       { time: "10:00", mmPerHour: 0 },
