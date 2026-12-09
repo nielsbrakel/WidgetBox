@@ -28,6 +28,14 @@ describe("video widget", () => {
     expect(page.Homey.setHeight).toHaveBeenCalledWith("56.25%");
   });
 
+  it("keeps the playing video when a change does not change the player (autoplay already mutes)", () => {
+    const page = load({ videoId: VIDEO_ID, autoplay: true });
+    const player = page.$("iframe");
+    page.setSetting("mute", true);
+    vi.advanceTimersByTime(150);
+    expect(page.$("iframe")).toBe(player);
+  });
+
   it("asks for a video when none is set", () => {
     const page = load({ videoId: "", playlistId: "" });
     expect(page.$(".message-title").textContent).toBe("No video yet");
