@@ -74,4 +74,22 @@ describe("REQ-CLK-001 REQ-CLK-002 REQ-CLK-003 REQ-CLK-007 REQ-PLAT-007 binary cl
     expect(fit(load({ beforeReady: sized(100) }))).toBe("0.5");
     expect(fit(load({ beforeReady: sized(400) }))).toBe("1");
   });
+
+  it("keeps refining the fit when the labels do not shrink with the dots", () => {
+    // The labels keep 40 px at any --fit, the dots are 160 px at --fit 1.
+    let clockWidth = () => 0;
+    const widget = load({
+      beforeReady: (window) => {
+        const app = window.document.getElementById("app");
+        app.style.padding = "0px";
+        Object.defineProperty(app, "clientWidth", { get: () => 100 });
+        clockWidth = () => 40 + 160 * Number(app.style.getPropertyValue("--fit"));
+        Object.defineProperty(window.document.getElementById("clock"), "scrollWidth", {
+          get: () => clockWidth(),
+        });
+      },
+    });
+    expect(widget.$("#app").style.getPropertyValue("--fit")).not.toBe("1");
+    expect(clockWidth()).toBeLessThanOrEqual(103);
+  });
 });

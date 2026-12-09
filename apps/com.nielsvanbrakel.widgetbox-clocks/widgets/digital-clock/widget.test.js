@@ -66,6 +66,26 @@ describe("REQ-CLK-002 REQ-CLK-005 REQ-PLAT-007 digital clock widget", () => {
     expect(text(widget, "seconds")).toBe(":58");
   });
 
+  it("fits the time again when a setting makes it wider", () => {
+    // jsdom does no layout: the time is 100 px wide, 200 px with seconds, and scales with --fit.
+    const widget = load({
+      beforeReady: (window) => {
+        const app = window.document.getElementById("app");
+        app.style.padding = "0px";
+        Object.defineProperty(app, "clientWidth", { get: () => 150 });
+        Object.defineProperty(window.document.getElementById("time"), "scrollWidth", {
+          get: () =>
+            (window.document.getElementById("seconds").textContent ? 200 : 100) *
+            Number(app.style.getPropertyValue("--fit")),
+        });
+      },
+    });
+    const fit = () => widget.$("#app").style.getPropertyValue("--fit");
+    expect(fit()).toBe("1.000");
+    widget.setSetting("showSeconds", true);
+    expect(fit()).toBe("0.750");
+  });
+
   it("shows, rewrites and hides the date as its settings change", () => {
     const widget = load({ settings: { showDate: true, dateFormat: "ymd" } });
     expect(widget.$("#date").hidden).toBe(false);
