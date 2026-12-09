@@ -65,4 +65,14 @@ describe("REQ-CLK-002 REQ-CLK-005 REQ-PLAT-007 digital clock widget", () => {
     widget.setSetting("showSeconds", true);
     expect(text(widget, "seconds")).toBe(":58");
   });
+
+  it("shows, rewrites and hides the date as its settings change", () => {
+    const widget = load({ settings: { showDate: true, dateFormat: "ymd" } });
+    expect(widget.$("#date").hidden).toBe(false);
+    expect(text(widget, "date")).toBe("2026-10-02");
+    widget.setSetting("dateFormat", "long");
+    expect(text(widget, "date")).toBe("October 2, 2026");
+    widget.setSetting("showDate", false);
+    expect(widget.$("#date").hidden).toBe(true);
+  });
 });

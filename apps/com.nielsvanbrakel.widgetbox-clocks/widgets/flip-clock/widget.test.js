@@ -39,6 +39,18 @@ describe("REQ-CLK-001 REQ-CLK-003 REQ-CLK-006 REQ-PLAT-007 REQ-PLAT-009 flip clo
     expect(widget.$("#flip-clock").getAttribute("aria-label")).toBe("22:16");
   });
 
+  it("removes the flaps when their animation ends, or when the card flips again", () => {
+    const widget = load({ settings: { showSeconds: true } });
+    // The ticker runs just after each second boundary.
+    vi.advanceTimersByTime(1020);
+    expect(widget.$$("#seconds-group .flap")).toHaveLength(2);
+    vi.advanceTimersByTime(1000);
+    expect(widget.$$("#seconds-group .flap")).toHaveLength(2);
+    widget.$("#seconds-group .bottom.flap").dispatchEvent(new widget.window.Event("animationend"));
+    expect(widget.$$(".flap")).toHaveLength(0);
+    expect(cardTexts(widget).slice(-2)).toEqual(["1", "2"]);
+  });
+
   it("updates its label when the page wakes in the same minute of another hour", () => {
     const widget = load();
     // The screen slept for exactly an hour: same minute, no timers fired.

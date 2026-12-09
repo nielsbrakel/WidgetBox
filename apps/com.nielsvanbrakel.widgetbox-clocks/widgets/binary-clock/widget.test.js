@@ -59,4 +59,19 @@ describe("REQ-CLK-001 REQ-CLK-002 REQ-CLK-003 REQ-CLK-007 REQ-PLAT-007 binary cl
     widget.setSetting("showSeconds", true);
     expect(widget.$$(".column")).toHaveLength(6);
   });
+
+  it("shrinks to the width of a narrow widget, and never grows past its own size", () => {
+    // jsdom does no layout: the clock is 200 px wide at --fit 1 and scales with --fit.
+    const sized = (appWidth) => (window) => {
+      const app = window.document.getElementById("app");
+      app.style.padding = "0px";
+      Object.defineProperty(app, "clientWidth", { get: () => appWidth });
+      Object.defineProperty(window.document.getElementById("clock"), "scrollWidth", {
+        get: () => 200 * Number(app.style.getPropertyValue("--fit")),
+      });
+    };
+    const fit = (widget) => widget.$("#app").style.getPropertyValue("--fit");
+    expect(fit(load({ beforeReady: sized(100) }))).toBe("0.5");
+    expect(fit(load({ beforeReady: sized(400) }))).toBe("1");
+  });
 });
