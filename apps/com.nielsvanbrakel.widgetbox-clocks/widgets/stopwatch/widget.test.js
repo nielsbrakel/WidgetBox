@@ -160,13 +160,13 @@ describe("REQ-TMR-001 REQ-TMR-005 REQ-TMR-006 REQ-PLAT-015 stopwatch widget", ()
     expect(widget.Homey.hapticFeedback).toHaveBeenCalledOnce();
   });
 
-  it("switches to the stacked layout on a narrow widget", async () => {
+  it("switches to the stacked layout below 340 pixels", async () => {
     const widthOf = (px) => (window) => {
       Object.defineProperty(window.HTMLElement.prototype, "clientWidth", { get: () => px });
     };
-    const narrow = await load({ beforeReady: widthOf(300) });
+    const narrow = await load({ beforeReady: widthOf(339) });
     expect(narrow.document.body.classList.contains("narrow")).toBe(true);
-    const wide = await load({ beforeReady: widthOf(400) });
+    const wide = await load({ beforeReady: widthOf(340) });
     expect(wide.document.body.classList.contains("narrow")).toBe(false);
   });
 });

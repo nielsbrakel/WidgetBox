@@ -286,12 +286,13 @@ describe("REQ-TMR-002 REQ-TMR-003 REQ-TMR-004 REQ-TMR-005 REQ-TMR-006 REQ-TMR-00
     expect(widget.$('.unit-value[data-field="minutes"]').textContent).toBe("10");
   });
 
-  it("switches to the stacked layout on a narrow widget", async () => {
-    const widget = await load({
-      beforeReady(window) {
-        Object.defineProperty(window.HTMLElement.prototype, "clientWidth", { get: () => 300 });
-      },
-    });
-    expect(widget.document.body.classList.contains("narrow")).toBe(true);
+  it("switches to the stacked layout below 360 pixels", async () => {
+    const widthOf = (px) => (window) => {
+      Object.defineProperty(window.HTMLElement.prototype, "clientWidth", { get: () => px });
+    };
+    const narrow = await load({ beforeReady: widthOf(359) });
+    expect(narrow.document.body.classList.contains("narrow")).toBe(true);
+    const wide = await load({ beforeReady: widthOf(360) });
+    expect(wide.document.body.classList.contains("narrow")).toBe(false);
   });
 });
