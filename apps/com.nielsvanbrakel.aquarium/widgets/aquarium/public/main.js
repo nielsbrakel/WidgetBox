@@ -1,34 +1,31 @@
 /*
  * Aquarium widget entry point: wires Homey, the engine, the scene and the UI together.
  *
- * Actions are applied to a local copy of the save immediately (so taps feel instant), queued,
- * and sent to the widget API in small batches. Every server response replaces the local save
- * and replays any actions that were not yet sent, so the server stays the source of truth.
+ * Actions are applied to a local copy of the save immediately (so taps feel instant) and handed
+ * to sync.js, which sends them to the widget API in batches and hands back every server answer;
+ * what a tap does and what the settings mean is decided in controls.js.
  */
 ((root) => {
   "use strict";
 
   const E = root.AquaEngine;
-  const SILENT_ERRORS = new Set(["gone", "tired", "noBits", "invalid", "notReady", "unknown"]);
+  const C = root.AquaControls;
   const REFRESH_MS = 5 * 60 * 1000;
 
   class Game {
     constructor(homey) {
       this.homey = homey;
       this.widgetId = "default";
-      this.settings = {};
+      this.settings = C.readSettings({});
       this.save = null;
       this.offset = 0;
-      this.queue = [];
-      this.sending = false;
-      this.failures = 0;
       this.lastInput = Date.now();
       this.lastSync = 0;
-      // Bumped by every local change and every reset; a response that started before the
-      // latest bump is stale and must not overwrite newer local state.
-      this.gen = 0;
-      this.epoch = 0;
-      this.inflight = null;
+      this.sync = root.AquaSync.createSync({
+        request: (method, body) => this.api(method, body),
+        adopt: (res) => this.applyServer(res),
+        apply: E.apply,
+      });
     }
 
     now() {
@@ -54,9 +51,9 @@
         // Older Homey versions and the sandbox may not expose an instance id.
       }
       try {
-        this.settings = (await this.homey.getSettings()) || {};
+        this.settings = C.readSettings(await this.homey.getSettings());
       } catch (_) {
-        this.settings = {};
+        // Defaults stay.
       }
       try {
         this.homey.ready();
@@ -73,11 +70,11 @@
           if (r.ok) this.ui.renderTray();
         },
       });
-      this.scene.lightMode = this.settings.dayNight || "auto";
-      this.scene.fps = this.settings.motion === "battery" ? 30 : 60;
+      this.scene.lightMode = this.settings.lightMode;
+      this.scene.fps = C.frameRate(this.settings.battery, 0);
       this.ui = new root.AquaUI.UI(this);
 
-      const res = await this.loadState();
+      const res = await this.sync.load();
       this.scene.resize();
       this.ui.fitPixels(this.scene);
       this.applyServer(res);
@@ -116,24 +113,12 @@
       if (this.save && this.save.tz !== tz) this.do({ type: "setTz", tz });
     }
 
-    async loadState() {
-      for (let attempt = 0; ; attempt++) {
-        try {
-          return await this.api("GET");
-        } catch (err) {
-          if (attempt >= 2) throw err;
-          await new Promise((r) => setTimeout(r, 1500 * (attempt + 1)));
-        }
-      }
-    }
-
     applyServer(res) {
       if (!res?.save) return;
-      const mid = res.t0 ? (res.t0 + Date.now()) / 2 : Date.now();
-      this.offset = res.now - mid;
+      this.offset = root.AquaSync.serverOffset(res, Date.now());
       const save = res.save;
       // Replay actions the server has not seen yet so local progress is not lost.
-      for (const a of this.queue) E.apply(save, a, this.now());
+      this.sync.replay(save, this.now());
       this.save = save;
       this.lastSync = Date.now();
       this.scene.sync(save, this.now(), save.active);
@@ -141,15 +126,8 @@
       if (this.ui.sheet) this.ui.renderSheet();
     }
 
-    async refreshFromServer() {
-      if (this.sending || this.queue.length) return;
-      const gen = this.gen;
-      try {
-        const res = await this.api("GET");
-        if (gen === this.gen && !this.sending && !this.queue.length) this.applyServer(res);
-      } catch (_) {
-        // Offline: keep playing locally; the next action retries.
-      }
+    refreshFromServer() {
+      return this.sync.refresh();
     }
 
     /*
@@ -158,13 +136,8 @@
      */
     do(action, quiet) {
       const r = E.apply(this.save, action, this.now());
-      if (r.ok) {
-        this.gen += 1;
-        this.queue.push(action);
-        this.scheduleFlush();
-      } else if (!quiet && !SILENT_ERRORS.has(r.error)) {
-        this.ui.showError(r.error);
-      }
+      if (r.ok) this.sync.push(action);
+      else if (C.showsError(r.error, quiet)) this.ui.showError(r.error);
       this.ui.handleEvents(r.ev);
       this.scene.sync(this.save, this.now(), this.save.active);
       this.ui.refresh();
@@ -172,57 +145,9 @@
       return r;
     }
 
-    scheduleFlush(delay) {
-      clearTimeout(this.flushTimer);
-      this.flushTimer = setTimeout(() => this.flush(), delay ?? 400);
-    }
-
-    async flush() {
-      if (this.sending || !this.queue.length) return;
-      this.sending = true;
-      const epoch = this.epoch;
-      // A retry resends the same batch id, so the server never applies it twice.
-      if (!this.inflight) {
-        const actions = this.queue.slice(0, 50);
-        const id = `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`;
-        this.inflight = { id, actions };
-      }
-      const batch = this.inflight;
-      try {
-        const res = await this.api("POST", { batch: batch.id, actions: batch.actions });
-        this.sending = false;
-        if (epoch !== this.epoch) return;
-        this.inflight = null;
-        this.queue = this.queue.filter((a) => !batch.actions.includes(a));
-        this.failures = 0;
-        this.gen += 1;
-        this.applyServer(res);
-      } catch (_) {
-        this.sending = false;
-        if (epoch !== this.epoch) return;
-        this.failures += 1;
-        if (this.failures >= 8) {
-          // The server keeps refusing: drop the local changes and resync rather than jam.
-          this.inflight = null;
-          this.queue = [];
-          this.failures = 0;
-          this.refreshFromServer();
-          return;
-        }
-        this.scheduleFlush(Math.min(30000, 1000 * 2 ** this.failures));
-        return;
-      }
-      if (this.queue.length) this.scheduleFlush();
-    }
-
     async reset() {
-      this.queue = [];
-      this.inflight = null;
-      this.epoch += 1;
-      this.gen += 1;
-      clearTimeout(this.flushTimer);
       try {
-        const res = await this.api("POST", { reset: true });
+        const res = await this.sync.reset();
         this.scene.tankId = null;
         this.applyServer(res);
         this.ui.welcome(null, true);
@@ -249,23 +174,23 @@
       if (ev.length) this.ui.handleEvents(ev);
       this.scene.sync(this.save, this.now(), this.save.active);
       this.ui.refresh();
-      // Smooth motion while someone is playing, save battery when the tank is just on display.
-      const idle = Date.now() - this.lastInput > 20000;
-      const fps = this.settings.motion === "battery" || idle ? 30 : 60;
+      const fps = C.frameRate(this.settings.battery, Date.now() - this.lastInput);
       if (this.scene.fps !== fps) this.scene.fps = fps;
     }
 
     interacted() {
       this.lastInput = Date.now();
-      if (this.scene.fps < 60 && this.settings.motion !== "battery") this.scene.fps = 60;
+      const fps = C.frameRate(this.settings.battery, 0);
+      if (this.scene.fps !== fps) this.scene.fps = fps;
     }
 
     // ── Input: taps only ─────────────────────────────────────────────
 
     setupInput(canvas) {
+      const press = (e) => ({ x: e.clientX, y: e.clientY, t: performance.now(), id: e.pointerId });
       let down = null;
       canvas.addEventListener("pointerdown", (e) => {
-        down = { x: e.clientX, y: e.clientY, t: performance.now(), id: e.pointerId };
+        down = press(e);
       });
       canvas.addEventListener("pointercancel", () => {
         down = null;
@@ -273,9 +198,7 @@
       canvas.addEventListener("pointerup", (e) => {
         const d = down;
         down = null;
-        if (!d || d.id !== e.pointerId) return;
-        if (Math.hypot(e.clientX - d.x, e.clientY - d.y) > 14 || performance.now() - d.t > 800)
-          return;
+        if (!C.isTap(d, press(e))) return;
         const rect = canvas.getBoundingClientRect();
         this.tap(e.clientX - rect.left, e.clientY - rect.top);
       });
@@ -294,9 +217,9 @@
       const tank = this.save.active;
       if (ui.sheet) return;
 
-      if (ui.mode === "place" || ui.mode === "move") {
+      if (C.placing(ui.mode)) {
         const row = ui.place.row;
-        const fx = Math.max(0.03, Math.min(0.97, x / scene.W));
+        const fx = C.placeX(x, scene.W);
         const r =
           ui.mode === "place"
             ? this.do({ type: "buyDecor", tank, d: ui.place.decor, x: fx, row })
@@ -308,42 +231,34 @@
       }
 
       const hit = scene.hitTest(x, y);
-      if (hit.type === "drop") {
-        // Coins lying close together come along with the one you tap.
-        const reach = scene.W * 0.12;
-        const near = scene.drops.filter((d) => {
-          const p = scene.dropPos(d);
-          return d.id === hit.id || Math.hypot(p.x - hit.x, p.y - hit.y) < reach;
-        });
-        const target = this.pillTarget();
-        let total = 0;
-        for (const d of near) {
-          const p = scene.dropPos(d);
-          const r = this.do({ type: "collect", tank, id: d.id });
-          if (!r.ok) continue;
-          total += r.result.coins;
-          scene.coinFly(p.x, p.y, target.x, target.y, r.result.coins);
+      switch (C.tapAction(ui.mode, hit.type)) {
+        case "collect": {
+          // Coins lying close together come along with the one you tap.
+          const near = C.coinsNear(scene.drops, hit, scene.W, (d) => scene.dropPos(d));
+          const target = this.pillTarget();
+          let total = 0;
+          for (const d of near) {
+            const p = scene.dropPos(d);
+            const r = this.do({ type: "collect", tank, id: d.id });
+            if (!r.ok) continue;
+            total += r.result.coins;
+            scene.coinFly(p.x, p.y, target.x, target.y, r.result.coins);
+          }
+          if (total) scene.floatText(hit.x, hit.y - 10, `+${total}`);
+          break;
         }
-        if (total) scene.floatText(hit.x, hit.y - 10, `+${total}`);
-        return;
-      }
-      // Chores stay tappable while feeding or playing; only open water drops food or a toy.
-      const chore = hit.type === "egg" || hit.type === "algae" || hit.type === "debris";
-      if (ui.mode === "feed" && !chore) {
-        const r = this.do({ type: "drop", tank, food: ui.food });
-        if (r.ok) scene.dropFood(x, ui.food);
-        ui.lastMode = Date.now();
-        ui.renderTray();
-        return;
-      }
-      if (ui.mode === "play" && !chore) {
-        scene.placeToy(x, y);
-        ui.lastMode = Date.now();
-        return;
-      }
-
-      switch (hit.type) {
-        case "egg": {
+        case "feed": {
+          const r = this.do({ type: "drop", tank, food: ui.food });
+          if (r.ok) scene.dropFood(x, ui.food);
+          ui.lastMode = Date.now();
+          ui.renderTray();
+          break;
+        }
+        case "toy":
+          scene.placeToy(x, y);
+          ui.lastMode = Date.now();
+          break;
+        case "hatch": {
           // A failed hatch opens the egg card, which already explains why.
           const r = this.do({ type: "hatch", tank, id: hit.id }, true);
           if (r.ok) {
@@ -352,7 +267,7 @@
           } else ui.showCard("egg", hit.id, hit.x);
           break;
         }
-        case "algae": {
+        case "scrub": {
           const r = this.do({ type: "scrub", tank, id: hit.id });
           if (r.ok) {
             scene.scrubFx(hit.x, hit.y);
@@ -364,7 +279,7 @@
           }
           break;
         }
-        case "debris": {
+        case "vacuum": {
           const r = this.do({ type: "vacuum", tank, id: hit.id });
           if (r.ok) {
             scene.vacuumFx(hit.x, hit.y);

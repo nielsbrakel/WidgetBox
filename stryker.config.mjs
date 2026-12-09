@@ -27,8 +27,9 @@ export default {
     // Game data (species, prices, colours), not logic; like SiteMark's public-suffix list.
     "!apps/com.nielsvanbrakel.aquarium/widgets/aquarium/public/catalog.js",
     // Canvas drawing and DOM wiring, driven by tests/e2e/aquarium.spec.ts instead; what the
-    // interface shows is decided in views.js and icons.js, and where things stand in the tank in
-    // scene-geometry.js, which are mutated.
+    // interface shows is decided in views.js and icons.js, where things stand in the tank in
+    // scene-geometry.js, and how saves sync and what a tap does in sync.js and controls.js,
+    // which are mutated.
     "!apps/com.nielsvanbrakel.aquarium/widgets/aquarium/public/{art*,scene,ui,main}.js",
     // Git hook installer: no unit tests, run as it is by `pnpm install`.
     "!scripts/install-hooks.mjs",
