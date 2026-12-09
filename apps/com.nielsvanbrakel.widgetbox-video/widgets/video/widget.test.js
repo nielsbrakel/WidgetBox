@@ -67,6 +67,9 @@ describe("REQ-VID-002 REQ-VID-003 REQ-VID-004 REQ-VID-005 REQ-VID-006 REQ-VID-00
       origin: "http://localhost",
     });
     expect(page.$("iframe").title).toBe("YouTube video player");
+    // The embed refuses to play without the page's origin as referrer.
+    expect(page.$("iframe").referrerPolicy).toBe("strict-origin-when-cross-origin");
+    expect(page.$("iframe").allowFullscreen).toBe(true);
   });
 
   it("shows the thumbnail and a play button, and loads the player only after a tap", () => {
@@ -107,6 +110,7 @@ describe("REQ-VID-002 REQ-VID-003 REQ-VID-004 REQ-VID-005 REQ-VID-006 REQ-VID-00
     const page = load({ videoId: VIDEO_ID, autoplay: true });
     const first = page.$("iframe");
     page.setSetting("aspectRatio", "4:3");
+    await vi.advanceTimersByTimeAsync(100);
     page.setSetting("aspectRatio", "1:1");
     await vi.advanceTimersByTimeAsync(100);
     expect(page.Homey.setHeight).not.toHaveBeenCalled();
@@ -153,5 +157,9 @@ describe("REQ-VID-002 REQ-VID-003 REQ-VID-004 REQ-VID-005 REQ-VID-006 REQ-VID-00
     expect(page.$(".message-title").textContent).toBe("Video is not available on iPhone and iPad");
     expect(page.$("iframe")).toBeNull();
     expect(page.Homey.ready).toHaveBeenCalledWith({ height: "177.78%" });
+
+    page.setSetting("aspectRatio", "1:1");
+    vi.advanceTimersByTime(150);
+    expect(page.Homey.setHeight).not.toHaveBeenCalled();
   });
 });
