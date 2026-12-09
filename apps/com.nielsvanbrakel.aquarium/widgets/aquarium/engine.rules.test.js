@@ -533,14 +533,16 @@ describe("feeding points", () => {
 describe("trophy counts", () => {
   it("counts fish, open tanks, species and rare colours found, and the level", () => {
     const save = quiet((s) => {
-      s.dex = { guppy: 0b111, neon: 0b001, tetra: 0, platy: 0b100 };
+      s.dex = { guppy: 0b111, neon: 0b001, tetra: 0, platy: 0b100, snail: 0b001 };
       s.tanks.amazon.unlocked = true;
+      s.tanks.reef.unlocked = true;
       s.stats.fed = 9;
     });
-    expect(E.statValue(save, "speciesFound")).toBe(3);
+    // Every count differs from the next case's, so a case that falls through shows.
+    expect(E.statValue(save, "speciesFound")).toBe(4);
     expect(E.statValue(save, "raresFound")).toBe(3);
     expect(E.statValue(save, "fishOwned")).toBe(2);
-    expect(E.statValue(save, "tanksUnlocked")).toBe(2);
+    expect(E.statValue(save, "tanksUnlocked")).toBe(3);
     expect(E.statValue(save, "level")).toBe(C.RULES.maxLevel);
     expect(E.statValue(save, "fed")).toBe(9);
     expect(E.statValue(save, "nothing")).toBe(0);
