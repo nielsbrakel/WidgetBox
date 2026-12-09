@@ -27,7 +27,7 @@ else here or that we replaced.
 - **Size**: the scale step of a widget's text or graphics, xsmall to xlarge. _Avoid_: height
   (that is the Spacer's height or the tile's height).
 - **Accent color**: the Homey palette color a widget highlights with. The option that follows the
-  theme's text color is **Text color**. _Avoid_: default color, brand color.
+  theme's text color is **Match theme** (`default`). _Avoid_: default color, brand color.
 - **Brand color**: the store color of an app; never used inside widgets.
 - **Theme**: Homey's light or dark mode, followed automatically. _Avoid_: dark-mode setting.
 
