@@ -92,10 +92,11 @@
 
   /**
    * The part of the duration that is left, as the progress bar's scale from 1 down to 0. Only
-   * a timer that has not finished has a bar, so the time left is never negative.
+   * a timer that has not finished has a bar; the clamp keeps a stored timer with a negative
+   * time left (a corrupt save) at 0 instead of a mirrored bar.
    */
   const progressScale = (/** @type {TimerState} */ timer, /** @type {number} */ now) =>
-    (timer.durationMs > 0 ? remainingAt(timer, now) / timer.durationMs : 0).toFixed(4);
+    Math.max(0, timer.durationMs > 0 ? remainingAt(timer, now) / timer.durationMs : 0).toFixed(4);
 
   // --- Duration stepper ---
 

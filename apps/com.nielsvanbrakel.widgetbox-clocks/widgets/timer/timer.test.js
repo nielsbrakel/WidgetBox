@@ -221,6 +221,10 @@ describe("view: the progress bar", () => {
     expect(shown(paused("a", 0, 0), T0).progress).toBe("0.0000");
   });
 
+  it("is never below 0, even for a stored timer with negative time left", () => {
+    expect(shown(paused("a", -30 * SECOND, MINUTE), T0).progress).toBe("0.0000");
+  });
+
   it("is not there while idle or once time is up", () => {
     expect(shown(idle("a"), T0).progress).toBeNull();
     expect(shown(running("a"), T0 + HOUR).progress).toBeNull();
