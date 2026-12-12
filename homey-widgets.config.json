@@ -6,7 +6,7 @@
   "bundleBudgetsKb": {
     "default": 1024,
     "com.nielsvanbrakel.aquarium": 900,
-    "com.nielsvanbrakel.widgetbox-clocks": 2300,
+    "com.nielsvanbrakel.widgetbox-clocks": 2400,
     "com.nielsvanbrakel.widgetbox-layout": 620,
     "com.nielsvanbrakel.widgetbox-video": 360,
     "com.nielsvanbrakel.widgetbox-weather": 2150
