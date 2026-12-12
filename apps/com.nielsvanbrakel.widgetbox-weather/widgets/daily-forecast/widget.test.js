@@ -35,8 +35,8 @@ describe("REQ-WTH-001 REQ-WTH-003 REQ-WTH-004 REQ-WTH-007 daily-forecast widget"
   }
 
   it("requests the configured location and number of days", async () => {
-    const { Homey } = await load({ settings: { latitude: "52", longitude: "5", days: "3" } });
-    expect(Homey.api).toHaveBeenCalledWith("GET", "/?latitude=52&longitude=5&days=3");
+    const { Homey } = await load({ settings: { location: "52, 5", days: "3" } });
+    expect(Homey.api).toHaveBeenCalledWith("GET", "/?location=52%2C+5&days=3");
   });
 
   it("renders a row per day with client-side day names", async () => {
@@ -94,7 +94,7 @@ describe("REQ-WTH-001 REQ-WTH-003 REQ-WTH-004 REQ-WTH-007 daily-forecast widget"
       api: vi.fn().mockResolvedValue(forecast(7)),
       settings: { days: "4" },
     });
-    expect(Homey.api).toHaveBeenCalledWith("GET", "/?latitude=&longitude=&days=5");
+    expect(Homey.api).toHaveBeenCalledWith("GET", "/?location=&days=5");
     expect($$(".day")).toHaveLength(5);
   });
 
@@ -171,7 +171,7 @@ describe("REQ-WTH-001 REQ-WTH-003 REQ-WTH-004 REQ-WTH-007 daily-forecast widget"
     expect(Homey.api).toHaveBeenCalledTimes(1);
     Homey.api.mockReturnValue(new Promise(() => {}));
     await vi.advanceTimersByTimeAsync(1);
-    expect(Homey.api).toHaveBeenLastCalledWith("GET", "/?latitude=&longitude=&days=3");
+    expect(Homey.api).toHaveBeenLastCalledWith("GET", "/?location=&days=3");
     expect($$(".day")).toHaveLength(3);
     expect($("#days").classList.contains("skeleton")).toBe(true);
   });
@@ -185,13 +185,13 @@ describe("REQ-WTH-001 REQ-WTH-003 REQ-WTH-004 REQ-WTH-007 daily-forecast widget"
     expect(Homey.api).toHaveBeenCalledTimes(1);
     await vi.advanceTimersByTimeAsync(200);
     expect(Homey.api).toHaveBeenCalledTimes(2);
-    expect(Homey.api).toHaveBeenLastCalledWith("GET", "/?latitude=&longitude=&days=7");
+    expect(Homey.api).toHaveBeenLastCalledWith("GET", "/?location=&days=7");
   });
 
   it("shows the error for a new location instead of the old forecast", async () => {
     const api = vi.fn().mockResolvedValueOnce(forecast(5)).mockRejectedValue(new Error("UPSTREAM"));
     const { $, setSetting } = await load({ api });
-    setSetting("latitude", "60");
+    setSetting("location", "60, 5");
     await vi.advanceTimersByTimeAsync(600);
     expect($("#days").hidden).toBe(true);
     expect($("#message").hidden).toBe(false);

@@ -36,14 +36,34 @@ describe("REQ-WTH-001 location helpers", () => {
     expect(parseCoordinate("-180", 180)).toBe(-180);
   });
 
-  it("returns null for an empty location and throws for a partial or invalid one", () => {
-    expect(parseLocation("", " ")).toBeNull();
-    expect(parseLocation(undefined, undefined)).toBeNull();
-    expect(parseLocation(null, null)).toBeNull();
-    expect(parseLocation("52.1", "5.1")).toEqual({ lat: 52.1, lon: 5.1 });
-    expect(() => parseLocation("52.1", "")).toThrow("INVALID_LOCATION");
-    expect(() => parseLocation("200", "5")).toThrow("INVALID_LOCATION");
+  it.each([
+    ["", null],
+    [" ", null],
+    [undefined, null],
+    [null, null],
+  ])("has no location for %j", (text, location) => {
+    expect(parseLocation(text)).toBe(location);
   });
+
+  it.each([
+    ["52.09, 5.12", { lat: 52.09, lon: 5.12 }],
+    ["52.09,5.12", { lat: 52.09, lon: 5.12 }],
+    [" 52.09 5.12 ", { lat: 52.09, lon: 5.12 }],
+    ["52,09; 5,12", { lat: 52.09, lon: 5.12 }],
+    ["52,09, 5,12", { lat: 52.09, lon: 5.12 }],
+    ["-33.92, 18.42", { lat: -33.92, lon: 18.42 }],
+    ["52, 5", { lat: 52, lon: 5 }],
+    ["90, -180", { lat: 90, lon: -180 }],
+  ])("reads %j as latitude and longitude", (text, location) => {
+    expect(parseLocation(text)).toEqual(location);
+  });
+
+  it.each(["abc", "52.1", "52.1,", "200, 5", "52, 181", "52.1, 5.1, 3", "52.1 x 5.1", 52])(
+    "throws INVALID_LOCATION for %j",
+    (text) => {
+      expect(() => parseLocation(text)).toThrow("INVALID_LOCATION");
+    },
+  );
 
   it("rounds locations to two decimals", () => {
     expect(roundLocation({ lat: 52.123456, lon: 5.126 })).toEqual({ lat: 52.12, lon: 5.13 });

@@ -2,16 +2,11 @@ body {
   --text: var(--homey-text-color);
   --line: var(--homey-line-color);
   --accent: var(--homey-color-blue);
-  --now: var(--homey-color-red);
-  --now-text: var(--homey-color-red-700);
-  margin: 0;
+  /* Neutral: on Homey, red means danger. */
+  --now: var(--homey-text-color);
+  --now-text: var(--homey-text-color);
   height: 100vh;
-  overflow: hidden;
-  background: transparent;
-  color: var(--text);
-  font-family: var(--homey-font-family, system-ui, sans-serif);
   font-size: 12px;
-  -webkit-tap-highlight-color: transparent;
 }
 
 .widget {
@@ -69,17 +64,13 @@ body {
   right: 0;
   bottom: 1px;
   font-size: 10px;
-  opacity: 0.7;
+  color: var(--text-light);
 }
 
 @container (max-height: 72px) {
   .level span {
     display: none;
   }
-}
-
-.homey-dark-mode {
-  --now-text: var(--homey-color-red-300);
 }
 
 .now {
@@ -143,7 +134,7 @@ body {
   position: absolute;
   top: 0;
   font-size: 10px;
-  opacity: 0.7;
+  color: var(--text-light);
   transform: translateX(-50%);
   font-variant-numeric: tabular-nums;
 }
@@ -163,7 +154,7 @@ body {
 }
 
 .status {
-  opacity: 0.7;
+  color: var(--text-light);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -175,9 +166,8 @@ body {
   padding: 0;
   border: 0;
   background: none;
-  color: inherit;
   font: inherit;
-  opacity: 0.7;
+  color: var(--text-light);
   cursor: pointer;
 }
 

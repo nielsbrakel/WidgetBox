@@ -39,15 +39,15 @@ describe("REQ-WTH-001 REQ-WTH-003 REQ-WTH-004 REQ-WTH-005 REQ-WTH-011 REQ-PLAT-0
   }
 
   it("calls ready once with the aspect ratio height and requests the configured location", async () => {
-    const { Homey } = await load({ settings: { latitude: "52,1", longitude: "5.1" } });
+    const { Homey } = await load({ settings: { location: "52,1; 5.1" } });
     expect(Homey.ready).toHaveBeenCalledTimes(1);
     expect(Homey.ready).toHaveBeenCalledWith({ height: "56.25%" });
-    expect(Homey.api).toHaveBeenCalledWith("GET", "/?latitude=52%2C1&longitude=5.1");
+    expect(Homey.api).toHaveBeenCalledWith("GET", "/?location=52%2C1%3B+5.1");
   });
 
   it("sends empty coordinates so the backend can use the Homey location", async () => {
     const { Homey } = await load();
-    expect(Homey.api).toHaveBeenCalledWith("GET", "/?latitude=&longitude=");
+    expect(Homey.api).toHaveBeenCalledWith("GET", "/?location=");
   });
 
   it("renders one bar per point and the level lines", async () => {
@@ -176,7 +176,7 @@ describe("REQ-WTH-001 REQ-WTH-003 REQ-WTH-004 REQ-WTH-005 REQ-WTH-011 REQ-PLAT-0
   it("shows the error for a new location instead of the old chart", async () => {
     const api = vi.fn().mockResolvedValueOnce(RAIN).mockRejectedValue(new Error("UPSTREAM"));
     const { $, $$, setSetting } = await load({ api });
-    setSetting("latitude", "60");
+    setSetting("location", "60, 5");
     await vi.advanceTimersByTimeAsync(600);
     expect($$("#plot *")).toHaveLength(0);
     expect($$("#levels *, #axis *")).toHaveLength(0);
@@ -192,7 +192,7 @@ describe("REQ-WTH-001 REQ-WTH-003 REQ-WTH-004 REQ-WTH-005 REQ-WTH-011 REQ-PLAT-0
       .mockResolvedValueOnce(RAIN)
       .mockImplementationOnce(() => new Promise((resolve) => (answer = resolve)));
     const { $, $$, setSetting } = await load({ api });
-    setSetting("longitude", "4.9");
+    setSetting("location", "52.1, 4.9");
     await vi.advanceTimersByTimeAsync(600);
     expect($("#message").textContent).toBe("Loading…");
     expect($$("#plot *")).toHaveLength(0);
@@ -204,8 +204,8 @@ describe("REQ-WTH-001 REQ-WTH-003 REQ-WTH-004 REQ-WTH-005 REQ-WTH-011 REQ-PLAT-0
 
   it("debounces location changes and updates the height for a new aspect ratio", async () => {
     const { Homey, setSetting } = await load();
-    setSetting("latitude", "5");
-    setSetting("latitude", "52");
+    setSetting("location", "52");
+    setSetting("location", "52, 5");
     setSetting("aspectRatio", "1:1");
     await vi.advanceTimersByTimeAsync(600);
     expect(Homey.api).toHaveBeenCalledTimes(2);

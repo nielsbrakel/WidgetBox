@@ -41,7 +41,7 @@ describe("REQ-PLAT-008 readConfig", () => {
     ["green", "var(--homey-color-green)"],
     ["orange", "var(--homey-color-orange)"],
     ["red", "var(--homey-color-red)"],
-    ["purple", "#a855f7"],
+    ["purple", "var(--homey-color-blue)"],
     ["blue", "var(--homey-color-blue)"],
     ["default", "var(--homey-color-blue)"],
     ["bogus", "var(--homey-color-blue)"],
@@ -74,8 +74,8 @@ describe("REQ-PLAT-008 readConfig", () => {
   });
 
   it.each([
-    [{}, "latitude=&longitude="],
-    [{ latitude: "52,1", longitude: 5.1 }, "latitude=52%2C1&longitude=5.1"],
+    [{}, "location="],
+    [{ location: "52,1; 5.1" }, "location=52%2C1%3B+5.1"],
   ])("asks the API for the forecast of %j", (settings, query) => {
     expect(RainGraph.readConfig(settings).query).toBe(query);
   });
@@ -85,8 +85,7 @@ describe("settingEffect", () => {
   it.each([
     ["aspectRatio", "layout"],
     ["refreshInterval", "reschedule"],
-    ["latitude", "refetch"],
-    ["longitude", "refetch"],
+    ["location", "refetch"],
     ["graphStyle", "redraw"],
     ["color", "redraw"],
     ["constructor", "redraw"],

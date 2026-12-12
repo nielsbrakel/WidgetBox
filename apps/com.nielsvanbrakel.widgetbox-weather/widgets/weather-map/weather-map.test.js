@@ -20,58 +20,32 @@ describe("REQ-PLAT-008 readConfig", () => {
   });
 
   it.each([
-    ["latitude", "52.1", 52.1],
-    ["latitude", "52,1", 52.1],
-    ["longitude", " 5 ", 5],
-    ["longitude", -74, -74],
-    ["latitude", "90", 90],
-    ["longitude", "-180", -180],
-    ["latitude", "90.01", null],
-    ["longitude", "-180.5", null],
-    ["latitude", "abc", null],
-    ["latitude", "1e999", null],
-    ["latitude", "", null],
-    ["latitude", "  ", null],
-    ["latitude", null, null],
-    ["latitude", undefined, null],
-  ])("reads the %s %j as %j (null: the pair is invalid)", (setting, value, number) => {
-    const other = setting === "latitude" ? "longitude" : "latitude";
-    const { location } = WeatherMap.readConfig({ [setting]: value, [other]: "1" });
-    expect(location).toEqual(
-      number === null ? "invalid" : { [setting.slice(0, 3)]: number, [other.slice(0, 3)]: 1 },
-    );
+    ["52.1, 5", { lat: 52.1, lon: 5 }],
+    ["52,1; 5", { lat: 52.1, lon: 5 }],
+    [" 52.09 5.12 ", UTRECHT],
+    ["40.71, -74", { lat: 40.71, lon: -74 }],
+    ["90, -180", { lat: 90, lon: -180 }],
+    ["90.01, 5", "invalid"],
+    ["52, -180.5", "invalid"],
+    ["abc", "invalid"],
+    ["52.1", "invalid"],
+    ["1e999, 5", "invalid"],
+    [52, "invalid"],
+  ])("reads the location %j as %j", (text, location) => {
+    expect(WeatherMap.readConfig({ location: text }).location).toEqual(location);
   });
 
-  it("reads a pair", () => {
-    expect(WeatherMap.readConfig({ latitude: "52,09", longitude: "5.12" }).location).toEqual(
-      UTRECHT,
-    );
-    expect(WeatherMap.readConfig({ latitude: 52.09, longitude: 5.12 }).location).toEqual(UTRECHT);
-  });
-
-  it("has no location, and uses the Homey's, only when both are empty", () => {
-    for (const [latitude, longitude] of [
-      ["", " "],
-      [undefined, null],
-    ]) {
-      expect(WeatherMap.readConfig({ latitude, longitude })).toMatchObject({
+  it("has no location, and uses the Homey's, only when the setting is empty", () => {
+    for (const location of ["", " ", undefined, null]) {
+      expect(WeatherMap.readConfig({ location })).toMatchObject({
         location: null,
         usesHomeyLocation: true,
       });
     }
-    expect(WeatherMap.readConfig({ latitude: "52", longitude: "" })).toMatchObject({
+    expect(WeatherMap.readConfig({ location: "52" })).toMatchObject({
       location: "invalid",
       usesHomeyLocation: false,
     });
-  });
-
-  it("is invalid when one is missing or out of range", () => {
-    const location = (latitude, longitude) =>
-      WeatherMap.readConfig({ latitude, longitude }).location;
-    expect(location("52", "")).toBe("invalid");
-    expect(location("", "5")).toBe("invalid");
-    expect(location("91", "5")).toBe("invalid");
-    expect(location("52", "181")).toBe("invalid");
   });
 });
 
@@ -91,7 +65,7 @@ describe("settingEffect", () => {
   it.each([
     ["aspectRatio", "layout"],
     ["zoom", "redraw"],
-    ["latitude", "redraw"],
+    ["location", "redraw"],
     ["constructor", "redraw"],
   ])("%s: %s", (key, effect) => {
     expect(WeatherMap.settingEffect(key)).toBe(effect);
@@ -106,13 +80,13 @@ describe("view", () => {
   });
 
   it("says an invalid location in the settings is invalid, even when the Homey has one", () => {
-    expect(show({ latitude: "x", longitude: "5" }, UTRECHT)).toEqual({
+    expect(show({ location: "x, 5" }, UTRECHT)).toEqual({
       notice: "common.invalidLocation",
     });
   });
 
   it("prefers the location in the settings over the Homey's", () => {
-    const { url } = show({ latitude: "51", longitude: "4" }, UTRECHT);
+    const { url } = show({ location: "51, 4" }, UTRECHT);
     expect(new URL(url).searchParams.get("lat")).toBe("51");
   });
 
@@ -171,13 +145,12 @@ describe("view: the map's URL", () => {
   it("passes the chosen options", () => {
     expect(
       params({
-        detailLatitude: "51",
-        detailLongitude: "4",
+        detailLocation: "51, 4",
         openDetailsByDefault: true,
         zoom: 9,
         overlay: "rain",
         product: "nam",
-        level: "500h",
+        level: "500h", // no longer a setting: the map always shows the surface
         metricRain: "mm",
         metricTemp: "°C",
         metricWind: "knots",
@@ -192,7 +165,7 @@ describe("view: the map's URL", () => {
       zoom: "9",
       overlay: "rain",
       product: "nam",
-      level: "500h",
+      level: "surface",
       metricRain: "mm",
       metricTemp: "°C",
       metricWind: "kt",
@@ -244,7 +217,7 @@ describe("view: the map's URL", () => {
   });
 
   it("puts the detail on the map location when the detail location is invalid", () => {
-    expect(params({ detailLatitude: "x", detailLongitude: "4" })).toMatchObject({
+    expect(params({ detailLocation: "x, 4" })).toMatchObject({
       detailLat: "52.09",
       detailLon: "5.12",
     });

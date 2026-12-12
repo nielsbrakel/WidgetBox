@@ -4,12 +4,6 @@ body {
   --rain: var(--homey-color-blue-700);
   --cold: var(--homey-color-blue-400);
   --warm: var(--homey-color-orange);
-  margin: 0;
-  overflow: hidden;
-  background: transparent;
-  color: var(--text);
-  font-family: var(--homey-font-family, system-ui, sans-serif);
-  -webkit-tap-highlight-color: transparent;
 }
 
 .widget {
@@ -74,7 +68,7 @@ body:not(.homey-dark-mode) .icon {
 }
 
 .min {
-  opacity: 0.7;
+  color: var(--text-light);
   text-align: right;
 }
 
@@ -140,7 +134,7 @@ body:not(.homey-dark-mode) .icon {
 }
 
 .status {
-  opacity: 0.7;
+  color: var(--text-light);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -152,9 +146,8 @@ body:not(.homey-dark-mode) .icon {
   padding: 0;
   border: 0;
   background: none;
-  color: inherit;
   font: inherit;
-  opacity: 0.7;
+  color: var(--text-light);
   cursor: pointer;
 }
 
@@ -172,7 +165,7 @@ body:not(.homey-dark-mode) .icon {
   padding: 0 8px;
   text-align: center;
   font-size: var(--homey-font-size-small);
-  opacity: 0.8;
+  color: var(--text-light);
 }
 
 .skeleton {

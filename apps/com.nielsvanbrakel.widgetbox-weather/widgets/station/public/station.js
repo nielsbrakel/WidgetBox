@@ -25,7 +25,7 @@
   /** @typedef {{ key: string, tokens?: Record<string, string> } | { text: string }} Label */
 
   const ALIGNMENTS = ["left", "center", "right"];
-  const DATA_SETTINGS = ["latitude", "longitude", "stationId"];
+  const DATA_SETTINGS = ["location", "stationId"];
   // Same rule as lib/buienradar.js and the daily forecast: keep the three in step.
   const ICON_HOST = "https://cdn.buienradar.nl/";
   const ERROR_KEYS = {
@@ -46,8 +46,7 @@
     const { horizontalAlignment, style } = settings;
     const align = ALIGNMENTS.includes(horizontalAlignment) ? horizontalAlignment : "left";
     const query = new URLSearchParams({
-      latitude: settings.latitude ?? "",
-      longitude: settings.longitude ?? "",
+      location: settings.location ?? "",
       stationId: stationIdOf(settings.stationId),
     });
     return {

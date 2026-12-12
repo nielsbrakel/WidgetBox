@@ -260,10 +260,11 @@ for (const { name, viewport, touch } of VIEWPORTS) {
         await sandbox.goto("rain-graph");
         await sandbox.selectWidget("Rain forecast graph");
         await sandbox.openSettings();
-        const hint = "Leave empty to use the location of your Homey. Example: 52.09";
-        const latitude = sandbox.settingsPanel.getByLabel("Latitude");
-        await expect(latitude).toHaveAccessibleDescription(hint);
-        await expect(latitude).not.toHaveAttribute("placeholder");
+        const hint =
+          "Latitude and longitude, for example 52.09, 5.12 (copy them from a map). Leave empty to use the location of your Homey.";
+        const location = sandbox.settingsPanel.getByLabel("Location", { exact: true });
+        await expect(location).toHaveAccessibleDescription(hint);
+        await expect(location).not.toHaveAttribute("placeholder");
         await expect(sandbox.settingsPanel.getByText(hint)).toBeVisible();
 
         // The debug scenarios end with a divider, which adds no more room than the gap between

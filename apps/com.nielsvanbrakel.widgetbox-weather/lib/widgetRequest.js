@@ -2,14 +2,14 @@ const { WeatherError } = require("./WeatherService");
 const { isBlank, parseLocation } = require("./location");
 
 /**
- * The location a widget asks for: its latitude/longitude settings, else the Homey's location
- * (`homeyLocation()` is only called without settings). Throws INVALID_LOCATION for invalid
- * settings and LOCATION_REQUIRED when there is neither.
- * @param {{ latitude?: unknown, longitude?: unknown } | undefined} query
+ * The location a widget asks for: its location setting ("52.09, 5.12"), else the Homey's
+ * location (`homeyLocation()` is only called without a setting). Throws INVALID_LOCATION for an
+ * invalid setting and LOCATION_REQUIRED when there is neither.
+ * @param {{ location?: unknown } | undefined} query
  * @param {() => { lat: number, lon: number } | null} homeyLocation
  */
 function requestLocation(query = {}, homeyLocation) {
-  const location = parseLocation(query.latitude, query.longitude) ?? homeyLocation();
+  const location = parseLocation(query.location) ?? homeyLocation();
   if (!location) throw new WeatherError("LOCATION_REQUIRED");
   return location;
 }

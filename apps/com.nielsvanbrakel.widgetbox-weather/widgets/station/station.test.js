@@ -29,13 +29,13 @@ describe("readConfig", () => {
   });
 
   it.each([
-    [{}, "latitude=&longitude=&stationId="],
-    [{ latitude: "52,1", longitude: 5.1 }, "latitude=52%2C1&longitude=5.1&stationId="],
-    [{ stationId: " 6260 " }, "latitude=&longitude=&stationId=6260"],
-    [{ stationId: 6260 }, "latitude=&longitude=&stationId=6260"],
-    [{ stationId: null }, "latitude=&longitude=&stationId="],
-    [{ stationId: { id: 1 } }, "latitude=&longitude=&stationId="],
-    [{ stationId: ["6260"] }, "latitude=&longitude=&stationId="],
+    [{}, "location=&stationId="],
+    [{ location: "52,1; 5.1" }, "location=52%2C1%3B+5.1&stationId="],
+    [{ stationId: " 6260 " }, "location=&stationId=6260"],
+    [{ stationId: 6260 }, "location=&stationId=6260"],
+    [{ stationId: null }, "location=&stationId="],
+    [{ stationId: { id: 1 } }, "location=&stationId="],
+    [{ stationId: ["6260"] }, "location=&stationId="],
   ])("asks the API for the station of %j", (settings, query) => {
     expect(Station.readConfig(settings).query).toBe(query);
   });
@@ -43,8 +43,7 @@ describe("readConfig", () => {
 
 describe("settingEffect", () => {
   it.each([
-    ["latitude", "refetch"],
-    ["longitude", "refetch"],
+    ["location", "refetch"],
     ["stationId", "refetch"],
     ["horizontalAlignment", "layout"],
     ["style", "layout"],

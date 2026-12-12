@@ -18,7 +18,6 @@
     green: "var(--homey-color-green)",
     orange: "var(--homey-color-orange)",
     red: "var(--homey-color-red)",
-    purple: "#a855f7",
   };
   const LEVELS = [
     { mm: 1, key: "light" },
@@ -36,8 +35,7 @@
   const SETTING_EFFECTS = {
     aspectRatio: "layout",
     refreshInterval: "reschedule",
-    latitude: "refetch",
-    longitude: "refetch",
+    location: "refetch",
   };
   const ERROR_KEYS = {
     LOCATION_REQUIRED: "common.locationRequired",
@@ -64,8 +62,7 @@
   const readConfig = (settings) => {
     const style = settings.graphStyle;
     const query = new URLSearchParams({
-      latitude: settings.latitude ?? "",
-      longitude: settings.longitude ?? "",
+      location: settings.location ?? "",
     });
     return {
       height: lookup(ASPECT_RATIOS, settings.aspectRatio, ASPECT_RATIOS["16:9"]),

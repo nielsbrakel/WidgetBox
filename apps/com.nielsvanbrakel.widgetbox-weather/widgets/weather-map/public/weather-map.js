@@ -21,7 +21,6 @@
   const OPTIONS = {
     overlay: ["wind", "temp", "rain", "clouds", "pressure"],
     product: ["ecmwf", "gfs", "nam"],
-    level: ["surface", "100m", "850h", "500h"],
     metricRain: ["default", "mm", "in"],
     metricTemp: ["default", "°C", "°F"],
   };
@@ -44,14 +43,26 @@
   };
 
   /**
-   * A latitude/longitude pair as `{ lat, lon }`, `null` when both are empty, or `"invalid"`.
-   * @returns {Location | null | "invalid"}
+   * A latitude and a longitude as `{ lat, lon }`, or `"invalid"`.
+   * @returns {Location | "invalid"}
    */
-  const readLocation = (latitude, longitude) => {
-    if (isBlank(latitude) && isBlank(longitude)) return null;
+  const readPair = (latitude, longitude) => {
     const lat = parseCoordinate(latitude, 90);
     const lon = parseCoordinate(longitude, 180);
     return lat === null || lon === null ? "invalid" : { lat, lon };
+  };
+
+  /** "latitude, longitude" as pasted from a map, like the app reads it (lib/location.js). */
+  const LOCATION_PATTERN = /^(-?\d+(?:[.,]\d+)?)\s*[,;\s]\s*(-?\d+(?:[.,]\d+)?)$/;
+
+  /**
+   * A location setting ("52.09, 5.12") as `{ lat, lon }`, `null` when empty, or `"invalid"`.
+   * @returns {Location | null | "invalid"}
+   */
+  const readLocation = (text) => {
+    if (isBlank(text)) return null;
+    const match = typeof text === "string" ? LOCATION_PATTERN.exec(text.trim()) : null;
+    return match ? readPair(match[1], match[2]) : "invalid";
   };
 
   /** The zoom setting rounded into 3..11; 5 when it is not a number. */
@@ -68,8 +79,8 @@
    * @param {Record<string, unknown>} settings
    */
   const readConfig = (settings) => {
-    const location = readLocation(settings.latitude, settings.longitude);
-    const detail = readLocation(settings.detailLatitude, settings.detailLongitude);
+    const location = readLocation(settings.location);
+    const detail = readLocation(settings.detailLocation);
     return {
       height: lookup(ASPECT_RATIOS, settings.aspectRatio, ASPECT_RATIOS["16:9"]),
       location,
@@ -80,7 +91,6 @@
       zoom: zoomLevel(settings.zoom),
       overlay: pick(settings.overlay, OPTIONS.overlay),
       product: pick(settings.product, OPTIONS.product),
-      level: pick(settings.level, OPTIONS.level),
       metricRain: pick(settings.metricRain, OPTIONS.metricRain),
       metricTemp: pick(settings.metricTemp, OPTIONS.metricTemp),
       metricWind: lookup(WIND_UNITS, settings.metricWind, WIND_UNITS.default),
@@ -96,7 +106,7 @@
    * @returns {Location | null}
    */
   const homeyLocation = (answer) => {
-    const location = answer ? readLocation(answer.latitude, answer.longitude) : null;
+    const location = answer ? readPair(answer.latitude, answer.longitude) : null;
     return location === "invalid" ? null : location;
   };
 
@@ -126,7 +136,7 @@
       zoom: String(config.zoom),
       overlay: config.overlay,
       product: config.product,
-      level: config.level,
+      level: "surface",
       metricRain: config.metricRain,
       metricTemp: config.metricTemp,
       metricWind: config.metricWind,

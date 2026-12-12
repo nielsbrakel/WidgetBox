@@ -32,8 +32,7 @@ describe("REQ-WTH-001 REQ-WTH-010 REQ-WTH-012 REQ-PLAT-015 weather-map widget", 
   it("uses and validates the configured settings", async () => {
     const { document, Homey } = await load({
       settings: {
-        latitude: "40,71",
-        longitude: "-74",
+        location: "40,71; -74",
         zoom: 30,
         overlay: "bogus",
         metricWind: "kmh",
@@ -55,7 +54,7 @@ describe("REQ-WTH-001 REQ-WTH-010 REQ-WTH-012 REQ-PLAT-015 weather-map widget", 
   });
 
   it("shows an error for an invalid location", async () => {
-    const { $ } = await load({ settings: { latitude: "abc", longitude: "5" } });
+    const { $ } = await load({ settings: { location: "abc" } });
     expect($("iframe")).toBeNull();
     expect($("#notice-title").textContent).toContain("not valid");
   });
@@ -91,13 +90,11 @@ describe("REQ-WTH-001 REQ-WTH-010 REQ-WTH-012 REQ-PLAT-015 weather-map widget", 
   it("passes every map option, with defaults for unknown values", async () => {
     const { document } = await load({
       settings: {
-        latitude: "52",
-        longitude: "5",
-        detailLatitude: "51,5",
-        detailLongitude: "4.5",
+        location: "52, 5",
+        detailLocation: "51,5; 4.5",
         openDetailsByDefault: true,
         product: "gfs",
-        level: "850h",
+        level: "850h", // no longer a setting
         metricRain: "in",
         metricTemp: "°F",
         metricWind: "bogus",
@@ -117,7 +114,7 @@ describe("REQ-WTH-001 REQ-WTH-010 REQ-WTH-012 REQ-PLAT-015 weather-map widget", 
       zoom: "5",
       overlay: "wind",
       product: "gfs",
-      level: "850h",
+      level: "surface",
       metricRain: "in",
       metricTemp: "°F",
       metricWind: "default",
@@ -129,14 +126,14 @@ describe("REQ-WTH-001 REQ-WTH-010 REQ-WTH-012 REQ-PLAT-015 weather-map widget", 
 
   it("passes only listed wind units, also for a value named like an object property", async () => {
     for (const metricWind of ["constructor", "__proto__", "toString"]) {
-      const { document } = await load({ settings: { latitude: "52", longitude: "5", metricWind } });
+      const { document } = await load({ settings: { location: "52, 5", metricWind } });
       expect(embedUrl(document).searchParams.get("metricWind")).toBe("default");
     }
   });
 
   it("puts the detail on the map location when the detail location is empty or invalid", async () => {
     const { document } = await load({
-      settings: { latitude: "52", longitude: "5", detailLatitude: "x", detailLongitude: "4" },
+      settings: { location: "52, 5", detailLocation: "x, 4" },
     });
     const params = embedUrl(document).searchParams;
     expect([params.get("detailLat"), params.get("detailLon")]).toEqual(["52", "5"]);
