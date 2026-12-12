@@ -120,7 +120,7 @@ test names an id that is not here, and when a test names a Planned one.
 
 | ID          | Requirement                                                                                                                                                                                                | Status |
 | ----------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
-| REQ-SBX-001 | The sandbox lists every widget by app, read from the apps' compose files, and opens the widget the URL names, else the digital clock.                                                                      | Active |
+| REQ-SBX-001 | The sandbox opens on a picker of the apps with widgets, read from their manifests, unless the URL names an app or widget; it lists every widget of the open app, read from the compose files.              | Active |
 | REQ-SBX-002 | It shows each widget's settings from its compose file and hands a change to the running widget as Homey does.                                                                                              | Active |
 | REQ-SBX-003 | Its fake Homey translates from the app's locales, records missing keys, counts `Homey.ready()` calls and answers `Homey.api()` for the widget's routes.                                                    | Active |
 | REQ-SBX-004 | Debug scenarios show a widget without data, with an error, with rain or with a saved game.                                                                                                                 | Active |
@@ -128,6 +128,7 @@ test names an id that is not here, and when a test names a Planned one.
 | REQ-SBX-006 | On a phone or tablet the editor has its own layout: the widget list in a sheet, the settings docked above a bottom bar, a toolbar overflow, Escape and focus that return, and a wide widget scaled to fit. | Active |
 | REQ-SBX-007 | The editor passes axe's WCAG 2.2 AA rules in both themes on a phone.                                                                                                                                       | Active |
 | REQ-SBX-008 | The sandbox builds into a static site that previews every widget.                                                                                                                                          | Active |
+| REQ-SBX-009 | Each app's widgets are grouped by the categories of its sandbox plugin, and every widget of this repository is in one category.                                                                            | Active |
 
 ## Releases and quality gates (REL)
 

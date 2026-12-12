@@ -3,6 +3,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { beforeEach, describe, expect, it } from "vitest";
 import {
+  APPS,
   CONFIG,
   PLUGINS,
   pluginFiles,
@@ -40,17 +41,18 @@ describe("REQ-SBX-001 the sandbox's Vite plugin", () => {
     expect(pluginsModule([])).toBe("\nexport default {  };\n");
   });
 
-  it("serves the registry, the plugins and the config as virtual modules", () => {
-    write("homey-widgets.config.json", JSON.stringify({ sandbox: { defaultWidget: "clock" } }));
+  it("serves the apps, the registry, the plugins and the config as virtual modules", () => {
+    write("homey-widgets.config.json", JSON.stringify({ languages: ["en", "nl"] }));
     const plugin = widgetSandbox({ root });
     const load = (id) => plugin.load(plugin.resolveId(id));
     expect(plugin.resolveId("react")).toBeUndefined();
     expect(plugin.load("react")).toBeUndefined();
+    expect(load(APPS)).toBe(
+      'export default [{"app":"com.a","name":{"en":"com.a"},"description":{},"brandColor":null,"icon":null,"categories":[]}];',
+    );
     expect(load(REGISTRY)).toMatch(/^export default \[\{"id":"clock","app":"com.a"/);
     expect(load(PLUGINS)).toContain(`"com.b": p0`);
-    expect(load(CONFIG)).toBe(
-      'export default {"languages":["en"],"stripPrefixes":[],"defaultWidget":"clock"};',
-    );
+    expect(load(CONFIG)).toBe('export default {"languages":["en","nl"],"stripPrefixes":[]};');
   });
 
   it("points the registry at the static copies for a static build", () => {

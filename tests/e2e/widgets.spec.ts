@@ -1,21 +1,83 @@
+import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 import { ClocksPage } from "../pages/ClocksPage";
 
-test.describe("Widget Sandbox", { tag: ["@REQ-SBX-001"] }, () => {
+test.describe("Sandbox app picker", { tag: ["@REQ-SBX-001", "@REQ-SBX-009"] }, () => {
   test.beforeEach(async ({ page }) => {
     await page.goto("/");
   });
 
-  test("should load the sandbox and list widgets", async ({ page }) => {
+  test("opens on the apps, each with its name, widget count and categories", async ({ page }) => {
     await expect(page).toHaveTitle(/sandbox/i);
+    await expect(page.getByRole("heading", { name: "Pick an app" })).toBeVisible();
+    const cards = page.locator(".app-card");
+    await expect(cards).toHaveCount(5);
+    const clocks = cards.filter({ hasText: "Clocks & Timers" });
+    await expect(clocks).toContainText("8 widgets");
+    await expect(clocks.locator(".category-chip")).toHaveText(["Clocks", "Word clocks", "Timers"]);
+    await expect(page.locator(".widget-list")).toHaveCount(0);
+  });
+
+  test("opens an app at its first widget, grouped by category, and goes back", async ({ page }) => {
+    await page.locator(".app-card").filter({ hasText: "Clocks & Timers" }).click();
+    await expect(page.locator(".preview-toolbar")).toContainText("Digital clock");
+    await expect(page).toHaveURL(/app=com\.nielsvanbrakel\.widgetbox-clocks&widget=digital-clock/);
+    await expect(page.locator(".widget-group-label")).toHaveText([
+      "Clocks",
+      "Word clocks",
+      "Timers",
+    ]);
+    await expect(page.getByRole("region", { name: "Timers" }).locator(".widget-name")).toHaveText([
+      "Timer",
+      "Stopwatch",
+    ]);
+    // Only the open app's widgets are listed.
+    await expect(page.locator(".widget-item")).toHaveCount(8);
+
+    await page.getByRole("button", { name: "All apps" }).click();
+    await expect(page.locator(".app-card")).toHaveCount(5);
+    await page.goBack();
+    await expect(page.locator(".preview-toolbar")).toContainText("Digital clock");
+    await page.goBack();
+    await expect(page.locator(".app-card")).toHaveCount(5);
+  });
+
+  test("passes axe's WCAG 2.2 AA rules in both themes", async ({ page }) => {
+    for (const theme of ["dark", "light"]) {
+      await expect(page.locator("body")).toHaveAttribute("data-theme", theme);
+      await page.evaluate(() =>
+        Promise.allSettled(document.getAnimations().map((a) => a.finished)),
+      );
+      const results = await new AxeBuilder({ page })
+        .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
+        .analyze();
+      expect(results.violations.map((v) => v.id)).toEqual([]);
+      await page.getByRole("button", { name: "Toggle Theme" }).click();
+    }
+  });
+
+  test("shows app names in the chosen language", async ({ page }) => {
+    await page.getByRole("button", { name: "EN", exact: true }).click();
+    await expect(page.locator(".app-card").filter({ hasText: "Klokken & Timers" })).toBeVisible();
+    await expect(page).toHaveURL(/lang=nl/);
+  });
+});
+
+test.describe("Widget Sandbox", { tag: ["@REQ-SBX-001"] }, () => {
+  test.beforeEach(async ({ page }) => {
+    await page.goto("/?widget=digital-clock");
+  });
+
+  test("should load the sandbox and list widgets", async ({ page }) => {
     const widgetList = page.locator(".widget-list");
     await expect(widgetList).toBeVisible();
     await expect(widgetList.locator(".widget-item")).not.toHaveCount(0);
   });
 
-  test("should open the digital clock when the URL names no widget", async ({ page }) => {
+  test("should open the widget the URL names, in its app", async ({ page }) => {
     await expect(page.locator(".preview-toolbar")).toContainText("Digital clock");
-    await expect(page).toHaveURL(/widget=digital-clock/);
+    await expect(page).toHaveURL(/app=com\.nielsvanbrakel\.widgetbox-clocks&widget=digital-clock/);
+    await expect(page.locator(".current-app")).toContainText("Clocks & Timers");
   });
 
   test("should load a widget in the iframe when selected", async ({ page }) => {

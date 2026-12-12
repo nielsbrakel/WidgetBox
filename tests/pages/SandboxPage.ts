@@ -17,8 +17,12 @@ export class SandboxPage {
     this.iframe = page.frameLocator('iframe[title="Widget Sandbox"]');
   }
 
-  async goto() {
-    await this.page.goto("/");
+  /** The widget goto() opens; it decides which app's widgets the list shows. */
+  protected readonly startWidget: string = "digital-clock";
+
+  /** Opens the editor at a widget; the bare URL shows the app picker instead. */
+  async goto(widget = this.startWidget) {
+    await this.page.goto(`/?widget=${widget}`);
   }
 
   /**

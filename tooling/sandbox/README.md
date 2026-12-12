@@ -1,6 +1,7 @@
 # @homey-widgets/sandbox
 
-Preview every Homey widget of a repository in the browser, without a Homey: a mock Homey SDK,
+Preview every Homey widget of a repository in the browser, without a Homey: an app picker, each
+app's widgets grouped by category, a mock Homey SDK,
 a settings editor built from each `widget.compose.json`, light and dark theme, every language of
 the repository, preview widths, and debug scenarios per widget.
 
@@ -35,4 +36,22 @@ export default {
 ```
 
 `scenarioProblems(scenarios, widgetIds)` from `@homey-widgets/sandbox/scenarios` lists what is
-wrong with a plugin's scenarios, for a unit test next to it.
+wrong with a plugin's scenarios, and `categoryProblems(categories, widgetIds)` from
+`@homey-widgets/sandbox/catalog` with the categories below, for a unit test.
+
+## Categories
+
+An app's `sandbox/categories.json` groups its widgets in the editor's list, in order. A widget no
+category names shows under "Other". It is plain data, so moving widgets between apps is a change
+to these files only.
+
+```json
+[
+  { "id": "now", "label": "Now", "widgets": ["forecast"] },
+  { "id": "maps", "label": { "en": "Maps", "nl": "Kaarten" }, "widgets": ["radar"] }
+]
+```
+
+The app picker shows each app with widgets by the `name`, `description`, `brandColor` and
+`assets/icon.svg` of its manifest. The URL holds the view (`?app=<folder>&widget=<id>&lang=en`),
+so a link opens the same widget; with only one app the picker is skipped.

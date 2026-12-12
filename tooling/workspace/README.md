@@ -23,4 +23,3 @@ Optional, at the repository root. Every key has a default:
 | `languages`       | `["en"]`              | The languages release notes need, and the sandbox switches between |
 | `stripPrefixes`   | `[]`                  | Dropped from an app id's last segment to get its short name        |
 | `bundleBudgetsKb` | `{ "default": 1024 }` | Most KB a built app may ship, per app id or `default`              |
-| `sandbox`         | `{}`                  | `defaultWidget`: the widget the sandbox opens first                |

@@ -9,6 +9,7 @@ import { fileURLToPath } from "node:url";
 import { loadConfig } from "@homey-widgets/workspace";
 import react from "@vitejs/plugin-react";
 import { build, createServer } from "vite";
+import { appCopies, generateApps } from "../scripts/apps.js";
 import { generateRegistry, staticCopies } from "../scripts/registry.js";
 import { widgetSandbox } from "../scripts/vite-plugin.js";
 
@@ -39,7 +40,11 @@ if (command === "dev") {
   await build({ ...viteConfig(true), base: "./", build: { outDir: out, emptyOutDir: true } });
   const appsDir = path.join(root, loadConfig(root).appsDir);
   const registry = generateRegistry(appsDir, { isStatic: true });
-  for (const { from, to } of staticCopies(registry, appsDir, out)) {
+  const copies = [
+    ...staticCopies(registry, appsDir, out),
+    ...appCopies(generateApps(appsDir, { isStatic: true }), appsDir, out),
+  ];
+  for (const { from, to } of copies) {
     if (existsSync(from)) cpSync(from, to, { recursive: true });
   }
   console.log(`Static sandbox with ${registry.length} widgets written to ${out}`);
