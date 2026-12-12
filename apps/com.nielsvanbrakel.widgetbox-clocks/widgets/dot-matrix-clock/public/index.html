@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="stylesheet" href="vendor/widget-kit.css">
+    <link rel="stylesheet" href="style.css">
+  </head>
+
+  <body class="homey-widget-full">
+    <div id="app">
+      <div class="board" id="clock" role="img">
+        <svg id="matrix" aria-hidden="true"></svg>
+        <span class="period" id="period" aria-hidden="true"></span>
+      </div>
+    </div>
+
+    <script src="vendor/widget-kit.js"></script>
+    <script src="dot-matrix-clock.js"></script>
+
+    <script>
+    const {
+      createHeightReporter,
+      createTicker,
+      createTranslator,
+      readClock,
+      readLanguage,
+      spokenTime,
+    } = WidgetKit;
+    const WIDGET_ID = "dot-matrix-clock";
+    const SVG_NS = "http://www.w3.org/2000/svg";
+    // Each dot sits in a 10 x 10 cell of the SVG.
+    const CELL = 10;
+
+    const app = document.getElementById("app");
+    const clock = document.getElementById("clock");
+    const matrixElement = document.getElementById("matrix");
+    const periodElement = document.getElementById("period");
+
+    let settings = {};
+    let config = {};
+    let locale = "en";
+    let labels = {};
+    /** @type {SVGCircleElement[]} */
+    let dots = [];
+    let renderedText = "";
+    let renderedMinute = -1;
+
+    /** A board of dark dots, `columns` wide and seven rows high. */
+    function buildBoard(columns, rows) {
+      dots = [];
+      for (let row = 0; row < rows; row += 1) {
+        for (let column = 0; column < columns; column += 1) {
+          const dot = document.createElementNS(SVG_NS, "circle");
+          dot.setAttribute("cx", String(column * CELL + CELL / 2));
+          dot.setAttribute("cy", String(row * CELL + CELL / 2));
+          dot.setAttribute("r", "4");
+          dots.push(dot);
+        }
+      }
+      matrixElement.setAttribute("viewBox", `0 0 ${columns * CELL} ${rows * CELL}`);
+      matrixElement.dataset.columns = String(columns);
+      matrixElement.style.setProperty("--columns", String(columns));
+      matrixElement.replaceChildren(...dots);
+    }
+
+    function render() {
+      const now = new Date();
+      const reading = readClock(now, config.hour12);
+      const text = DotMatrixClock.timeText(reading, config.hour12, config.showSeconds);
+      if (text !== renderedText) {
+        const { rows, columns } = DotMatrixClock.matrix(text);
+        if (text.length !== renderedText.length) buildBoard(columns, rows.length);
+        rows.flat().forEach((lit, index) => {
+          dots[index].classList.toggle("on", lit);
+        });
+        renderedText = text;
+      }
+
+      // Epoch minute, not minute of the hour: after waking from sleep the hour may differ.
+      if (reading.minuteKey === renderedMinute) return;
+      renderedMinute = reading.minuteKey;
+      periodElement.textContent = config.hour12 ? labels[reading.period] : "";
+      clock.setAttribute("aria-label", spokenTime(now, locale, config.hour12));
+    }
+
+    function applySettings() {
+      config = DotMatrixClock.readConfig(settings);
+      app.className = DotMatrixClock.appClasses(config).join(" ");
+      renderedText = "";
+      renderedMinute = -1;
+      render();
+    }
+
+    window.onHomeyReady = (Homey) => {
+      settings = Homey.getSettings();
+      locale = readLanguage(Homey);
+      document.documentElement.lang = locale;
+      labels = DotMatrixClock.labels(createTranslator(Homey, `widgets.${WIDGET_ID}`));
+
+      const reportHeight = createHeightReporter(Homey);
+      const ticker = createTicker(render, () => config.tickMs);
+
+      applySettings();
+      ticker.start();
+      reportHeight();
+      new ResizeObserver(reportHeight).observe(app);
+
+      Homey.on("settings.set", (key, value) => {
+        settings[key] = value;
+        applySettings();
+        ticker.start();
+        reportHeight();
+      });
+    };
+    </script>
+  </body>
+</html>

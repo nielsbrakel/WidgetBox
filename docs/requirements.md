@@ -49,6 +49,8 @@ test names an id that is not here, and when a test names a Planned one.
 | REQ-CLK-007 | The binary clock lights a column of dots per digit, horizontally or vertically, with optional labels and seconds, and keeps every dot inside a narrow card.  | Active |
 | REQ-CLK-008 | The word clocks (grid and sentence) tell the time in five-minute steps in English or Dutch, in Homey's language unless one is chosen.                        | Active |
 | REQ-CLK-009 | The countdown shows the calendar days, or days, hours and minutes, to a chosen date; it says today on the day and is done after it, or counts up when asked. | Active |
+| REQ-CLK-010 | The ring clock fills a ring for the hours (a day, or 12 hours in 12-hour time), the minutes and optional seconds, with the time in the middle.               | Active |
+| REQ-CLK-011 | The dot matrix clock lights the time in five by seven dots per digit, with optional seconds and a period in 12-hour time.                                    | Active |
 
 ## Timers and stopwatches (TMR)
 

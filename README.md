@@ -10,7 +10,7 @@ The widgets are grouped into five Homey apps by theme, each named Pane and a cat
 
 | App              | ID                                     | Widgets                                                                                                                                                      |
 | ---------------- | -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| **Pane Time**    | `com.nielsvanbrakel.widgetbox-clocks`  | Analog, digital, flip and binary clocks, two word clocks (grid and sentence), stopwatch, timer, countdown                                                    |
+| **Pane Time**    | `com.nielsvanbrakel.widgetbox-clocks`  | Analog, digital, flip, binary, ring and dot matrix clocks, two word clocks (grid and sentence), stopwatch, timer, countdown                                  |
 | **Pane Weather** | `com.nielsvanbrakel.widgetbox-weather` | 2-hour rain graph, rain radar, 5-day radar, weather forecast and weather station (Buienradar data, Netherlands and Belgium), interactive weather map (Windy) |
 | **Pane Frame**   | `com.nielsvanbrakel.widgetbox-layout`  | Header, separator, spacer                                                                                                                                    |
 | **Pane Media**   | `com.nielsvanbrakel.widgetbox-video`   | Video player for YouTube videos, livestreams and playlists                                                                                                   |

@@ -27,6 +27,8 @@
       "flip clock",
       "word clock",
       "binary clock",
+      "ring clock",
+      "dot matrix clock",
       "stopwatch",
       "timer",
       "countdown",
@@ -42,6 +44,8 @@
       "flipklok",
       "woordklok",
       "binaire klok",
+      "ringklok",
+      "puntmatrixklok",
       "stopwatch",
       "timer",
       "aftellen",
@@ -981,6 +985,178 @@
       ],
       "id": "digital-clock"
     },
+    "dot-matrix-clock": {
+      "name": {
+        "en": "Dot matrix clock",
+        "nl": "Puntmatrixklok"
+      },
+      "description": {
+        "en": "The time in glowing dots, like a departure board.",
+        "nl": "De tijd in gloeiende puntjes, zoals een vertrekbord."
+      },
+      "transparent": false,
+      "settings": [
+        {
+          "id": "clockFormat",
+          "type": "dropdown",
+          "label": {
+            "en": "Time format",
+            "nl": "Tijdnotatie"
+          },
+          "value": "24",
+          "values": [
+            {
+              "id": "24",
+              "label": {
+                "en": "24-hour",
+                "nl": "24-uurs"
+              }
+            },
+            {
+              "id": "12",
+              "label": {
+                "en": "12-hour (AM/PM)",
+                "nl": "12-uurs (AM/PM)"
+              }
+            }
+          ]
+        },
+        {
+          "id": "showSeconds",
+          "type": "checkbox",
+          "label": {
+            "en": "Show seconds",
+            "nl": "Seconden tonen"
+          },
+          "value": false
+        },
+        {
+          "id": "size",
+          "type": "dropdown",
+          "label": {
+            "en": "Size",
+            "nl": "Grootte"
+          },
+          "value": "medium",
+          "values": [
+            {
+              "id": "xsmall",
+              "label": {
+                "en": "Extra small",
+                "nl": "Extra klein"
+              }
+            },
+            {
+              "id": "small",
+              "label": {
+                "en": "Small",
+                "nl": "Klein"
+              }
+            },
+            {
+              "id": "medium",
+              "label": {
+                "en": "Medium",
+                "nl": "Gemiddeld"
+              }
+            },
+            {
+              "id": "large",
+              "label": {
+                "en": "Large",
+                "nl": "Groot"
+              }
+            },
+            {
+              "id": "xlarge",
+              "label": {
+                "en": "Extra large",
+                "nl": "Extra groot"
+              }
+            }
+          ]
+        },
+        {
+          "id": "color",
+          "type": "dropdown",
+          "label": {
+            "en": "Color",
+            "nl": "Kleur"
+          },
+          "value": "orange",
+          "values": [
+            {
+              "id": "default",
+              "label": {
+                "en": "Match theme",
+                "nl": "Volgt thema"
+              }
+            },
+            {
+              "id": "blue",
+              "label": {
+                "en": "Blue",
+                "nl": "Blauw"
+              }
+            },
+            {
+              "id": "green",
+              "label": {
+                "en": "Green",
+                "nl": "Groen"
+              }
+            },
+            {
+              "id": "orange",
+              "label": {
+                "en": "Orange",
+                "nl": "Oranje"
+              }
+            },
+            {
+              "id": "red",
+              "label": {
+                "en": "Red",
+                "nl": "Rood"
+              }
+            }
+          ]
+        },
+        {
+          "id": "horizontalAlignment",
+          "type": "dropdown",
+          "label": {
+            "en": "Horizontal alignment",
+            "nl": "Horizontale uitlijning"
+          },
+          "value": "center",
+          "values": [
+            {
+              "id": "left",
+              "label": {
+                "en": "Left",
+                "nl": "Links"
+              }
+            },
+            {
+              "id": "center",
+              "label": {
+                "en": "Center",
+                "nl": "Midden"
+              }
+            },
+            {
+              "id": "right",
+              "label": {
+                "en": "Right",
+                "nl": "Rechts"
+              }
+            }
+          ]
+        }
+      ],
+      "id": "dot-matrix-clock"
+    },
     "flip-clock": {
       "name": {
         "en": "Flip clock",
@@ -1161,6 +1337,185 @@
         }
       ],
       "id": "flip-clock"
+    },
+    "ring-clock": {
+      "name": {
+        "en": "Ring clock",
+        "nl": "Ringklok"
+      },
+      "description": {
+        "en": "Rings that fill up with the hours, minutes and seconds.",
+        "nl": "Ringen die vollopen met de uren, minuten en seconden."
+      },
+      "transparent": false,
+      "settings": [
+        {
+          "id": "clockFormat",
+          "type": "dropdown",
+          "label": {
+            "en": "Time format",
+            "nl": "Tijdnotatie"
+          },
+          "value": "24",
+          "values": [
+            {
+              "id": "24",
+              "label": {
+                "en": "24-hour",
+                "nl": "24-uurs"
+              }
+            },
+            {
+              "id": "12",
+              "label": {
+                "en": "12-hour (AM/PM)",
+                "nl": "12-uurs (AM/PM)"
+              }
+            }
+          ]
+        },
+        {
+          "id": "showSeconds",
+          "type": "checkbox",
+          "label": {
+            "en": "Show seconds",
+            "nl": "Seconden tonen"
+          },
+          "value": true
+        },
+        {
+          "id": "size",
+          "type": "dropdown",
+          "label": {
+            "en": "Size",
+            "nl": "Grootte"
+          },
+          "value": "medium",
+          "values": [
+            {
+              "id": "xsmall",
+              "label": {
+                "en": "Extra small",
+                "nl": "Extra klein"
+              }
+            },
+            {
+              "id": "small",
+              "label": {
+                "en": "Small",
+                "nl": "Klein"
+              }
+            },
+            {
+              "id": "medium",
+              "label": {
+                "en": "Medium",
+                "nl": "Gemiddeld"
+              }
+            },
+            {
+              "id": "large",
+              "label": {
+                "en": "Large",
+                "nl": "Groot"
+              }
+            },
+            {
+              "id": "xlarge",
+              "label": {
+                "en": "Extra large",
+                "nl": "Extra groot"
+              }
+            }
+          ]
+        },
+        {
+          "id": "ringColor",
+          "type": "dropdown",
+          "label": {
+            "en": "Ring colors",
+            "nl": "Ringkleuren"
+          },
+          "value": "colorful",
+          "values": [
+            {
+              "id": "colorful",
+              "label": {
+                "en": "Colorful",
+                "nl": "Kleurrijk"
+              }
+            },
+            {
+              "id": "default",
+              "label": {
+                "en": "Match theme",
+                "nl": "Volgt thema"
+              }
+            },
+            {
+              "id": "blue",
+              "label": {
+                "en": "Blue",
+                "nl": "Blauw"
+              }
+            },
+            {
+              "id": "green",
+              "label": {
+                "en": "Green",
+                "nl": "Groen"
+              }
+            },
+            {
+              "id": "orange",
+              "label": {
+                "en": "Orange",
+                "nl": "Oranje"
+              }
+            },
+            {
+              "id": "red",
+              "label": {
+                "en": "Red",
+                "nl": "Rood"
+              }
+            }
+          ]
+        },
+        {
+          "id": "horizontalAlignment",
+          "type": "dropdown",
+          "label": {
+            "en": "Horizontal alignment",
+            "nl": "Horizontale uitlijning"
+          },
+          "value": "center",
+          "values": [
+            {
+              "id": "left",
+              "label": {
+                "en": "Left",
+                "nl": "Links"
+              }
+            },
+            {
+              "id": "center",
+              "label": {
+                "en": "Center",
+                "nl": "Midden"
+              }
+            },
+            {
+              "id": "right",
+              "label": {
+                "en": "Right",
+                "nl": "Rechts"
+              }
+            }
+          ]
+        }
+      ],
+      "id": "ring-clock"
     },
     "stopwatch": {
       "name": {

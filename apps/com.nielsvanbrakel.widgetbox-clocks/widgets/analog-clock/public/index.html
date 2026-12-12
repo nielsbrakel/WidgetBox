@@ -14,8 +14,8 @@
         <circle class="face" cx="50" cy="50" r="48" />
         <g id="markers"></g>
         <g id="date-group" hidden>
-          <rect class="date-box" x="66" y="45" width="18" height="10" rx="2" />
-          <text class="date-text" id="date-text" x="75" y="50.5"></text>
+          <rect class="date-box" x="41" y="62" width="18" height="10" rx="2" />
+          <text class="date-text" id="date-text" x="50" y="67.5"></text>
         </g>
         <line id="hour-hand" class="hand hour" x1="50" y1="54" x2="50" y2="26" />
         <line id="minute-hand" class="hand minute" x1="50" y1="56" x2="50" y2="12" />
@@ -88,9 +88,7 @@
     function applySettings() {
       config = AnalogClock.readConfig(settings);
       app.className = AnalogClock.appClasses(config).join(" ");
-      markers.replaceChildren(
-        ...AnalogClock.dialMarks(config.style, config.showDate).map(createMark),
-      );
+      markers.replaceChildren(...AnalogClock.dialMarks(config.style).map(createMark));
       dateGroup.toggleAttribute("hidden", !config.showDate);
       secondHand.toggleAttribute("hidden", !config.showSeconds);
       secondTip.toggleAttribute("hidden", !config.showSecondTip);

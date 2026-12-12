@@ -2,7 +2,7 @@
   box-sizing: border-box;
   padding: var(--homey-su-3) var(--homey-su-4);
   --accent: var(--homey-text-color);
-  --unit: 10px;
+  --unit: calc(14 * var(--px));
   --fit: 1;
   --dot: 1.2em;
   --dot-gap: 0.5em;
@@ -20,19 +20,19 @@
 }
 
 .size-xsmall {
-  --unit: 6px;
+  --unit: calc(8 * var(--px));
 }
 
 .size-small {
-  --unit: 8px;
+  --unit: calc(11 * var(--px));
 }
 
 .size-large {
-  --unit: 14px;
+  --unit: calc(18 * var(--px));
 }
 
 .size-xlarge {
-  --unit: 18px;
+  --unit: calc(22 * var(--px));
 }
 
 .binary-clock {
@@ -77,10 +77,15 @@
   height: var(--dot);
   border-radius: 50%;
   background-color: currentColor;
-  opacity: 0.15;
+  /* Off: light cards need more ink than dark ones to show the same faint shape. */
+  opacity: 0.2;
   transition:
     background-color 0.2s ease,
     opacity 0.2s ease;
+}
+
+.homey-dark-mode .dot {
+  opacity: 0.15;
 }
 
 .dot.active {

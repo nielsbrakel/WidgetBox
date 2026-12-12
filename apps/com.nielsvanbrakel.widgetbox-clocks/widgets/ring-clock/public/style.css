@@ -1,0 +1,90 @@
+:where(#app) {
+  box-sizing: border-box;
+  padding: var(--homey-su-3) var(--homey-su-4);
+  --max-size: calc(140 * var(--px));
+  display: flex;
+  justify-content: center;
+}
+
+.align-left {
+  justify-content: flex-start;
+}
+
+.align-right {
+  justify-content: flex-end;
+}
+
+.size-xsmall {
+  --max-size: calc(72 * var(--px));
+}
+
+.size-small {
+  --max-size: calc(104 * var(--px));
+}
+
+.size-large {
+  --max-size: calc(200 * var(--px));
+}
+
+.size-xlarge {
+  --max-size: calc(260 * var(--px));
+}
+
+/* Colorful: each ring its own Homey color; any other color setting paints all three. */
+.color-colorful [data-unit="hours"] {
+  --ring: var(--homey-color-blue);
+}
+
+.color-colorful [data-unit="minutes"] {
+  --ring: var(--homey-color-green);
+}
+
+.color-colorful [data-unit="seconds"] {
+  --ring: var(--homey-color-orange);
+}
+
+svg {
+  display: block;
+  width: min(var(--max-size), 100%);
+  height: auto;
+  aspect-ratio: 1;
+}
+
+#rings {
+  transform: rotate(-90deg);
+  transform-origin: 50px 50px;
+}
+
+.track,
+.ring {
+  fill: none;
+  stroke-width: 7;
+}
+
+.track {
+  stroke: currentColor;
+  opacity: 0.12;
+}
+
+.ring {
+  --ring: var(--accent);
+  stroke: var(--ring);
+  stroke-linecap: round;
+}
+
+.time {
+  fill: currentColor;
+  font-size: 12.5px;
+  font-weight: 600;
+  text-anchor: middle;
+  dominant-baseline: central;
+  font-variant-numeric: tabular-nums;
+}
+
+.period {
+  fill: var(--text-light);
+  font-size: 7px;
+  font-weight: 600;
+  text-anchor: middle;
+  dominant-baseline: central;
+}

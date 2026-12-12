@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="stylesheet" href="vendor/widget-kit.css">
+    <link rel="stylesheet" href="style.css">
+  </head>
+
+  <body class="homey-widget-full">
+    <div id="app">
+      <svg viewBox="0 0 100 100" id="clock" role="img" aria-label="Clock">
+        <g id="rings"></g>
+        <text class="time" id="time" x="50" y="50"></text>
+        <text class="period" id="period" x="50" y="62"></text>
+      </svg>
+    </div>
+
+    <script src="vendor/widget-kit.js"></script>
+    <script src="ring-clock.js"></script>
+
+    <script>
+    const {
+      createHeightReporter,
+      createTicker,
+      createTranslator,
+      readClock,
+      readLanguage,
+      spokenTime,
+    } = WidgetKit;
+    const WIDGET_ID = "ring-clock";
+    const SVG_NS = "http://www.w3.org/2000/svg";
+
+    const app = document.getElementById("app");
+    const clock = document.getElementById("clock");
+    const ringGroup = document.getElementById("rings");
+    const timeElement = document.getElementById("time");
+    const periodElement = document.getElementById("period");
+
+    let settings = {};
+    let config = {};
+    let locale = "en";
+    let labels = {};
+    let rings = [];
+    let renderedMinute = -1;
+
+    function circle(radius, className) {
+      const element = document.createElementNS(SVG_NS, "circle");
+      element.setAttribute("cx", "50");
+      element.setAttribute("cy", "50");
+      element.setAttribute("r", String(radius));
+      element.setAttribute("class", className);
+      return element;
+    }
+
+    /** A track and its fill per ring; the fill starts at 12 o'clock (the group is turned). */
+    function buildRings() {
+      rings = RingClock.rings(config.showSeconds).map(({ unit, radius }) => {
+        const fill = circle(radius, "ring");
+        fill.dataset.unit = unit;
+        fill.setAttribute("stroke-dasharray", (2 * Math.PI * radius).toFixed(2));
+        return { unit, radius, fill, track: circle(radius, "track") };
+      });
+      ringGroup.replaceChildren(...rings.flatMap(({ track, fill }) => [track, fill]));
+      renderedMinute = -1;
+    }
+
+    function render() {
+      const now = new Date();
+      const reading = readClock(now, config.hour12);
+      const fractions = RingClock.fractions(reading, config.hour12);
+      for (const { unit, radius, fill } of rings) {
+        fill.setAttribute("stroke-dashoffset", RingClock.dashOffset(fractions[unit], radius));
+      }
+
+      // Epoch minute, not minute of the hour: after waking from sleep the hour may differ.
+      if (reading.minuteKey === renderedMinute) return;
+      renderedMinute = reading.minuteKey;
+      timeElement.textContent = RingClock.timeText(reading, config.hour12);
+      periodElement.textContent = config.hour12 ? labels[reading.period] : "";
+      clock.setAttribute("aria-label", spokenTime(now, locale, config.hour12));
+    }
+
+    function applySettings() {
+      config = RingClock.readConfig(settings);
+      app.className = RingClock.appClasses(config).join(" ");
+      buildRings();
+      render();
+    }
+
+    window.onHomeyReady = (Homey) => {
+      settings = Homey.getSettings();
+      locale = readLanguage(Homey);
+      document.documentElement.lang = locale;
+      labels = RingClock.labels(createTranslator(Homey, `widgets.${WIDGET_ID}`));
+
+      const reportHeight = createHeightReporter(Homey);
+      const ticker = createTicker(render, () => config.tickMs);
+
+      applySettings();
+      ticker.start();
+      reportHeight();
+      new ResizeObserver(reportHeight).observe(app);
+
+      Homey.on("settings.set", (key, value) => {
+        settings[key] = value;
+        applySettings();
+        ticker.start();
+        reportHeight();
+      });
+    };
+    </script>
+  </body>
+</html>

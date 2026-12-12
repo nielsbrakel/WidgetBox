@@ -2,8 +2,8 @@
   box-sizing: border-box;
   padding: var(--homey-su-3) var(--homey-su-4);
   --accent: var(--homey-text-color);
-  --time-size: 42px;
-  --date-size: 16px;
+  --time-size: calc(42 * var(--px));
+  --date-size: calc(16 * var(--px));
   --time-weight: normal;
   --fit: 1;
   display: flex;
@@ -23,23 +23,23 @@
 }
 
 .size-xsmall {
-  --time-size: 20px;
-  --date-size: 12px;
+  --time-size: calc(20 * var(--px));
+  --date-size: calc(12 * var(--px));
 }
 
 .size-small {
-  --time-size: 28px;
-  --date-size: 14px;
+  --time-size: calc(28 * var(--px));
+  --date-size: calc(14 * var(--px));
 }
 
 .size-large {
-  --time-size: 56px;
-  --date-size: 20px;
+  --time-size: calc(56 * var(--px));
+  --date-size: calc(20 * var(--px));
 }
 
 .size-xlarge {
-  --time-size: 72px;
-  --date-size: 24px;
+  --time-size: calc(72 * var(--px));
+  --date-size: calc(24 * var(--px));
 }
 
 .weight-thin {

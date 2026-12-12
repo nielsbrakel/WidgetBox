@@ -13,7 +13,7 @@ test.describe("Sandbox app picker", { tag: ["@REQ-SBX-001", "@REQ-SBX-009"] }, (
     const cards = page.locator(".app-card");
     await expect(cards).toHaveCount(5);
     const clocks = cards.filter({ hasText: "Pane Time" });
-    await expect(clocks).toContainText("9 widgets");
+    await expect(clocks).toContainText("11 widgets");
     await expect(clocks.locator(".category-chip")).toHaveText([
       "Clocks",
       "Word clocks",
@@ -35,7 +35,7 @@ test.describe("Sandbox app picker", { tag: ["@REQ-SBX-001", "@REQ-SBX-009"] }, (
       page.getByRole("region", { name: "Timers and countdowns" }).locator(".widget-name"),
     ).toHaveText(["Timer", "Stopwatch", "Countdown"]);
     // Only the open app's widgets are listed.
-    await expect(page.locator(".widget-item")).toHaveCount(9);
+    await expect(page.locator(".widget-item")).toHaveCount(11);
 
     await page.getByRole("button", { name: "All apps" }).click();
     await expect(page.locator(".app-card")).toHaveCount(5);

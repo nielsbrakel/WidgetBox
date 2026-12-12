@@ -20,6 +20,11 @@ body {
   --text-light: color-mix(in srgb, var(--homey-text-color) 75%, transparent);
   /* The accent a color setting picks; "default" follows the text color. */
   --accent: var(--homey-text-color);
+  /* A pixel that grows with the widget: 1px on a 360px wide widget (a phone column), from 0.8px
+     to 1.6px. The page is the widget's own frame, so 100vw is the widget's width. Size text and
+     drawings as calc(42 * var(--px)) so a setting such as "Medium" fills narrow and wide cards
+     alike. */
+  --px: clamp(0.8px, calc(100vw / 360), 1.6px);
   color: var(--homey-text-color);
   font-family: var(--homey-font-family, system-ui, sans-serif);
   -webkit-tap-highlight-color: transparent;

@@ -2,7 +2,7 @@
   box-sizing: border-box;
   padding: var(--homey-su-3) var(--homey-su-4);
   --accent: var(--homey-text-color);
-  --font-size: 24px;
+  --font-size: calc(24 * var(--px));
   --font-weight: normal;
   text-align: center;
 }
@@ -16,19 +16,19 @@
 }
 
 .size-xsmall {
-  --font-size: 14px;
+  --font-size: calc(14 * var(--px));
 }
 
 .size-small {
-  --font-size: 18px;
+  --font-size: calc(18 * var(--px));
 }
 
 .size-large {
-  --font-size: 32px;
+  --font-size: calc(32 * var(--px));
 }
 
 .size-xlarge {
-  --font-size: 42px;
+  --font-size: calc(42 * var(--px));
 }
 
 .weight-thin {
