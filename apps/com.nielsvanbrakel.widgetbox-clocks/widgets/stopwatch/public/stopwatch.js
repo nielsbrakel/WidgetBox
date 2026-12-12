@@ -11,7 +11,7 @@
   if (typeof module === "object" && module.exports) {
     module.exports = factory(require("./vendor/widget-kit.js"));
   } else root.Stopwatch = factory(root.WidgetKit);
-})(globalThis, (/** @type {typeof import("./vendor/widget-kit.js")} */ { pad }) => {
+})(globalThis, (/** @type {typeof import("./vendor/widget-kit.js")} */ { pad, readItemCounts }) => {
   const MAX_LAPS = 99;
   const VISIBLE_LAPS = 3;
   const HUNDREDTHS_TICK_MS = 50;
@@ -24,27 +24,13 @@
    * @typedef {{ now: number, config: Config, createId: () => string }} Context
    */
 
-  /**
-   * A whole number from min to max. A number, or text that holds one, is rounded and clamped;
-   * anything else (null, undefined, empty text, true, an object) gives the fallback.
-   */
-  const clampInt = (value, min, max, fallback) => {
-    const number =
-      typeof value === "number" || (typeof value === "string" && value.trim() !== "")
-        ? Number(value)
-        : Number.NaN;
-    return Math.min(max, Math.max(min, Number.isFinite(number) ? Math.round(number) : fallback));
-  };
-
   // --- Settings ---
 
   /** Normalises the widget settings; anything missing or invalid falls back to the default. */
   const readConfig = (settings) => ({
     showMilliseconds: settings.showMilliseconds !== false,
     showLaps: settings.showLaps === true,
-    allowAdding: settings.allowAddingStopwatches !== false,
-    initialCount: clampInt(settings.initialStopwatches, 1, 10, 1),
-    maxCount: clampInt(settings.maxStopwatches, 1, 10, 3),
+    ...readItemCounts(settings.initialStopwatches, settings.maxStopwatches),
   });
 
   /** @returns {StopwatchState} */

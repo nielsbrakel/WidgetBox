@@ -1,12 +1,6 @@
 body {
-  --text: var(--homey-text-color, #333);
-  --line: var(--homey-line-color, rgba(0, 0, 0, 0.1));
-  margin: 0;
-  overflow: hidden;
-  background: transparent;
-  color: var(--text);
-  font-family: var(--homey-font-family, system-ui, sans-serif);
-  -webkit-tap-highlight-color: transparent;
+  --text: var(--homey-text-color);
+  --line: var(--homey-line-color);
 }
 
 .widget {
@@ -22,8 +16,9 @@ body {
   align-items: center;
   gap: 6px;
   min-width: 0;
-  font-size: 12px;
-  opacity: 0.7;
+  font-size: var(--homey-font-size-small);
+  line-height: var(--homey-line-height-small);
+  color: var(--text-light);
 }
 
 .name {
@@ -41,9 +36,8 @@ body {
 
 .temperature {
   font-size: 44px;
-  font-weight: 300;
+  font-weight: var(--homey-font-weight-bold);
   line-height: 1;
-  letter-spacing: -1px;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
@@ -55,8 +49,9 @@ body {
 }
 
 .feels {
-  font-size: 12px;
-  opacity: 0.7;
+  font-size: var(--homey-font-size-small);
+  line-height: var(--homey-line-height-small);
+  color: var(--text-light);
 }
 
 .details {
@@ -71,8 +66,9 @@ body {
 
 .value {
   display: block;
-  font-size: var(--homey-font-size-small, 14px);
-  font-weight: var(--homey-font-weight-medium, 500);
+  font-size: var(--homey-font-size-default);
+  line-height: var(--homey-line-height-default);
+  font-weight: var(--homey-font-weight-medium);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -81,8 +77,9 @@ body {
 
 .label {
   display: block;
-  font-size: 11px;
-  opacity: 0.7;
+  font-size: var(--homey-font-size-small);
+  line-height: var(--homey-line-height-small);
+  color: var(--text-light);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -95,11 +92,12 @@ body {
   gap: 8px;
   padding-top: 6px;
   border-top: 1px solid var(--line);
-  font-size: 11px;
+  font-size: var(--homey-font-size-small);
+  line-height: var(--homey-line-height-small);
 }
 
 .status {
-  opacity: 0.7;
+  color: var(--text-light);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -111,9 +109,8 @@ body {
   padding: 0;
   border: 0;
   background: none;
-  color: inherit;
   font: inherit;
-  opacity: 0.7;
+  color: var(--text-light);
   cursor: pointer;
 }
 
@@ -124,8 +121,8 @@ body {
 }
 
 .message {
-  font-size: var(--homey-font-size-small, 14px);
-  opacity: 0.8;
+  font-size: var(--homey-font-size-small);
+  color: var(--text-light);
 }
 
 .align-center {

@@ -16,7 +16,7 @@
   const CHOICES = {
     display: ["days", "detailed"],
     size: ["medium", "xsmall", "small", "large", "xlarge"],
-    color: ["default", "blue", "green", "orange", "red", "purple"],
+    color: ["default", "blue", "green", "orange", "red"],
     align: ["center", "left", "right"],
   };
 

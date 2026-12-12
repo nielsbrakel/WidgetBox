@@ -2,7 +2,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { beforeEach, describe, expect, it } from "vitest";
-import { HEADER, KIT_FILE, main, syncKit } from "./sync.mjs";
+import { HEADER, KIT_FILE, KIT_STYLE_FILE, main, syncKit } from "./sync.mjs";
 
 let root;
 let opts;
@@ -13,11 +13,14 @@ const write = (file, text) => {
 };
 const read = (file) => readFileSync(path.join(root, file), "utf8");
 const USES_KIT = '<script src="vendor/widget-kit.js"></script>';
+const STYLE = "body { color: red; }\n";
+const USES_STYLE = '<link rel="stylesheet" href="vendor/widget-kit.css">';
 
 beforeEach(() => {
   root = mkdtempSync(path.join(tmpdir(), "sync-kit-"));
-  opts = { source: path.join(root, "kit.js") };
+  opts = { source: path.join(root, "kit.js"), styleSource: path.join(root, "kit.css") };
   write("kit.js", SOURCE);
+  write("kit.css", STYLE);
   write("apps/com.a/app.json", "{}");
   write("apps/com.b/app.json", "{}");
   write("apps/com.a/widgets/clock/public/index.html", `<body>${USES_KIT}</body>`);
@@ -96,6 +99,39 @@ describe("REQ-PLAT-014 syncKit", () => {
       status: "written",
     });
     expect(read("apps/com.a/widgets/clock/public/vendor/widget-kit.js")).toBe(HEADER + SOURCE);
+  });
+});
+
+describe("REQ-PLAT-014 syncKit for the kit stylesheet", () => {
+  it("copies the stylesheet into every widget that links it, next to the script", () => {
+    write("apps/com.a/widgets/clock/public/index.html", `<head>${USES_STYLE}</head>${USES_KIT}`);
+    write("apps/com.a/widgets/plain/public/index.html", `<head>${USES_STYLE}</head>`);
+    expect(syncKit(root, opts).map((r) => [r.file, r.status])).toEqual([
+      ["apps/com.a/widgets/clock/public/vendor/widget-kit.js", "written"],
+      ["apps/com.a/widgets/clock/public/vendor/widget-kit.css", "written"],
+      ["apps/com.a/widgets/plain/public/vendor/widget-kit.css", "written"],
+      ["apps/com.b/widgets/timer/public/vendor/widget-kit.js", "written"],
+    ]);
+    expect(read("apps/com.a/widgets/plain/public/vendor/widget-kit.css")).toBe(HEADER + STYLE);
+  });
+
+  it("reports a stale stylesheet in check mode and removes one no page links", () => {
+    write("apps/com.a/widgets/plain/public/index.html", `<head>${USES_STYLE}</head>`);
+    syncKit(root, opts);
+    write("apps/com.a/widgets/plain/public/vendor/widget-kit.css", "edited by hand");
+    expect(syncKit(root, { ...opts, check: true })).toContainEqual({
+      file: "apps/com.a/widgets/plain/public/vendor/widget-kit.css",
+      status: "stale",
+    });
+    write("apps/com.a/widgets/plain/public/index.html", "<body></body>");
+    expect(syncKit(root, opts)).toContainEqual({
+      file: "apps/com.a/widgets/plain/public/vendor/widget-kit.css",
+      status: "removed",
+    });
+  });
+
+  it("copies the package's own stylesheet by default", () => {
+    expect(KIT_STYLE_FILE.endsWith(path.join("kit", "src", "widget-kit.css"))).toBe(true);
   });
 });
 

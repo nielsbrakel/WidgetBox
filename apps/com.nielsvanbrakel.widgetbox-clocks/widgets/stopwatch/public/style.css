@@ -1,44 +1,21 @@
 /* Defined on body: Homey sets its theme variables on body, so they resolve per theme there. */
 body {
-  --accent: var(--homey-color-blue-700, #0066ad);
-  --on-accent: var(--homey-color-white, #fff);
-  --surface: var(--homey-color-mono-050, #f2f2f2);
-  --text: var(--homey-text-color, #333);
-  /* 75% of the text colour keeps muted text at 4.5:1 or more on light and dark cards. */
-  --text-light: color-mix(in srgb, var(--text) 75%, transparent);
-  --success: var(--homey-text-color-success, var(--homey-color-green-600, #20a36c));
-  --danger: var(--homey-text-color-danger, var(--homey-color-red-600, #d93229));
-  --line: var(--homey-line-light, 1px solid rgba(0, 0, 0, 0.05));
+  --accent: var(--homey-color-blue-700);
+  --on-accent: var(--homey-color-white);
+  --surface: var(--homey-color-mono-050);
+  --text: var(--homey-text-color);
+  --success: var(--homey-text-color-success);
+  --danger: var(--homey-text-color-danger);
+  --line: var(--homey-line-light);
 }
 
 .homey-dark-mode {
   --surface: rgba(255, 255, 255, 0.08);
 }
 
-html,
-body {
-  margin: 0;
-  padding: 0;
-  overflow: hidden;
-  background: transparent;
-}
-
-body {
-  font-family: var(
-    --homey-font-family,
-    -apple-system,
-    BlinkMacSystemFont,
-    "Segoe UI",
-    Roboto,
-    sans-serif
-  );
-  color: var(--text);
-  -webkit-tap-highlight-color: transparent;
-}
-
 .item {
   position: relative;
-  padding: var(--homey-su-3, 12px) var(--homey-su-4, 16px);
+  padding: var(--homey-su-3) var(--homey-su-4);
   border-bottom: var(--line);
 }
 
@@ -67,7 +44,7 @@ body {
   position: relative;
   display: flex;
   align-items: center;
-  gap: var(--homey-su-3, 12px);
+  gap: var(--homey-su-3);
 }
 
 .time {
@@ -88,13 +65,13 @@ body {
 .actions {
   display: flex;
   align-items: center;
-  gap: var(--homey-su-2, 8px);
+  gap: var(--homey-su-2);
   flex-shrink: 0;
 }
 
 .narrow .row {
   flex-direction: column;
-  gap: var(--homey-su-2, 8px);
+  gap: var(--homey-su-2);
 }
 
 .narrow .time {
@@ -157,22 +134,22 @@ button:focus-visible {
 
 .laps {
   list-style: none;
-  margin: var(--homey-su-2, 8px) 0 0;
+  margin: var(--homey-su-2) 0 0;
   padding: 0;
-  font-size: var(--homey-font-size-small, 14px);
+  font-size: var(--homey-font-size-small);
   font-variant-numeric: tabular-nums;
 }
 
 .lap {
   display: flex;
-  gap: var(--homey-su-2, 8px);
+  gap: var(--homey-su-2);
   padding: 2px 0;
   color: var(--text-light);
 }
 
 .lap-number {
   flex: 1;
-  font-weight: var(--homey-font-weight-medium, 500);
+  font-weight: var(--homey-font-weight-medium);
 }
 
 .lap-split {
@@ -195,19 +172,19 @@ button:focus-visible {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: var(--homey-su-1, 4px);
+  gap: var(--homey-su-1);
   min-height: 44px;
-  margin: var(--homey-su-2, 8px) auto;
-  padding: 0 var(--homey-su-4, 16px);
+  margin: var(--homey-su-2) auto;
+  padding: 0 var(--homey-su-4);
   border-radius: 22px;
   background: transparent;
   color: var(--accent);
-  font-weight: var(--homey-font-weight-bold, 700);
-  font-size: var(--homey-font-size-small, 14px);
+  font-weight: var(--homey-font-weight-bold);
+  font-size: var(--homey-font-size-small);
 }
 
 .homey-dark-mode .add {
-  color: var(--homey-color-blue-400, #1a9eff);
+  color: var(--homey-color-blue-400);
 }
 
 @keyframes fade-in {

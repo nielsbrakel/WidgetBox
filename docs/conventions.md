@@ -68,25 +68,33 @@ Colors, fonts and spacing come from Homey's `var(--homey-*)` variables, with `--
 for text. Homey marks dark mode with the `homey-dark-mode` class on `body`; use it when a variable
 is not enough, never `prefers-color-scheme`. Don't draw a second card inside Homey's card.
 
-The accent colors are Homey's palette with a fallback, the same in every widget:
+The color setting offers Homey's own colors only: `default` (the text color), `blue`, `green`,
+`orange` and `red`; Homey has no purple, so neither do we. In CSS, link the kit stylesheet
+(`vendor/widget-kit.css`) and put the `color-<value>` class on the element: it sets `--accent`.
+Where a widget sets the color from script (header, separator, rain graph), it maps the same values:
 
 ```js
 const COLORS = new Map([
   ["default", ""], // inherits --homey-text-color
-  ["blue", "var(--homey-color-blue-500, #0099ff)"],
-  ["green", "var(--homey-color-green-500, #26c281)"],
-  ["orange", "var(--homey-color-orange-500, #ff9500)"],
-  ["red", "var(--homey-color-red-500, #ff3b30)"],
-  ["purple", "var(--homey-color-purple-500, #a855f7)"],
+  ["blue", "var(--homey-color-blue)"],
+  ["green", "var(--homey-color-green)"],
+  ["orange", "var(--homey-color-orange)"],
+  ["red", "var(--homey-color-red)"],
 ]);
 ```
 
-The fallbacks are the values of the sandbox's Homey palette (`tooling/sandbox/src/lib/homeyStyles.js`),
-so a widget looks the same in the sandbox and on a Homey; a new fallback is taken from there.
-Homey has no purple variable, so purple always uses its fallback. For a line or a border,
-`default` is a mono step such as `var(--homey-color-mono-300, #b3b3b3)`, which flips with the
-theme. Look a setting value up among the listed options only (a `Map` or `Object.hasOwn`), so a
-value named like an object property falls back to the default.
+Secondary text uses the kit's `--text-light`, not `opacity` and not `--homey-text-color-light`
+(about 3:1 on white, below WCAG AA).
+
+Use only the variables Athom documents (REQ-PLAT-018): the sandbox's Homey styles
+(`tooling/sandbox/src/lib/homeyStyles.js`) define exactly those, with Athom's published palette
+and grey scale, and `tests/repo/homey-variables.test.js` fails on any other name. Write them
+without a fallback: Homey always defines them, and a fallback hides a typo. Homey's palette has
+blue, green and red from `050` to `900`, orange only as `500`. For a line or a
+border, `default` is a mono step such as `var(--homey-color-mono-300)`, which flips with the
+theme. Text uses Homey's sizes (`--homey-font-size-small`, 14 px, is the smallest) with the
+matching line height. Look a setting value up among the listed options only (a `Map` or
+`Object.hasOwn`), so a value named like an object property falls back to the default.
 
 ## Settings
 

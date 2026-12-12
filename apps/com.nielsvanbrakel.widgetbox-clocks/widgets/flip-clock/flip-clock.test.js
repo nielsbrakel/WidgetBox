@@ -122,14 +122,3 @@ describe("animates", () => {
     expect(FlipClock.animates({ reducedMotion: false, hidden: true })).toBe(false);
   });
 });
-
-describe("fitScale", () => {
-  it.each([
-    [200, 300, 1],
-    [300, 300, 1],
-    [400, 300, 0.75],
-    [900, 300, 1 / 3],
-  ])("scales a clock %i px wide into %i px by %d, never up", (natural, available, scale) => {
-    expect(FlipClock.fitScale(natural, available)).toBeCloseTo(scale, 10);
-  });
-});

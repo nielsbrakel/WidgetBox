@@ -10,14 +10,13 @@
 })(globalThis, () => {
   const STYLES = ["solid", "dashed", "dotted"];
   // A Map, so a setting named like an object property ("constructor") is not a color.
-  const GREY = "var(--homey-color-mono-300, #b3b3b3)";
+  const GREY = "var(--homey-color-mono-300)";
   const COLORS = new Map([
     ["default", GREY],
-    ["blue", "var(--homey-color-blue-500, #0099ff)"],
-    ["green", "var(--homey-color-green-500, #26c281)"],
-    ["orange", "var(--homey-color-orange-500, #ff9500)"],
-    ["red", "var(--homey-color-red-500, #ff3b30)"],
-    ["purple", "var(--homey-color-purple-500, #a855f7)"],
+    ["blue", "var(--homey-color-blue)"],
+    ["green", "var(--homey-color-green)"],
+    ["orange", "var(--homey-color-orange)"],
+    ["red", "var(--homey-color-red)"],
   ]);
 
   /** The whole-number part of `value` in min..max, or `fallback` when it is not a number. */

@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 
 const Separator = createRequire(import.meta.url)("./public/separator.js");
 
-const GREY = "var(--homey-color-mono-300, #b3b3b3)";
+const GREY = "var(--homey-color-mono-300)";
 
 describe("readConfig", () => {
   it("draws a 1 px solid theme grey line with 16 px side margins by default", () => {
@@ -23,11 +23,11 @@ describe("readConfig", () => {
 
   it.each([
     ["default", GREY],
-    ["blue", "var(--homey-color-blue-500, #0099ff)"],
-    ["green", "var(--homey-color-green-500, #26c281)"],
-    ["orange", "var(--homey-color-orange-500, #ff9500)"],
-    ["red", "var(--homey-color-red-500, #ff3b30)"],
-    ["purple", "var(--homey-color-purple-500, #a855f7)"],
+    ["blue", "var(--homey-color-blue)"],
+    ["green", "var(--homey-color-green)"],
+    ["orange", "var(--homey-color-orange)"],
+    ["red", "var(--homey-color-red)"],
+    ["purple", GREY],
     ["pink", GREY],
     [undefined, GREY],
     ["constructor", GREY],

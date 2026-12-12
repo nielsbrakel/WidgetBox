@@ -131,7 +131,7 @@ describe("live data scenario", () => {
     const result = await handleWeatherApi(
       "rain-graph",
       real,
-      "/rain?latitude=52,123&longitude=5,126",
+      "/rain?location=52%2C123%3B%205%2C126",
     );
     expect(fetch).toHaveBeenCalledWith(
       "https://gpsgadget.buienradar.nl/data/raintext/?lat=52.12&lon=5.13",

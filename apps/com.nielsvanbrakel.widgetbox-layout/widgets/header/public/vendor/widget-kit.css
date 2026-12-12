@@ -1,0 +1,44 @@
+/* GENERATED from @homey-widgets/kit by `widget-kit sync`. Do not edit. */
+/*
+ * WidgetKit styles: what every widget page shares (@homey-widgets/kit). `widget-kit sync` copies
+ * this file into `widgets/<id>/public/vendor/` of every widget whose page links
+ * `vendor/widget-kit.css`. Link it before the widget's own stylesheet so that can override it.
+ *
+ * Only Homey's documented variables are used, without fallbacks: Homey defines them all.
+ */
+
+/* A widget never scrolls: it reports its height or fits its card. */
+html,
+body {
+  margin: 0;
+  overflow: hidden;
+  background: transparent;
+}
+
+body {
+  /* Secondary text. Homey's --homey-text-color-light is about 3:1 on white, below WCAG AA;
+     75% of the text color keeps 4.5:1 or more on light and dark cards. */
+  --text-light: color-mix(in srgb, var(--homey-text-color) 75%, transparent);
+  /* The accent a color setting picks; "default" follows the text color. */
+  --accent: var(--homey-text-color);
+  color: var(--homey-text-color);
+  font-family: var(--homey-font-family, system-ui, sans-serif);
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* The shared color setting (blue, green, orange, red, default), as a class on any element. */
+.color-blue {
+  --accent: var(--homey-color-blue);
+}
+
+.color-green {
+  --accent: var(--homey-color-green);
+}
+
+.color-orange {
+  --accent: var(--homey-color-orange);
+}
+
+.color-red {
+  --accent: var(--homey-color-red);
+}

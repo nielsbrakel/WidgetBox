@@ -12,13 +12,12 @@
   /** @typedef {{ time: string, mmPerHour: number }} Point "HH:MM" in Europe/Amsterdam. */
 
   const ASPECT_RATIOS = { "1:1": "100%", "4:3": "75%", "16:9": "56.25%", "2:1": "50%" };
-  const BLUE = "var(--homey-color-blue-500, #0099ff)";
+  const BLUE = "var(--homey-color-blue)";
   const COLORS = {
     blue: BLUE,
-    green: "var(--homey-color-green-500, #26c281)",
-    orange: "var(--homey-color-orange-500, #ff9500)",
-    red: "var(--homey-color-red-500, #ff3b30)",
-    purple: "var(--homey-color-purple-500, #a855f7)",
+    green: "var(--homey-color-green)",
+    orange: "var(--homey-color-orange)",
+    red: "var(--homey-color-red)",
   };
   const LEVELS = [
     { mm: 1, key: "light" },
@@ -36,8 +35,7 @@
   const SETTING_EFFECTS = {
     aspectRatio: "layout",
     refreshInterval: "reschedule",
-    latitude: "refetch",
-    longitude: "refetch",
+    location: "refetch",
   };
   const ERROR_KEYS = {
     LOCATION_REQUIRED: "common.locationRequired",
@@ -64,8 +62,7 @@
   const readConfig = (settings) => {
     const style = settings.graphStyle;
     const query = new URLSearchParams({
-      latitude: settings.latitude ?? "",
-      longitude: settings.longitude ?? "",
+      location: settings.location ?? "",
     });
     return {
       height: lookup(ASPECT_RATIOS, settings.aspectRatio, ASPECT_RATIOS["16:9"]),

@@ -27,7 +27,7 @@ const thrown = (fn) => {
 describe("REQ-WTH-001 requestLocation", () => {
   it("uses the widget's location settings over the Homey's", () => {
     const homey = vi.fn(() => ({ lat: 1, lon: 2 }));
-    expect(requestLocation({ latitude: "52,09", longitude: "5.12" }, homey)).toEqual(UTRECHT);
+    expect(requestLocation({ location: "52,09; 5.12" }, homey)).toEqual(UTRECHT);
     expect(homey).not.toHaveBeenCalled();
   });
 
@@ -43,9 +43,9 @@ describe("REQ-WTH-001 requestLocation", () => {
   });
 
   it("rejects an invalid setting instead of falling back", () => {
-    expect(
-      thrown(() => requestLocation({ latitude: "x", longitude: "5" }, () => UTRECHT)),
-    ).toMatchObject({ code: "INVALID_LOCATION" });
+    expect(thrown(() => requestLocation({ location: "x, 5" }, () => UTRECHT))).toMatchObject({
+      code: "INVALID_LOCATION",
+    });
   });
 });
 
@@ -98,7 +98,7 @@ describe("REQ-WTH-002 widgetError", () => {
   });
 
   it("passes an invalid location setting on without logging it", () => {
-    const error = thrown(() => parseLocation("abc", "5"));
+    const error = thrown(() => parseLocation("abc"));
     expect(widgetError(error)).toEqual({ code: "INVALID_LOCATION", log: null });
   });
 

@@ -138,11 +138,11 @@ describe("REQ-TMR-001 REQ-TMR-005 REQ-TMR-006 REQ-PLAT-015 stopwatch widget", ()
     expect(widget.$$("section.item")).toHaveLength(1);
   });
 
-  it("fixes the count when adding is turned off, and saves it", async () => {
+  it("fixes the count when the maximum drops to the number of stopwatches, and saves it", async () => {
     const widget = await load({ settings: { maxStopwatches: 3 } });
     click(widget, ".add");
     await vi.advanceTimersByTimeAsync(300);
-    widget.setSetting("allowAddingStopwatches", false);
+    widget.setSetting("maxStopwatches", 1);
     expect(widget.$$("section.item")).toHaveLength(1);
     expect(widget.$(".add")).toBeNull();
     await vi.advanceTimersByTimeAsync(300);

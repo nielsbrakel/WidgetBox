@@ -88,9 +88,13 @@ function readQuery(endpoint) {
 }
 
 function queryLocation(endpoint) {
-  const query = readQuery(endpoint);
-  const lat = Number((query.get("latitude") || String(MOCK_LOCATION.latitude)).replace(",", "."));
-  const lon = Number((query.get("longitude") || String(MOCK_LOCATION.longitude)).replace(",", "."));
+  // "52.09, 5.12" as the app reads it (lib/location.js); the mock location otherwise.
+  const match = /^(-?\d+(?:[.,]\d+)?)\s*[,;\s]\s*(-?\d+(?:[.,]\d+)?)$/.exec(
+    (readQuery(endpoint).get("location") ?? "").trim(),
+  );
+  const [lat, lon] = match
+    ? [match[1], match[2]].map((part) => Number(part.replace(",", ".")))
+    : [MOCK_LOCATION.latitude, MOCK_LOCATION.longitude];
   return { lat: Math.round(lat * 100) / 100, lon: Math.round(lon * 100) / 100 };
 }
 

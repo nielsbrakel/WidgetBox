@@ -106,9 +106,9 @@ test.describe("Pane Time: stopwatch and timer", {
       await expect(ui.btnAdd).toHaveCount(0);
     });
 
-    test("shows a fixed number of stopwatches when adding is not allowed", async () => {
-      await ui.setSettingCheckbox("Allow adding and removing stopwatches", false);
+    test("shows a fixed number of stopwatches when the maximum is that number", async () => {
       await ui.setSettingInput(/^Number of stopwatches/, "3");
+      await ui.setSettingInput(/^Maximum number of stopwatches/, "3");
       await expect(ui.items).toHaveCount(3);
       await expect(ui.btnAdd).toHaveCount(0);
       await expect(ui.action("remove")).toHaveCount(0);

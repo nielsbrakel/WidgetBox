@@ -36,8 +36,8 @@ describe("readConfig", () => {
   });
 
   it.each([
-    [{}, "latitude=&longitude=&days=5"],
-    [{ latitude: "52,1", longitude: 5.1, days: "3" }, "latitude=52%2C1&longitude=5.1&days=3"],
+    [{}, "location=&days=5"],
+    [{ location: "52,1; 5.1", days: "3" }, "location=52%2C1%3B+5.1&days=3"],
   ])("asks the API for the forecast of %j", (settings, query) => {
     expect(DailyForecast.readConfig(settings).query).toBe(query);
   });

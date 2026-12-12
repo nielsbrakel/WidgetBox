@@ -93,29 +93,16 @@
       "transparent": true,
       "settings": [
         {
-          "id": "latitude",
+          "id": "location",
           "type": "text",
           "label": {
-            "en": "Latitude",
-            "nl": "Breedtegraad"
+            "en": "Location",
+            "nl": "Locatie"
           },
           "value": "",
           "hint": {
-            "en": "Leave empty to use the location of your Homey. Example: 52.09",
-            "nl": "Laat leeg om de locatie van je Homey te gebruiken. Bijvoorbeeld: 52,09"
-          }
-        },
-        {
-          "id": "longitude",
-          "type": "text",
-          "label": {
-            "en": "Longitude",
-            "nl": "Lengtegraad"
-          },
-          "value": "",
-          "hint": {
-            "en": "Leave empty to use the location of your Homey. Example: 5.12",
-            "nl": "Laat leeg om de locatie van je Homey te gebruiken. Bijvoorbeeld: 5,12"
+            "en": "Latitude and longitude, for example 52.09, 5.12 (copy them from a map). Leave empty to use the location of your Homey.",
+            "nl": "Breedte- en lengtegraad, bijvoorbeeld 52.09, 5.12 (kopieer ze van een kaart). Laat leeg om de locatie van je Homey te gebruiken."
           }
         },
         {
@@ -171,29 +158,16 @@
       "transparent": true,
       "settings": [
         {
-          "id": "latitude",
+          "id": "location",
           "type": "text",
           "label": {
-            "en": "Latitude",
-            "nl": "Breedtegraad"
+            "en": "Location",
+            "nl": "Locatie"
           },
           "value": "",
           "hint": {
-            "en": "Leave empty to use the location of your Homey. Example: 52.09",
-            "nl": "Laat leeg om de locatie van je Homey te gebruiken. Bijvoorbeeld: 52,09"
-          }
-        },
-        {
-          "id": "longitude",
-          "type": "text",
-          "label": {
-            "en": "Longitude",
-            "nl": "Lengtegraad"
-          },
-          "value": "",
-          "hint": {
-            "en": "Leave empty to use the location of your Homey. Example: 5.12",
-            "nl": "Laat leeg om de locatie van je Homey te gebruiken. Bijvoorbeeld: 5,12"
+            "en": "Latitude and longitude, for example 52.09, 5.12 (copy them from a map). Leave empty to use the location of your Homey.",
+            "nl": "Breedte- en lengtegraad, bijvoorbeeld 52.09, 5.12 (kopieer ze van een kaart). Laat leeg om de locatie van je Homey te gebruiken."
           }
         },
         {
@@ -270,13 +244,6 @@
               "label": {
                 "en": "Red",
                 "nl": "Rood"
-              }
-            },
-            {
-              "id": "purple",
-              "label": {
-                "en": "Purple",
-                "nl": "Paars"
               }
             }
           ]
@@ -411,29 +378,16 @@
       "transparent": false,
       "settings": [
         {
-          "id": "latitude",
+          "id": "location",
           "type": "text",
           "label": {
-            "en": "Latitude",
-            "nl": "Breedtegraad"
+            "en": "Location",
+            "nl": "Locatie"
           },
           "value": "",
           "hint": {
-            "en": "Leave empty to use the location of your Homey. Example: 52.09",
-            "nl": "Laat leeg om de locatie van je Homey te gebruiken. Bijvoorbeeld: 52,09"
-          }
-        },
-        {
-          "id": "longitude",
-          "type": "text",
-          "label": {
-            "en": "Longitude",
-            "nl": "Lengtegraad"
-          },
-          "value": "",
-          "hint": {
-            "en": "Leave empty to use the location of your Homey. Example: 5.12",
-            "nl": "Laat leeg om de locatie van je Homey te gebruiken. Bijvoorbeeld: 5,12"
+            "en": "Latitude and longitude, for example 52.09, 5.12 (copy them from a map). Leave empty to use the location of your Homey.",
+            "nl": "Breedte- en lengtegraad, bijvoorbeeld 52.09, 5.12 (kopieer ze van een kaart). Laat leeg om de locatie van je Homey te gebruiken."
           }
         },
         {
@@ -461,8 +415,8 @@
             {
               "id": "default",
               "label": {
-                "en": "Match theme",
-                "nl": "Volgt thema"
+                "en": "Standard",
+                "nl": "Standaard"
               }
             },
             {
@@ -527,29 +481,16 @@
       "transparent": false,
       "settings": [
         {
-          "id": "latitude",
+          "id": "location",
           "type": "text",
           "label": {
-            "en": "Latitude",
-            "nl": "Breedtegraad"
+            "en": "Location",
+            "nl": "Locatie"
           },
           "value": "",
           "hint": {
-            "en": "Leave empty to use the location of your Homey. Example: 52.09",
-            "nl": "Laat leeg om de locatie van je Homey te gebruiken. Bijvoorbeeld: 52,09"
-          }
-        },
-        {
-          "id": "longitude",
-          "type": "text",
-          "label": {
-            "en": "Longitude",
-            "nl": "Lengtegraad"
-          },
-          "value": "",
-          "hint": {
-            "en": "Leave empty to use the location of your Homey. Example: 5.12",
-            "nl": "Laat leeg om de locatie van je Homey te gebruiken. Bijvoorbeeld: 5,12"
+            "en": "Latitude and longitude, for example 52.09, 5.12 (copy them from a map). Leave empty to use the location of your Homey.",
+            "nl": "Breedte- en lengtegraad, bijvoorbeeld 52.09, 5.12 (kopieer ze van een kaart). Laat leeg om de locatie van je Homey te gebruiken."
           }
         },
         {
@@ -647,45 +588,6 @@
           ]
         },
         {
-          "id": "level",
-          "type": "dropdown",
-          "label": {
-            "en": "Altitude",
-            "nl": "Hoogteniveau"
-          },
-          "value": "surface",
-          "values": [
-            {
-              "id": "surface",
-              "label": {
-                "en": "Surface",
-                "nl": "Oppervlak"
-              }
-            },
-            {
-              "id": "100m",
-              "label": {
-                "en": "100 m",
-                "nl": "100 m"
-              }
-            },
-            {
-              "id": "850h",
-              "label": {
-                "en": "1,500 m (850 hPa)",
-                "nl": "1500 m (850 hPa)"
-              }
-            },
-            {
-              "id": "500h",
-              "label": {
-                "en": "5,500 m (500 hPa)",
-                "nl": "5500 m (500 hPa)"
-              }
-            }
-          ]
-        },
-        {
           "id": "aspectRatio",
           "type": "dropdown",
           "label": {
@@ -772,29 +674,16 @@
           }
         },
         {
-          "id": "detailLatitude",
+          "id": "detailLocation",
           "type": "text",
           "label": {
-            "en": "Detail latitude",
-            "nl": "Breedtegraad detailweergave"
+            "en": "Forecast details location",
+            "nl": "Locatie verwachtingsdetails"
           },
           "value": "",
           "hint": {
-            "en": "Leave empty to use the map location. Example: 52.22",
-            "nl": "Laat leeg om de kaartlocatie te gebruiken. Bijvoorbeeld: 52,22"
-          }
-        },
-        {
-          "id": "detailLongitude",
-          "type": "text",
-          "label": {
-            "en": "Detail longitude",
-            "nl": "Lengtegraad detailweergave"
-          },
-          "value": "",
-          "hint": {
-            "en": "Leave empty to use the map location. Example: 6.01",
-            "nl": "Laat leeg om de kaartlocatie te gebruiken. Bijvoorbeeld: 6,01"
+            "en": "Latitude and longitude for the forecast details, for example 52.22, 6.01. Leave empty to use the map location.",
+            "nl": "Breedte- en lengtegraad voor de verwachtingsdetails, bijvoorbeeld 52.22, 6.01. Laat leeg om de locatie van de kaart te gebruiken."
           }
         },
         {
@@ -809,8 +698,8 @@
             {
               "id": "default",
               "label": {
-                "en": "Match theme",
-                "nl": "Volgt thema"
+                "en": "Automatic",
+                "nl": "Automatisch"
               }
             },
             {
@@ -841,8 +730,8 @@
             {
               "id": "default",
               "label": {
-                "en": "Match theme",
-                "nl": "Volgt thema"
+                "en": "Automatic",
+                "nl": "Automatisch"
               }
             },
             {
@@ -887,8 +776,8 @@
             {
               "id": "default",
               "label": {
-                "en": "Match theme",
-                "nl": "Volgt thema"
+                "en": "Automatic",
+                "nl": "Automatisch"
               }
             },
             {

@@ -233,13 +233,6 @@
                 "en": "Red",
                 "nl": "Rood"
               }
-            },
-            {
-              "id": "purple",
-              "label": {
-                "en": "Purple",
-                "nl": "Paars"
-              }
             }
           ],
           "hint": {
@@ -449,13 +442,6 @@
               "label": {
                 "en": "Red",
                 "nl": "Rood"
-              }
-            },
-            {
-              "id": "purple",
-              "label": {
-                "en": "Purple",
-                "nl": "Paars"
               }
             }
           ]
@@ -669,13 +655,6 @@
               "label": {
                 "en": "Red",
                 "nl": "Rood"
-              }
-            },
-            {
-              "id": "purple",
-              "label": {
-                "en": "Purple",
-                "nl": "Paars"
               }
             }
           ]
@@ -964,13 +943,6 @@
                 "en": "Red",
                 "nl": "Rood"
               }
-            },
-            {
-              "id": "purple",
-              "label": {
-                "en": "Purple",
-                "nl": "Paars"
-              }
             }
           ]
         },
@@ -1152,13 +1124,6 @@
                 "en": "Red",
                 "nl": "Rood"
               }
-            },
-            {
-              "id": "purple",
-              "label": {
-                "en": "Purple",
-                "nl": "Paars"
-              }
             }
           ]
         },
@@ -1227,15 +1192,6 @@
           "value": false
         },
         {
-          "id": "allowAddingStopwatches",
-          "type": "checkbox",
-          "label": {
-            "en": "Allow adding and removing stopwatches",
-            "nl": "Stopwatches toevoegen en verwijderen toestaan"
-          },
-          "value": true
-        },
-        {
           "id": "initialStopwatches",
           "type": "number",
           "label": {
@@ -1243,8 +1199,8 @@
             "nl": "Aantal stopwatches"
           },
           "hint": {
-            "en": "How many stopwatches to show when the widget is first added (1-10). If adding is not allowed, the widget always shows this many.",
-            "nl": "Hoeveel stopwatches er worden getoond wanneer de widget wordt toegevoegd (1-10). Als toevoegen niet is toegestaan, toont de widget er altijd zoveel."
+            "en": "How many stopwatches the widget starts with (1-10).",
+            "nl": "Met hoeveel stopwatches de widget begint (1-10)."
           },
           "min": 1,
           "max": 10,
@@ -1258,8 +1214,8 @@
             "nl": "Maximaal aantal stopwatches"
           },
           "hint": {
-            "en": "The add button is hidden once this many stopwatches are shown (1-10).",
-            "nl": "De knop om toe te voegen verdwijnt zodra er zoveel stopwatches worden getoond (1-10)."
+            "en": "People can add stopwatches up to this number and remove them again. Set it to the number above to keep a fixed number of stopwatches (1-10).",
+            "nl": "Tot dit aantal kun je stopwatches toevoegen en weer verwijderen. Kies hetzelfde aantal als hierboven voor een vast aantal stopwatches (1-10)."
           },
           "min": 1,
           "max": 10,
@@ -1348,15 +1304,6 @@
           "value": true
         },
         {
-          "id": "allowAddingTimers",
-          "type": "checkbox",
-          "label": {
-            "en": "Allow adding and removing timers",
-            "nl": "Timers toevoegen en verwijderen toestaan"
-          },
-          "value": true
-        },
-        {
           "id": "initialTimers",
           "type": "number",
           "label": {
@@ -1364,8 +1311,8 @@
             "nl": "Aantal timers"
           },
           "hint": {
-            "en": "How many timers to show when the widget is first added (1-10). If adding is not allowed, the widget always shows this many.",
-            "nl": "Hoeveel timers er worden getoond wanneer de widget wordt toegevoegd (1-10). Als toevoegen niet is toegestaan, toont de widget er altijd zoveel."
+            "en": "How many timers the widget starts with (1-10).",
+            "nl": "Met hoeveel timers de widget begint (1-10)."
           },
           "min": 1,
           "max": 10,
@@ -1379,8 +1326,8 @@
             "nl": "Maximaal aantal timers"
           },
           "hint": {
-            "en": "The add button is hidden once this many timers are shown (1-10).",
-            "nl": "De knop om toe te voegen verdwijnt zodra er zoveel timers worden getoond (1-10)."
+            "en": "People can add timers up to this number and remove them again. Set it to the number above to keep a fixed number of timers (1-10).",
+            "nl": "Tot dit aantal kun je timers toevoegen en weer verwijderen. Kies hetzelfde aantal als hierboven voor een vast aantal timers (1-10)."
           },
           "min": 1,
           "max": 10,
@@ -1534,13 +1481,6 @@
               "label": {
                 "en": "Red",
                 "nl": "Rood"
-              }
-            },
-            {
-              "id": "purple",
-              "label": {
-                "en": "Purple",
-                "nl": "Paars"
               }
             }
           ],
@@ -1751,13 +1691,6 @@
               "label": {
                 "en": "Red",
                 "nl": "Rood"
-              }
-            },
-            {
-              "id": "purple",
-              "label": {
-                "en": "Purple",
-                "nl": "Paars"
               }
             }
           ],

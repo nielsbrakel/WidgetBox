@@ -49,8 +49,8 @@ else here or that we replaced.
 
 ## Weather
 
-- **Location**: a latitude/longitude pair from the widget settings, or else the Homey's own
-  location. In code `{ lat, lon }`. _Avoid_: coordinates, position.
+- **Location**: a latitude/longitude pair from the widget's Location setting ("52.09, 5.12"), or
+  else the Homey's own location. In code `{ lat, lon }`. _Avoid_: coordinates, position.
 - **Place**: the named Buienradar forecast area a location resolves to.
 - **Station**: a Buienradar weather station with live measurements. An **observation** is one set
   of its measurements with the time it was **observed**. _Avoid_: reading.

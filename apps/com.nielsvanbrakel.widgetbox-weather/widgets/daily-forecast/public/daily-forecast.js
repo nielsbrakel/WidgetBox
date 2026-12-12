@@ -48,8 +48,7 @@
     const count = Number(settings.days);
     const days = DAY_OPTIONS.includes(count) ? count : DEFAULT_DAYS;
     const query = new URLSearchParams({
-      latitude: settings.latitude ?? "",
-      longitude: settings.longitude ?? "",
+      location: settings.location ?? "",
       days: String(days),
     });
     return { days, query: String(query) };

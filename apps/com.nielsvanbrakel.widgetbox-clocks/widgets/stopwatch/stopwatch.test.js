@@ -45,9 +45,8 @@ describe("readConfig", () => {
       Stopwatch.readConfig({
         showMilliseconds: false,
         showLaps: true,
-        allowAddingStopwatches: false,
       }),
-    ).toMatchObject({ showMilliseconds: false, showLaps: true, allowAdding: false });
+    ).toMatchObject({ showMilliseconds: false, showLaps: true });
     expect(Stopwatch.readConfig({ showMilliseconds: 0, showLaps: "true" })).toMatchObject({
       showMilliseconds: true,
       showLaps: false,
@@ -71,6 +70,22 @@ describe("readConfig", () => {
       Stopwatch.readConfig({ initialStopwatches: initial, maxStopwatches: max }),
     ).toMatchObject({ initialCount, maxCount });
   });
+});
+
+describe("readConfig counts", () => {
+  it.each([
+    [1, 3, true, 3],
+    [2, 2, false, 2],
+    [3, 1, false, 3],
+  ])(
+    "with %j stopwatches and a maximum of %j allows adding: %j (maximum %j)",
+    (initialStopwatches, maxStopwatches, allowAdding, maxCount) => {
+      expect(Stopwatch.readConfig({ initialStopwatches, maxStopwatches })).toMatchObject({
+        allowAdding,
+        maxCount,
+      });
+    },
+  );
 });
 
 describe("createStopwatch", () => {

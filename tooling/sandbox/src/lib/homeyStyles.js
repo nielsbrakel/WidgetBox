@@ -11,143 +11,191 @@ function injectHomeyStyles(doc) {
   }
 
   style.textContent = `
-    :root {
-      /* Colors */
-      --homey-color-mono-000: #000;
-      --homey-color-mono-900: #1a1a1a;
-      --homey-color-mono-800: #333;
-      --homey-color-mono-700: #4d4d4d;
-      --homey-color-mono-600: #666;
-      --homey-color-mono-500: #808080;
-      --homey-color-mono-400: #999;
-      --homey-color-mono-300: #b3b3b3;
-      --homey-color-mono-200: #ccc;
-      --homey-color-mono-100: #e6e6e6;
-      --homey-color-mono-050: #f2f2f2;
-      --homey-color-mono-000: #fff;
+    /*
+     * Homey's documented widget variables (apps.developer.homey.app/the-basics/widgets/styling).
+     * Palette and grey scales are the documented values. Values marked "assumed" are not
+     * published by Athom: they were measured from the docs' example images or chosen to match.
+     */
+    body {
+      /* Grey scale, light mode */
+      --homey-color-mono-000: #ffffff;
+      --homey-color-mono-010: #fbfbfd;
+      --homey-color-mono-025: #f4f4fa;
+      --homey-color-mono-050: #eaeaf1;
+      --homey-color-mono-100: #dadae2;
+      --homey-color-mono-200: #c8c8d0;
+      --homey-color-mono-300: #b1b1b9;
+      --homey-color-mono-400: #93939a;
+      --homey-color-mono-500: #7a7a7f;
+      --homey-color-mono-600: #626265;
+      --homey-color-mono-700: #49494b;
+      --homey-color-mono-800: #303031;
+      --homey-color-mono-900: #1c1c1c;
+      --homey-color-mono-1000: #000000;
 
-      /* Font Sizes */
+      /* Palette: the same in light and dark mode */
+      --homey-color-blue-050: #e6f3ff;
+      --homey-color-blue-100: #cce6fe;
+      --homey-color-blue-200: #99cdfd;
+      --homey-color-blue-300: #66b4fc;
+      --homey-color-blue-400: #339bfb;
+      --homey-color-blue-500: #0082fa;
+      --homey-color-blue-600: #0068c8;
+      --homey-color-blue-700: #004e96;
+      --homey-color-blue-800: #003464;
+      --homey-color-blue-900: #001a32;
+      --homey-color-green-050: #ecfae6;
+      --homey-color-green-100: #d9f4cc;
+      --homey-color-green-200: #b2e999;
+      --homey-color-green-300: #8cdd66;
+      --homey-color-green-400: #65d233;
+      --homey-color-green-500: #3fc700;
+      --homey-color-green-600: #329f00;
+      --homey-color-green-700: #267700;
+      --homey-color-green-800: #195000;
+      --homey-color-green-900: #0d2800;
+      --homey-color-orange-500: #ff8400;
+      --homey-color-red-050: #fce9e9;
+      --homey-color-red-100: #f7d2d2;
+      --homey-color-red-200: #efa4a5;
+      --homey-color-red-300: #e87777;
+      --homey-color-red-400: #e0494a;
+      --homey-color-red-500: #d81c1d;
+      --homey-color-red-600: #ad1617;
+      --homey-color-red-700: #821111;
+      --homey-color-red-800: #560b0c;
+      --homey-color-red-900: #2b0606;
+
+      /* Semantic colors */
+      --homey-color-white: #ffffff;
+      --homey-color-blue: var(--homey-color-blue-500);
+      --homey-color-green: var(--homey-color-green-500);
+      --homey-color-orange: var(--homey-color-orange-500);
+      --homey-color-red: var(--homey-color-red-500);
+      --homey-color-highlight: var(--homey-color-blue-500);
+      --homey-color-success: var(--homey-color-green-500);
+      --homey-color-warning: var(--homey-color-orange-500);
+      --homey-color-danger: var(--homey-color-red-500);
+
+      /* Text and icon colors (text and light text measured from the docs' examples) */
+      --homey-text-color: var(--homey-color-mono-900);
+      --homey-text-color-light: var(--homey-color-mono-400);
+      --homey-text-color-white: var(--homey-color-white);
+      --homey-text-color-blue: var(--homey-color-blue);
+      --homey-text-color-green: var(--homey-color-green);
+      --homey-text-color-orange: var(--homey-color-orange);
+      --homey-text-color-red: var(--homey-color-red);
+      --homey-text-color-highlight: var(--homey-color-highlight);
+      --homey-text-color-success: var(--homey-color-success);
+      --homey-text-color-warning: var(--homey-color-warning);
+      --homey-text-color-danger: var(--homey-color-danger);
+      --homey-icon-color: var(--homey-text-color);
+      --homey-icon-color-light: var(--homey-text-color-light);
+      --homey-icon-color-dark: var(--homey-color-mono-900);
+      --homey-icon-color-white: var(--homey-color-white);
+      --homey-icon-color-blue: var(--homey-color-blue);
+      --homey-icon-color-green: var(--homey-color-green);
+      --homey-icon-color-orange: var(--homey-color-orange);
+      --homey-icon-color-red: var(--homey-color-red);
+
+      /* Background (white in light mode) and lines (line colors measured, assumed for light) */
+      --homey-background-color: var(--homey-color-mono-000);
+      --homey-line-color: var(--homey-color-mono-050);
+      --homey-line-color-light: var(--homey-color-mono-025);
+      --homey-line: 1px solid var(--homey-line-color);
+      --homey-line-light: 1px solid var(--homey-line-color-light);
+
+      /* Font sizes, line heights and weights */
       --homey-font-size-xxlarge: 32px;
       --homey-font-size-xlarge: 24px;
       --homey-font-size-large: 20px;
       --homey-font-size-default: 17px;
       --homey-font-size-small: 14px;
-
-      /* Line Heights */
       --homey-line-height-xxlarge: 40px;
       --homey-line-height-xlarge: 32px;
       --homey-line-height-large: 28px;
       --homey-line-height-default: 24px;
       --homey-line-height-small: 20px;
-
-      /* Font Weights */
       --homey-font-weight-bold: 700;
       --homey-font-weight-medium: 500;
       --homey-font-weight-regular: 400;
+      /* Not documented by Athom; the font is assumed. */
+      --homey-font-family: "Nunito", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
 
-      /* Spacing */
+      /* Spacing units */
       --homey-su: 4px;
+      --homey-su-1: 4px;
       --homey-su-2: 8px;
+      --homey-su-3: 12px;
       --homey-su-4: 16px;
+      --homey-su-5: 20px;
+      --homey-su-6: 24px;
+      --homey-su-7: 28px;
+      --homey-su-8: 32px;
 
-      /* Blue */
-      --homey-color-blue-50: #e5f5ff;
-      --homey-color-blue-100: #b3e0ff;
-      --homey-color-blue-200: #80ccff;
-      --homey-color-blue-300: #4db8ff;
-      --homey-color-blue-400: #1a9eff;
-      --homey-color-blue-500: #0099ff;
-      --homey-color-blue-600: #0080d9;
-      --homey-color-blue-700: #0066ad;
-
-      /* Green */
-      --homey-color-green-50: #e8f9f0;
-      --homey-color-green-100: #c1edd8;
-      --homey-color-green-200: #9ae2c0;
-      --homey-color-green-300: #74d6a8;
-      --homey-color-green-400: #4dcb90;
-      --homey-color-green-500: #26c281;
-      --homey-color-green-600: #20a36c;
-      --homey-color-green-700: #1a8357;
-
-      /* Orange */
-      --homey-color-orange-50: #fff5e5;
-      --homey-color-orange-100: #ffe4b3;
-      --homey-color-orange-200: #ffd280;
-      --homey-color-orange-300: #ffc14d;
-      --homey-color-orange-400: #ffaf1a;
-      --homey-color-orange-500: #ff9500;
-      --homey-color-orange-600: #d97f00;
-      --homey-color-orange-700: #b36800;
-
-      /* Red */
-      --homey-color-red-50: #ffeceb;
-      --homey-color-red-100: #ffc8c7;
-      --homey-color-red-200: #ffa5a3;
-      --homey-color-red-300: #ff817f;
-      --homey-color-red-400: #ff5e5b;
-      --homey-color-red-500: #ff3b30;
-      --homey-color-red-600: #d93229;
-      --homey-color-red-700: #b32922;
-
-      /* Borders & Lines */
-      --homey-line-color: rgba(0, 0, 0, 0.1);
-      --homey-line-color-light: rgba(0, 0, 0, 0.05);
-
-      --homey-line: 1px solid var(--homey-line-color);
-      --homey-line-light: 1px solid var(--homey-line-color-light);
-
+      /* Radius (values assumed) and icon sizes */
       --homey-border-radius-default: 12px;
       --homey-border-radius-small: 8px;
-
-      /* Theme dependent */
-      --homey-text-color: #333;
-      --homey-background-color: #fff;
-      --homey-bg-color: var(--homey-background-color);
+      --homey-icon-size-medium: 20px;
+      --homey-icon-size-regular: 16px;
+      --homey-icon-size-small: 14px;
     }
 
-    /* Dark Mode Overrides */
-    .homey-theme-dark,
-    .homey-dark-mode {
-      --homey-text-color: #fff;
-      --homey-background-color: #2c2c2c;
-
-      --homey-line-color: rgba(255, 255, 255, 0.1);
-      --homey-line-color-light: rgba(255, 255, 255, 0.05);
+    /* Dark mode: the grey scale flips (documented); text, background and lines assumed. */
+    body.homey-dark-mode {
+      --homey-color-mono-000: #000000;
+      --homey-color-mono-010: #09090c;
+      --homey-color-mono-025: #111218;
+      --homey-color-mono-050: #1f2029;
+      --homey-color-mono-100: #2b2c36;
+      --homey-color-mono-200: #3b3d4a;
+      --homey-color-mono-300: #4f515f;
+      --homey-color-mono-400: #666875;
+      --homey-color-mono-500: #80818e;
+      --homey-color-mono-600: #999aa3;
+      --homey-color-mono-700: #b2b3b8;
+      --homey-color-mono-800: #cacace;
+      --homey-color-mono-900: #e4e4e7;
+      --homey-color-mono-1000: #ffffff;
+      --homey-text-color: var(--homey-color-mono-1000);
+      --homey-text-color-light: var(--homey-color-mono-600);
+      --homey-icon-color-dark: var(--homey-color-mono-100);
+      --homey-background-color: var(--homey-color-mono-050);
+      --homey-line-color: var(--homey-color-mono-100);
+      --homey-line-color-light: var(--homey-color-mono-050);
     }
 
-    /* Light Mode Overrides */
-    .homey-theme-light {
-      --homey-text-color: #333;
-      --homey-background-color: #fff;
-
-      --homey-line-color: rgba(0, 0, 0, 0.1);
-      --homey-line-color-light: rgba(0, 0, 0, 0.05);
-    }
-
-    /* The dashboard card behind the (transparent) widget frame. */
-    html:has(body.homey-theme-light) { background: #fff; }
-    html:has(body.homey-theme-dark) { background: #2c2c2c; }
+    /* The widget card behind the (transparent) widget frame. */
+    html:has(body.homey-theme-light) { background: #ffffff; }
+    html:has(body.homey-theme-dark) { background: #1f2029; }
 
     body {
-      font-family: 'Nunito', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-family: var(--homey-font-family);
       color: var(--homey-text-color);
       margin: 0;
     }
 
-    /* Homey Widget Classes */
-    /* Matches the real dashboard: .homey-widget is added by default with 16px padding */
-    body.homey-widget {
-      padding: var(--homey-su-4);
-      box-sizing: border-box;
-    }
-    body.homey-widget-small {
-      padding: var(--homey-su-2);
-      box-sizing: border-box;
-    }
-    body.homey-widget-full {
-      padding: 0;
-    }
+    /* Padding classes: .homey-widget (16px) is the dashboard default. */
+    body.homey-widget { padding: var(--homey-su-4); box-sizing: border-box; }
+    body.homey-widget-small { padding: var(--homey-su-2); box-sizing: border-box; }
+    body.homey-widget-full { padding: 0; }
+
+    /* Text presets */
+    .homey-text-bold { font-size: var(--homey-font-size-default); line-height: var(--homey-line-height-default); font-weight: var(--homey-font-weight-bold); color: var(--homey-text-color); }
+    .homey-text-medium { font-size: var(--homey-font-size-default); line-height: var(--homey-line-height-default); font-weight: var(--homey-font-weight-medium); color: var(--homey-text-color); }
+    .homey-text-regular { font-size: var(--homey-font-size-default); line-height: var(--homey-line-height-default); font-weight: var(--homey-font-weight-regular); color: var(--homey-text-color); }
+    .homey-text-small { font-size: var(--homey-font-size-small); line-height: var(--homey-line-height-small); font-weight: var(--homey-font-weight-regular); color: var(--homey-text-color); }
+    .homey-text-small-light { font-size: var(--homey-font-size-small); line-height: var(--homey-line-height-small); font-weight: var(--homey-font-weight-regular); color: var(--homey-text-color-light); }
+    .homey-text-align-left { text-align: left; }
+    .homey-text-align-center { text-align: center; }
+    .homey-text-align-right { text-align: right; }
+
+    /* Borders */
+    .homey-border { border: var(--homey-line); }
+    .homey-border-top { border-top: var(--homey-line); }
+    .homey-border-right { border-right: var(--homey-line); }
+    .homey-border-bottom { border-bottom: var(--homey-line); }
+    .homey-border-left { border-left: var(--homey-line); }
   `;
 }
 

@@ -59,9 +59,9 @@ describe("REQ-WTH-001 REQ-WTH-003 REQ-WTH-004 REQ-WTH-006 REQ-PLAT-001 station w
 
   it("passes the station id and location to the backend", async () => {
     const { Homey } = await load({
-      settings: { latitude: "52.1", longitude: "5.1", stationId: " 6260 " },
+      settings: { location: "52.1, 5.1", stationId: " 6260 " },
     });
-    expect(Homey.api).toHaveBeenCalledWith("GET", "/?latitude=52.1&longitude=5.1&stationId=6260");
+    expect(Homey.api).toHaveBeenCalledWith("GET", "/?location=52.1%2C+5.1&stationId=6260");
   });
 
   it("shows a readable error instead of the station name", async () => {
@@ -135,7 +135,7 @@ describe("REQ-WTH-001 REQ-WTH-003 REQ-WTH-004 REQ-WTH-006 REQ-PLAT-001 station w
     await vi.advanceTimersByTimeAsync(599);
     expect(Homey.api).toHaveBeenCalledTimes(1);
     await vi.advanceTimersByTimeAsync(1);
-    expect(Homey.api).toHaveBeenLastCalledWith("GET", "/?latitude=&longitude=&stationId=6240");
+    expect(Homey.api).toHaveBeenLastCalledWith("GET", "/?location=&stationId=6240");
   });
 
   it("waits for a burst of setting changes to settle before refetching", async () => {
@@ -147,7 +147,7 @@ describe("REQ-WTH-001 REQ-WTH-003 REQ-WTH-004 REQ-WTH-006 REQ-PLAT-001 station w
     expect(Homey.api).toHaveBeenCalledTimes(1);
     await vi.advanceTimersByTimeAsync(200);
     expect(Homey.api).toHaveBeenCalledTimes(2);
-    expect(Homey.api).toHaveBeenLastCalledWith("GET", "/?latitude=&longitude=&stationId=6250");
+    expect(Homey.api).toHaveBeenLastCalledWith("GET", "/?location=&stationId=6250");
   });
 
   it("hides the icon of the last reading when a new one has none", async () => {

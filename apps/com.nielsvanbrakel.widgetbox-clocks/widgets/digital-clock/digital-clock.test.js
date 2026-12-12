@@ -146,11 +146,3 @@ describe("appClasses", () => {
     ]);
   });
 });
-
-describe("fitScale", () => {
-  it("shrinks the time to the available width and never grows it", () => {
-    expect(DigitalClock.fitScale(400, 300)).toBe(0.75);
-    expect(DigitalClock.fitScale(300, 300)).toBe(1);
-    expect(DigitalClock.fitScale(100, 300)).toBe(1);
-  });
-});

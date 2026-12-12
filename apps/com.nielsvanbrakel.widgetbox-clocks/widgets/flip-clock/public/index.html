@@ -3,6 +3,7 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="stylesheet" href="vendor/widget-kit.css">
     <link rel="stylesheet" href="style.css">
   </head>
 
@@ -17,6 +18,7 @@
     <script>
     const {
       contentWidth,
+      fitScale,
       createHeightReporter,
       createTicker,
       createTranslator,
@@ -160,7 +162,7 @@
     /** Shrinks the clock (never grows it) so it fits the widget width. */
     function fitToWidth() {
       app.style.setProperty("--fit", "1");
-      const fit = FlipClock.fitScale(clock.scrollWidth, contentWidth(app));
+      const fit = fitScale(clock.scrollWidth, contentWidth(app));
       app.style.setProperty("--fit", fit.toFixed(3));
     }
 

@@ -47,7 +47,7 @@ test.describe("Layout App", {
 
     test("should render a 1px solid theme line by default", async () => {
       const style = await layout.getSeparatorStyle();
-      expect(style).toBe("1px solid rgb(179, 179, 179)");
+      expect(style).toBe("1px solid rgb(79, 81, 95)");
     });
 
     test("should update thickness", async () => {
@@ -62,12 +62,7 @@ test.describe("Layout App", {
 
     test("should use the Homey blue palette color", async () => {
       await layout.setSettingSelect("Color", "blue");
-      expect(await layout.getSeparatorStyle()).toContain("rgb(0, 153, 255)");
-    });
-
-    test("should use a purple fallback because Homey has no purple variable", async () => {
-      await layout.setSettingSelect("Color", "purple");
-      expect(await layout.getSeparatorStyle()).toContain("rgb(168, 85, 247)");
+      expect(await layout.getSeparatorStyle()).toContain("rgb(0, 130, 250)");
     });
 
     test("should update margin", async () => {
@@ -128,7 +123,7 @@ test.describe("Layout App", {
 
     test("should use the Homey red palette color", async () => {
       await layout.setSettingSelect("Color", "red");
-      expect(await layout.getHeaderStyle("color")).toBe("rgb(255, 59, 48)");
+      expect(await layout.getHeaderStyle("color")).toBe("rgb(216, 28, 29)");
     });
 
     test("should follow the Homey text color in light and dark mode", async () => {

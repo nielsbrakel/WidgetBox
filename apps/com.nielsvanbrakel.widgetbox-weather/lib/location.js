@@ -16,13 +16,21 @@ function isBlank(value) {
 }
 
 /**
- * Reads a latitude/longitude pair.
- * Returns `{ lat, lon }`, `null` when both are empty, or throws INVALID_LOCATION.
+ * "latitude, longitude" as people paste it from a map: the two numbers separated by a comma, a
+ * semicolon or spaces, each with a decimal point or comma ("52.09, 5.12", "52,09; 5,12").
  */
-function parseLocation(latitude, longitude) {
-  if (isBlank(latitude) && isBlank(longitude)) return null;
-  const lat = parseCoordinate(latitude, 90);
-  const lon = parseCoordinate(longitude, 180);
+const LOCATION_PATTERN = /^(-?\d+(?:[.,]\d+)?)\s*[,;\s]\s*(-?\d+(?:[.,]\d+)?)$/;
+
+/**
+ * Reads a location setting ("52.09, 5.12").
+ * Returns `{ lat, lon }`, `null` when it is empty, or throws INVALID_LOCATION.
+ * @param {unknown} text
+ */
+function parseLocation(text) {
+  if (isBlank(text)) return null;
+  const match = typeof text === "string" ? LOCATION_PATTERN.exec(text.trim()) : null;
+  const lat = match ? parseCoordinate(match[1], 90) : null;
+  const lon = match ? parseCoordinate(match[2], 180) : null;
   if (lat === null || lon === null) {
     throw Object.assign(new Error("INVALID_LOCATION"), { code: "INVALID_LOCATION" });
   }

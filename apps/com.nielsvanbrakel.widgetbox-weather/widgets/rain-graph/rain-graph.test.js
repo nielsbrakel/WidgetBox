@@ -38,16 +38,16 @@ describe("REQ-PLAT-008 readConfig", () => {
   });
 
   it.each([
-    ["green", "var(--homey-color-green-500, #26c281)"],
-    ["orange", "var(--homey-color-orange-500, #ff9500)"],
-    ["red", "var(--homey-color-red-500, #ff3b30)"],
-    ["purple", "var(--homey-color-purple-500, #a855f7)"],
-    ["blue", "var(--homey-color-blue-500, #0099ff)"],
-    ["default", "var(--homey-color-blue-500, #0099ff)"],
-    ["bogus", "var(--homey-color-blue-500, #0099ff)"],
-    [undefined, "var(--homey-color-blue-500, #0099ff)"],
-    ["toString", "var(--homey-color-blue-500, #0099ff)"],
-    ["__proto__", "var(--homey-color-blue-500, #0099ff)"],
+    ["green", "var(--homey-color-green)"],
+    ["orange", "var(--homey-color-orange)"],
+    ["red", "var(--homey-color-red)"],
+    ["purple", "var(--homey-color-blue)"],
+    ["blue", "var(--homey-color-blue)"],
+    ["default", "var(--homey-color-blue)"],
+    ["bogus", "var(--homey-color-blue)"],
+    [undefined, "var(--homey-color-blue)"],
+    ["toString", "var(--homey-color-blue)"],
+    ["__proto__", "var(--homey-color-blue)"],
   ])("draws in the colour %j as %s", (color, css) => {
     expect(RainGraph.readConfig({ color }).accent).toBe(css);
   });
@@ -74,8 +74,8 @@ describe("REQ-PLAT-008 readConfig", () => {
   });
 
   it.each([
-    [{}, "latitude=&longitude="],
-    [{ latitude: "52,1", longitude: 5.1 }, "latitude=52%2C1&longitude=5.1"],
+    [{}, "location="],
+    [{ location: "52,1; 5.1" }, "location=52%2C1%3B+5.1"],
   ])("asks the API for the forecast of %j", (settings, query) => {
     expect(RainGraph.readConfig(settings).query).toBe(query);
   });
@@ -85,8 +85,7 @@ describe("settingEffect", () => {
   it.each([
     ["aspectRatio", "layout"],
     ["refreshInterval", "reschedule"],
-    ["latitude", "refetch"],
-    ["longitude", "refetch"],
+    ["location", "refetch"],
     ["graphStyle", "redraw"],
     ["color", "redraw"],
     ["constructor", "redraw"],

@@ -1,11 +1,5 @@
 body {
-  --text: var(--homey-text-color, #333);
-  margin: 0;
-  overflow: hidden;
-  background: transparent;
-  color: var(--text);
-  font-family: var(--homey-font-family, system-ui, sans-serif);
-  -webkit-tap-highlight-color: transparent;
+  --text: var(--homey-text-color);
 }
 
 .widget {
@@ -22,7 +16,7 @@ body {
   background: transparent;
   color: inherit;
   font: inherit;
-  border-radius: var(--homey-border-radius-default, 12px);
+  border-radius: var(--homey-border-radius-default);
   cursor: pointer;
 }
 
@@ -47,8 +41,8 @@ body {
   justify-content: center;
   padding: 16px;
   text-align: center;
-  font-size: var(--homey-font-size-small, 14px);
-  opacity: 0.8;
+  font-size: var(--homey-font-size-small);
+  color: var(--text-light);
 }
 
 .footer {
@@ -58,11 +52,12 @@ body {
   gap: 8px;
   height: 22px;
   padding: 0 8px;
-  font-size: 11px;
+  font-size: var(--homey-font-size-small);
+  line-height: var(--homey-line-height-small);
 }
 
 .status {
-  opacity: 0.7;
+  color: var(--text-light);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -76,9 +71,8 @@ body {
   margin: -6px 0;
   border: 0;
   background: none;
-  color: inherit;
   font: inherit;
-  opacity: 0.7;
+  color: var(--text-light);
   cursor: pointer;
 }
 

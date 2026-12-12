@@ -84,10 +84,6 @@
     `align-${config.align}`,
   ];
 
-  /** Scale that shrinks the time to the available width; never grows it. */
-  const fitScale = (/** @type {number} */ natural, /** @type {number} */ available) =>
-    natural > available ? available / natural : 1;
-
   /**
    * The clock's labels, translated with `t(key, fallback)`; the fallback is the label's default.
    * @param {(key: string, fallback: string) => string} t
@@ -97,5 +93,5 @@
     pm: t("pm", "PM"),
   });
 
-  return { appClasses, dateKey, fitScale, formatDate, labels, readConfig, timeText };
+  return { appClasses, dateKey, formatDate, labels, readConfig, timeText };
 });

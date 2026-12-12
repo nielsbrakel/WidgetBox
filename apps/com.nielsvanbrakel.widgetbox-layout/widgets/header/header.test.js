@@ -59,11 +59,11 @@ describe("readConfig", () => {
 
   it.each([
     ["default", ""],
-    ["blue", "var(--homey-color-blue-500, #0099ff)"],
-    ["green", "var(--homey-color-green-500, #26c281)"],
-    ["orange", "var(--homey-color-orange-500, #ff9500)"],
-    ["red", "var(--homey-color-red-500, #ff3b30)"],
-    ["purple", "var(--homey-color-purple-500, #a855f7)"],
+    ["blue", "var(--homey-color-blue)"],
+    ["green", "var(--homey-color-green)"],
+    ["orange", "var(--homey-color-orange)"],
+    ["red", "var(--homey-color-red)"],
+    ["purple", ""],
     ["pink", ""],
     ["toString", ""],
     ["__proto__", ""],

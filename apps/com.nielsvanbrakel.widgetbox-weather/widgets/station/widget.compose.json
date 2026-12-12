@@ -16,29 +16,16 @@
   "transparent": false,
   "settings": [
     {
-      "id": "latitude",
+      "id": "location",
       "type": "text",
       "label": {
-        "en": "Latitude",
-        "nl": "Breedtegraad"
+        "en": "Location",
+        "nl": "Locatie"
       },
       "value": "",
       "hint": {
-        "en": "Leave empty to use the location of your Homey. Example: 52.09",
-        "nl": "Laat leeg om de locatie van je Homey te gebruiken. Bijvoorbeeld: 52,09"
-      }
-    },
-    {
-      "id": "longitude",
-      "type": "text",
-      "label": {
-        "en": "Longitude",
-        "nl": "Lengtegraad"
-      },
-      "value": "",
-      "hint": {
-        "en": "Leave empty to use the location of your Homey. Example: 5.12",
-        "nl": "Laat leeg om de locatie van je Homey te gebruiken. Bijvoorbeeld: 5,12"
+        "en": "Latitude and longitude, for example 52.09, 5.12 (copy them from a map). Leave empty to use the location of your Homey.",
+        "nl": "Breedte- en lengtegraad, bijvoorbeeld 52.09, 5.12 (kopieer ze van een kaart). Laat leeg om de locatie van je Homey te gebruiken."
       }
     },
     {
@@ -66,8 +53,8 @@
         {
           "id": "default",
           "label": {
-            "en": "Match theme",
-            "nl": "Volgt thema"
+            "en": "Standard",
+            "nl": "Standaard"
           }
         },
         {

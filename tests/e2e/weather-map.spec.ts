@@ -26,8 +26,7 @@ test.describe("Weather map", { tag: ["@REQ-WTH-001", "@REQ-WTH-010", "@REQ-WTH-0
   });
 
   test("uses the configured location", async () => {
-    await map.setSettingInput(/^Latitude/, "40,71");
-    await map.setSettingInput(/^Longitude/, "-74.00");
+    await map.setSettingInput(/^Location/, "40,71; -74.00");
     await expect(map.embedIframe).toHaveAttribute("src", /lat=40\.71/);
     await expect(map.embedIframe).toHaveAttribute("src", /lon=-74/);
   });
@@ -39,13 +38,12 @@ test.describe("Weather map", { tag: ["@REQ-WTH-001", "@REQ-WTH-010", "@REQ-WTH-0
     await expect(map.embedIframe).toHaveAttribute("src", /zoom=11/);
   });
 
-  test("updates layer, model and altitude", async () => {
+  test("updates layer and model, always at the surface", async () => {
     await map.setSettingSelect("Map layer", { label: "Rain" });
     await map.setSettingSelect("Forecast model", "gfs");
-    await map.setSettingSelect("Altitude", "850h");
     await expect(map.embedIframe).toHaveAttribute("src", /overlay=rain/);
     await expect(map.embedIframe).toHaveAttribute("src", /product=gfs/);
-    await expect(map.embedIframe).toHaveAttribute("src", /level=850h/);
+    await expect(map.embedIframe).toHaveAttribute("src", /level=surface/);
   });
 
   test("updates the visibility toggles and units", async () => {

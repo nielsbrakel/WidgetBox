@@ -4,13 +4,7 @@ body {
 }
 
 body {
-  --text: var(--homey-text-color, #333);
-  margin: 0;
-  overflow: hidden;
-  background: transparent;
-  color: var(--text);
-  font-family: var(--homey-font-family, system-ui, sans-serif);
-  -webkit-tap-highlight-color: transparent;
+  --text: var(--homey-text-color);
 }
 
 .widget {
@@ -115,13 +109,14 @@ body {
 }
 
 .notice-title {
-  font-size: var(--homey-font-size-small, 14px);
-  font-weight: var(--homey-font-weight-medium, 500);
+  font-size: var(--homey-font-size-small);
+  font-weight: var(--homey-font-weight-medium);
 }
 
 .notice-text {
-  font-size: 12px;
-  opacity: 0.7;
+  font-size: var(--homey-font-size-small);
+  line-height: var(--homey-line-height-small);
+  color: var(--text-light);
 }
 
 [hidden] {
