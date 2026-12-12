@@ -1,5 +1,5 @@
 body {
-  --text: var(--homey-text-color, #333);
+  --text: var(--homey-text-color);
   margin: 0;
   overflow: hidden;
   background: transparent;
@@ -22,7 +22,7 @@ body {
   background: transparent;
   color: inherit;
   font: inherit;
-  border-radius: var(--homey-border-radius-default, 12px);
+  border-radius: var(--homey-border-radius-default);
   cursor: pointer;
 }
 
@@ -47,7 +47,7 @@ body {
   justify-content: center;
   padding: 16px;
   text-align: center;
-  font-size: var(--homey-font-size-small, 14px);
+  font-size: var(--homey-font-size-small);
   opacity: 0.8;
 }
 
@@ -58,7 +58,8 @@ body {
   gap: 8px;
   height: 22px;
   padding: 0 8px;
-  font-size: 11px;
+  font-size: var(--homey-font-size-small);
+  line-height: var(--homey-line-height-small);
 }
 
 .status {

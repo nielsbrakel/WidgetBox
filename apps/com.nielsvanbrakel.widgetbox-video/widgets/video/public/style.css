@@ -12,7 +12,7 @@ body,
 
 body {
   font-family: var(--homey-font-family, system-ui, sans-serif);
-  color: var(--homey-text-color, #333);
+  color: var(--homey-text-color);
 }
 
 iframe {
@@ -53,7 +53,7 @@ iframe {
   height: 64px;
   border-radius: 50%;
   background: rgba(255, 255, 255, 0.92);
-  color: var(--homey-text-color, #333);
+  color: var(--homey-text-color);
   box-shadow: 0 2px 12px rgba(0, 0, 0, 0.3);
   transition: transform 0.15s ease;
 }
@@ -63,7 +63,7 @@ iframe {
   box-shadow:
     0 0 0 1px rgba(255, 255, 255, 0.3),
     0 2px 12px rgba(0, 0, 0, 0.3);
-  color: var(--homey-text-color, #fff);
+  color: var(--homey-text-color);
 }
 
 .play-icon svg {
@@ -77,7 +77,7 @@ iframe {
 }
 
 .facade:focus-visible {
-  outline: 3px solid var(--homey-color-blue-500, #0099ff);
+  outline: 3px solid var(--homey-color-blue);
   outline-offset: -3px;
 }
 
@@ -96,20 +96,20 @@ iframe {
   width: 32px;
   height: 32px;
   margin-bottom: 4px;
-  color: var(--homey-color-mono-400, #999);
+  color: var(--homey-color-mono-400);
 }
 
 .message-title {
-  font-size: var(--homey-font-size-default, 17px);
-  line-height: var(--homey-line-height-default, 24px);
-  font-weight: var(--homey-font-weight-medium, 500);
+  font-size: var(--homey-font-size-default);
+  line-height: var(--homey-line-height-default);
+  font-weight: var(--homey-font-weight-medium);
 }
 
 .message-text {
   max-width: 32em;
-  font-size: var(--homey-font-size-small, 14px);
-  line-height: var(--homey-line-height-small, 20px);
-  color: color-mix(in srgb, var(--homey-text-color, #333) 75%, transparent);
+  font-size: var(--homey-font-size-small);
+  line-height: var(--homey-line-height-small);
+  color: color-mix(in srgb, var(--homey-text-color) 75%, transparent);
 }
 
 /* Short cards (narrow columns, wide ratios): keep only the title so nothing clips. */

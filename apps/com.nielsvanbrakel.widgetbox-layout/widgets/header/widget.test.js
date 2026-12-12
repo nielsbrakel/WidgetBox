@@ -35,7 +35,7 @@ describe("REQ-LAY-001 REQ-PLAT-002 REQ-PLAT-007 REQ-PLAT-008 REQ-PLAT-011 header
     expect(header(page).style.lineHeight).toBe("var(--homey-line-height-xxlarge, 40px)");
     expect(header(page).style.fontWeight).toBe("300");
     expect(header(page).style.textAlign).toBe("right");
-    expect(header(page).style.color).toBe("var(--homey-color-green-500, #26c281)");
+    expect(header(page).style.color).toBe("var(--homey-color-green)");
   });
 
   it("redraws on a setting change and resizes only when the size's height changes", () => {

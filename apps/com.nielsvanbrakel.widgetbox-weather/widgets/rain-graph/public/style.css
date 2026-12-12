@@ -1,9 +1,9 @@
 body {
-  --text: var(--homey-text-color, #333);
-  --line: var(--homey-line-color, rgba(0, 0, 0, 0.1));
-  --accent: var(--homey-color-blue-500, #0099ff);
-  --now: var(--homey-color-red-500, #ff3b30);
-  --now-text: var(--homey-color-red-700, #b32922);
+  --text: var(--homey-text-color);
+  --line: var(--homey-line-color);
+  --accent: var(--homey-color-blue);
+  --now: var(--homey-color-red);
+  --now-text: var(--homey-color-red-700);
   margin: 0;
   height: 100vh;
   overflow: hidden;
@@ -79,7 +79,7 @@ body {
 }
 
 .homey-dark-mode {
-  --now-text: var(--homey-color-red-300, #ff817f);
+  --now-text: var(--homey-color-red-300);
 }
 
 .now {
@@ -97,7 +97,7 @@ body {
   left: 4px;
   color: var(--now-text);
   font-size: 10px;
-  font-weight: var(--homey-font-weight-bold, 700);
+  font-weight: var(--homey-font-weight-bold);
   white-space: nowrap;
 }
 
@@ -108,7 +108,7 @@ body {
   margin: -5px 0 0 -5px;
   border-radius: 50%;
   background: var(--accent);
-  box-shadow: 0 0 0 2px var(--homey-background-color, #fff);
+  box-shadow: 0 0 0 2px var(--homey-background-color);
   pointer-events: none;
 }
 
@@ -116,11 +116,11 @@ body {
   position: absolute;
   top: -10px;
   padding: 4px 8px;
-  border-radius: var(--homey-border-radius-small, 8px);
+  border-radius: var(--homey-border-radius-small);
   background: var(--text);
-  color: var(--homey-background-color, #fff);
+  color: var(--homey-background-color);
   font-size: 12px;
-  font-weight: var(--homey-font-weight-medium, 500);
+  font-weight: var(--homey-font-weight-medium);
   white-space: nowrap;
   transform: translate(-50%, -100%);
   pointer-events: none;
@@ -158,7 +158,8 @@ body {
   align-items: center;
   gap: 8px;
   min-height: 16px;
-  font-size: 11px;
+  font-size: var(--homey-font-size-small);
+  line-height: var(--homey-line-height-small);
 }
 
 .status {
@@ -194,7 +195,7 @@ body {
   justify-content: center;
   padding: 0 12px;
   text-align: center;
-  font-size: var(--homey-font-size-small, 14px);
+  font-size: var(--homey-font-size-small);
   pointer-events: none;
 }
 

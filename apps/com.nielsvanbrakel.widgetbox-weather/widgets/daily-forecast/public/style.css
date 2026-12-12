@@ -1,9 +1,9 @@
 body {
-  --text: var(--homey-text-color, #333);
-  --line: var(--homey-line-color, rgba(0, 0, 0, 0.1));
-  --rain: var(--homey-color-blue-700, #0066ad);
-  --cold: var(--homey-color-blue-400, #1a9eff);
-  --warm: var(--homey-color-orange-500, #ff9500);
+  --text: var(--homey-text-color);
+  --line: var(--homey-line-color);
+  --rain: var(--homey-color-blue-700);
+  --cold: var(--homey-color-blue-400);
+  --warm: var(--homey-color-orange);
   margin: 0;
   overflow: hidden;
   background: transparent;
@@ -30,7 +30,7 @@ body {
   gap: 8px;
   height: 40px;
   border-bottom: 1px solid var(--line);
-  font-size: var(--homey-font-size-small, 14px);
+  font-size: var(--homey-font-size-small);
   font-variant-numeric: tabular-nums;
 }
 
@@ -42,7 +42,7 @@ body {
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
-  font-weight: var(--homey-font-weight-medium, 500);
+  font-weight: var(--homey-font-weight-medium);
 }
 
 .icon {
@@ -55,12 +55,13 @@ body:not(.homey-dark-mode) .icon {
 }
 
 .homey-dark-mode {
-  --rain: var(--homey-color-blue-300, #4db8ff);
+  --rain: var(--homey-color-blue-300);
 }
 
 .rain {
   color: var(--rain);
-  font-size: 12px;
+  font-size: var(--homey-font-size-small);
+  line-height: var(--homey-line-height-small);
   text-align: right;
   white-space: nowrap;
 }
@@ -134,7 +135,8 @@ body:not(.homey-dark-mode) .icon {
   align-items: center;
   gap: 8px;
   height: 20px;
-  font-size: 11px;
+  font-size: var(--homey-font-size-small);
+  line-height: var(--homey-line-height-small);
 }
 
 .status {
@@ -169,7 +171,7 @@ body:not(.homey-dark-mode) .icon {
   min-height: 80px;
   padding: 0 8px;
   text-align: center;
-  font-size: var(--homey-font-size-small, 14px);
+  font-size: var(--homey-font-size-small);
   opacity: 0.8;
 }
 

@@ -461,8 +461,8 @@
             {
               "id": "default",
               "label": {
-                "en": "Match theme",
-                "nl": "Volgt thema"
+                "en": "Standard",
+                "nl": "Standaard"
               }
             },
             {
@@ -809,8 +809,8 @@
             {
               "id": "default",
               "label": {
-                "en": "Match theme",
-                "nl": "Volgt thema"
+                "en": "Automatic",
+                "nl": "Automatisch"
               }
             },
             {
@@ -841,8 +841,8 @@
             {
               "id": "default",
               "label": {
-                "en": "Match theme",
-                "nl": "Volgt thema"
+                "en": "Automatic",
+                "nl": "Automatisch"
               }
             },
             {
@@ -887,8 +887,8 @@
             {
               "id": "default",
               "label": {
-                "en": "Match theme",
-                "nl": "Volgt thema"
+                "en": "Automatic",
+                "nl": "Automatisch"
               }
             },
             {

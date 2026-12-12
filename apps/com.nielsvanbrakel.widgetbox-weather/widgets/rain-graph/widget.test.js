@@ -256,14 +256,10 @@ describe("REQ-WTH-001 REQ-WTH-003 REQ-WTH-004 REQ-WTH-005 REQ-WTH-011 REQ-PLAT-0
 
   it("uses the chosen colour and falls back to blue", async () => {
     const { document, setSetting } = await load({ settings: { color: "green" } });
-    expect(document.body.style.getPropertyValue("--accent")).toBe(
-      "var(--homey-color-green-500, #26c281)",
-    );
+    expect(document.body.style.getPropertyValue("--accent")).toBe("var(--homey-color-green)");
     setSetting("color", "bogus");
     await vi.advanceTimersByTimeAsync(0);
-    expect(document.body.style.getPropertyValue("--accent")).toBe(
-      "var(--homey-color-blue-500, #0099ff)",
-    );
+    expect(document.body.style.getPropertyValue("--accent")).toBe("var(--homey-color-blue)");
   });
 
   it("re-renders without fetching when a display setting changes", async () => {

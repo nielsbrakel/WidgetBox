@@ -101,38 +101,6 @@
       ]
     },
     {
-      "id": "horizontalAlignment",
-      "type": "dropdown",
-      "label": {
-        "en": "Horizontal alignment",
-        "nl": "Horizontale uitlijning"
-      },
-      "value": "left",
-      "values": [
-        {
-          "id": "left",
-          "label": {
-            "en": "Left",
-            "nl": "Links"
-          }
-        },
-        {
-          "id": "center",
-          "label": {
-            "en": "Center",
-            "nl": "Midden"
-          }
-        },
-        {
-          "id": "right",
-          "label": {
-            "en": "Right",
-            "nl": "Rechts"
-          }
-        }
-      ]
-    },
-    {
       "id": "color",
       "type": "dropdown",
       "label": {
@@ -181,6 +149,38 @@
           "label": {
             "en": "Purple",
             "nl": "Paars"
+          }
+        }
+      ]
+    },
+    {
+      "id": "horizontalAlignment",
+      "type": "dropdown",
+      "label": {
+        "en": "Horizontal alignment",
+        "nl": "Horizontale uitlijning"
+      },
+      "value": "left",
+      "values": [
+        {
+          "id": "left",
+          "label": {
+            "en": "Left",
+            "nl": "Links"
+          }
+        },
+        {
+          "id": "center",
+          "label": {
+            "en": "Center",
+            "nl": "Midden"
+          }
+        },
+        {
+          "id": "right",
+          "label": {
+            "en": "Right",
+            "nl": "Rechts"
           }
         }
       ]

@@ -4,7 +4,7 @@ body {
 }
 
 body {
-  --text: var(--homey-text-color, #333);
+  --text: var(--homey-text-color);
   margin: 0;
   overflow: hidden;
   background: transparent;
@@ -64,7 +64,7 @@ body {
   justify-content: center;
   padding: 16px;
   text-align: center;
-  font-size: var(--homey-font-size-small, 14px);
+  font-size: var(--homey-font-size-small);
   opacity: 0.8;
 }
 

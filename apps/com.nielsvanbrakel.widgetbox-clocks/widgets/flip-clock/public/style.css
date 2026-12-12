@@ -7,17 +7,17 @@ body {
 
 body {
   font-family: var(--homey-font-family, system-ui, sans-serif);
-  color: var(--homey-text-color, #333);
+  color: var(--homey-text-color);
 }
 
 :where(#app) {
   box-sizing: border-box;
-  padding: var(--homey-su-3, 12px) var(--homey-su-4, 16px);
+  padding: var(--homey-su-3) var(--homey-su-4);
   --unit: 38px;
   --fit: 1;
   --card-bg: #e9e9e9;
-  --card-text: var(--homey-text-color, #333);
-  --split: var(--homey-background-color, #fff);
+  --card-text: var(--homey-text-color);
+  --split: var(--homey-background-color);
   display: flex;
   justify-content: center;
 }
@@ -30,11 +30,7 @@ body {
 
 @supports (color: color-mix(in srgb, red, blue)) {
   :where(#app) {
-    --card-bg: color-mix(
-      in srgb,
-      var(--homey-text-color, #333) 10%,
-      var(--homey-background-color, #fff)
-    );
+    --card-bg: color-mix(in srgb, var(--homey-text-color) 10%, var(--homey-background-color));
   }
 }
 
@@ -63,27 +59,27 @@ body {
 }
 
 .color-blue {
-  --card-bg: var(--homey-color-blue-500, #0099ff);
+  --card-bg: var(--homey-color-blue);
 }
 
 .color-green {
-  --card-bg: var(--homey-color-green-500, #26c281);
+  --card-bg: var(--homey-color-green);
 }
 
 .color-orange {
-  --card-bg: var(--homey-color-orange-500, #ff9500);
+  --card-bg: var(--homey-color-orange);
 }
 
 .color-red {
-  --card-bg: var(--homey-color-red-500, #ff3b30);
+  --card-bg: var(--homey-color-red);
 }
 
 .color-purple {
-  --card-bg: var(--homey-color-purple-500, #a855f7);
+  --card-bg: #a855f7 /* Homey has no purple; see docs/reviews */;
 }
 
 #app:not(.color-default) {
-  --card-text: var(--homey-color-white, #fff);
+  --card-text: var(--homey-color-white);
 }
 
 .flip-clock {

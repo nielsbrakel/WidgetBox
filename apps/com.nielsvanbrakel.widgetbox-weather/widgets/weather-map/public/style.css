@@ -4,7 +4,7 @@ body {
 }
 
 body {
-  --text: var(--homey-text-color, #333);
+  --text: var(--homey-text-color);
   margin: 0;
   overflow: hidden;
   background: transparent;
@@ -115,8 +115,8 @@ body {
 }
 
 .notice-title {
-  font-size: var(--homey-font-size-small, 14px);
-  font-weight: var(--homey-font-weight-medium, 500);
+  font-size: var(--homey-font-size-small);
+  font-weight: var(--homey-font-weight-medium);
 }
 
 .notice-text {

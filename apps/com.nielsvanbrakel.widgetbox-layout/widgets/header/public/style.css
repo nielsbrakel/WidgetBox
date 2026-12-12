@@ -22,5 +22,5 @@ body {
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
-  color: var(--homey-text-color, #333);
+  color: var(--homey-text-color);
 }
