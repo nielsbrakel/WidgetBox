@@ -82,14 +82,14 @@ describe("readConfig", () => {
         language: "en",
         size: "large",
         fontWeight: "light",
-        color: "purple",
+        color: "red",
         horizontalAlignment: "right",
       }),
     ).toEqual({
       language: "en",
       size: "large",
       fontWeight: "light",
-      color: "purple",
+      color: "red",
       align: "right",
       tickMs: 60000,
     });
@@ -110,13 +110,13 @@ describe("appClasses", () => {
     const config = WordClockSentence.readConfig({
       size: "large",
       fontWeight: "light",
-      color: "purple",
+      color: "red",
       horizontalAlignment: "right",
     });
     expect(WordClockSentence.appClasses(config)).toEqual([
       "size-large",
       "weight-light",
-      "color-purple",
+      "color-red",
       "align-right",
     ]);
   });

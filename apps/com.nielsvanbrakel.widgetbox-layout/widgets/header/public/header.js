@@ -30,7 +30,6 @@
     ["green", "var(--homey-color-green)"],
     ["orange", "var(--homey-color-orange)"],
     ["red", "var(--homey-color-red)"],
-    ["purple", "#a855f7"],
   ]);
 
   /**

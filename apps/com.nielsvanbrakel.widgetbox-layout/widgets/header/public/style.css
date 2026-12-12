@@ -12,8 +12,6 @@ body {
 body {
   display: flex;
   align-items: center;
-  overflow: hidden;
-  font-family: var(--homey-font-family, system-ui, sans-serif);
 }
 
 .header-text {

@@ -58,10 +58,6 @@
   const animates = (/** @type {{ reducedMotion: boolean, hidden: boolean }} */ page) =>
     !page.reducedMotion && !page.hidden;
 
-  /** Scale that shrinks the clock to the available width; never grows it. */
-  const fitScale = (/** @type {number} */ natural, /** @type {number} */ available) =>
-    natural > available ? available / natural : 1;
-
   /**
    * The clock's labels, translated with `t(key, fallback)`; the fallback is the label's default.
    * @param {(key: string, fallback: string) => string} t
@@ -71,5 +67,5 @@
     pm: t("pm", "PM"),
   });
 
-  return { animates, appClasses, cards, fitScale, labels, periodSizer, readConfig };
+  return { animates, appClasses, cards, labels, periodSizer, readConfig };
 });

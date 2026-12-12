@@ -4,8 +4,6 @@ body {
   --on-accent: var(--homey-color-white);
   --surface: var(--homey-color-mono-050);
   --text: var(--homey-text-color);
-  /* 75% of the text colour keeps muted text at 4.5:1 or more on light and dark cards. */
-  --text-light: color-mix(in srgb, var(--text) 75%, transparent);
   --success: var(--homey-text-color-success);
   --danger: var(--homey-text-color-danger);
   --line: var(--homey-line-light);
@@ -13,27 +11,6 @@ body {
 
 .homey-dark-mode {
   --surface: rgba(255, 255, 255, 0.08);
-}
-
-html,
-body {
-  margin: 0;
-  padding: 0;
-  overflow: hidden;
-  background: transparent;
-}
-
-body {
-  font-family: var(
-    --homey-font-family,
-    -apple-system,
-    BlinkMacSystemFont,
-    "Segoe UI",
-    Roboto,
-    sans-serif
-  );
-  color: var(--text);
-  -webkit-tap-highlight-color: transparent;
 }
 
 .item {

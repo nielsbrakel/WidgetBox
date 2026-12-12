@@ -10,11 +10,6 @@ body,
   overflow: hidden;
 }
 
-body {
-  font-family: var(--homey-font-family, system-ui, sans-serif);
-  color: var(--homey-text-color);
-}
-
 iframe {
   display: block;
   width: 100%;

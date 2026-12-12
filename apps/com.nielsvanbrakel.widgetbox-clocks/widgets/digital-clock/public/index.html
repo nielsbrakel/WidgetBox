@@ -3,6 +3,7 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="stylesheet" href="vendor/widget-kit.css">
     <link rel="stylesheet" href="style.css">
   </head>
 
@@ -21,6 +22,7 @@
     <script>
     const {
       contentWidth,
+      fitScale,
       createHeightReporter,
       createTicker,
       createTranslator,
@@ -79,7 +81,7 @@
     /** Shrinks the time (never grows it) so it fits the widget width without clipping. */
     function fitToWidth() {
       app.style.setProperty("--fit", "1");
-      const fit = DigitalClock.fitScale(timeElement.scrollWidth, contentWidth(app));
+      const fit = fitScale(timeElement.scrollWidth, contentWidth(app));
       app.style.setProperty("--fit", fit.toFixed(3));
     }
 

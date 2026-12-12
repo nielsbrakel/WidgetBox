@@ -17,7 +17,6 @@
     ["green", "var(--homey-color-green)"],
     ["orange", "var(--homey-color-orange)"],
     ["red", "var(--homey-color-red)"],
-    ["purple", "#a855f7"],
   ]);
 
   /** The whole-number part of `value` in min..max, or `fallback` when it is not a number. */

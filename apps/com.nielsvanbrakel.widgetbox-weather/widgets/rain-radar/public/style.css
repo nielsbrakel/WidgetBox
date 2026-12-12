@@ -5,12 +5,6 @@ body {
 
 body {
   --text: var(--homey-text-color);
-  margin: 0;
-  overflow: hidden;
-  background: transparent;
-  color: var(--text);
-  font-family: var(--homey-font-family, system-ui, sans-serif);
-  -webkit-tap-highlight-color: transparent;
 }
 
 .widget {
@@ -65,7 +59,7 @@ body {
   padding: 16px;
   text-align: center;
   font-size: var(--homey-font-size-small);
-  opacity: 0.8;
+  color: var(--text-light);
 }
 
 [hidden] {

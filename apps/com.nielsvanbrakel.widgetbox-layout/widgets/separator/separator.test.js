@@ -27,7 +27,7 @@ describe("readConfig", () => {
     ["green", "var(--homey-color-green)"],
     ["orange", "var(--homey-color-orange)"],
     ["red", "var(--homey-color-red)"],
-    ["purple", "#a855f7"],
+    ["purple", GREY],
     ["pink", GREY],
     [undefined, GREY],
     ["constructor", GREY],

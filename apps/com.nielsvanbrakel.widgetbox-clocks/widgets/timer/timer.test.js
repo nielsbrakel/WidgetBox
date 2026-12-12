@@ -79,16 +79,21 @@ describe("readConfig", () => {
     expect(Timer.readConfig(settings).defaultDurationMs).toBe(expected);
   });
 
-  it("turns the sound and adding off only when they are unchecked", () => {
-    expect(Timer.readConfig({ playSound: false, allowAddingTimers: false })).toMatchObject({
-      playSound: false,
-      allowAdding: false,
-    });
-    expect(Timer.readConfig({ playSound: null, allowAddingTimers: 0 })).toMatchObject({
-      playSound: true,
-      allowAdding: true,
-    });
+  it("turns the sound off only when it is unchecked", () => {
+    expect(Timer.readConfig({ playSound: false }).playSound).toBe(false);
+    expect(Timer.readConfig({ playSound: null }).playSound).toBe(true);
   });
+
+  it.each([
+    [1, 3, true],
+    [2, 2, false],
+    [3, 1, false],
+  ])(
+    "allows adding only when %j timers may grow to the maximum %j",
+    (initialTimers, maxTimers, allowAdding) => {
+      expect(Timer.readConfig({ initialTimers, maxTimers }).allowAdding).toBe(allowAdding);
+    },
+  );
 
   it.each([
     ["missing", undefined, undefined, 1, 3],
@@ -115,7 +120,8 @@ describe("readConfig", () => {
     });
     expect(Timer.readConfig({ initialTimers: 4, maxTimers: "x" })).toMatchObject({
       initialCount: 4,
-      maxCount: 3,
+      maxCount: 4,
+      allowAdding: false,
     });
   });
 });

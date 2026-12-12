@@ -131,3 +131,21 @@ Findings:
 - Small text in weather widgets and the timer on Homey's 14 px size; station value/label hierarchy.
 - Setting labels: station layout "Standard", weather map units "Automatic", header setting order.
 - Store images re-rendered with the Pane colors and the corrected palette.
+
+## Applied after review (Niels: "apply all the fixes you deem necessary")
+
+- D1: purple dropped from every color setting; store images use blue.
+- D2: weather station temperature in Homey's bold; clocks keep their light numerals.
+- D3: one `--text-light` shade (`color-mix(text 75%)`) from the kit stylesheet for all secondary
+  text, replacing the mix of opacities.
+- D4/D5: one "Location" field (`52.09, 5.12`, comma decimals allowed) in daily forecast, station,
+  rain graph and weather map, plus "Forecast details location"; the map's altitude setting is
+  gone (always surface); forecast model stays.
+- D6: timer and stopwatch have "Number" and "Maximum"; adding is allowed when the maximum is
+  higher.
+- Finding 1: `tooling/kit/src/widget-kit.css` (base page, `--text-light`, accent classes) is
+  synced into every widget like `widget-kit.js`; the copied `.color-*` blocks are gone.
+- Finding 2: `clampInt`, `readItemCounts` and `fitScale` moved into the kit. `isIOS`, the word
+  clock helpers and `lookup` stay where they are: separator and video don't load the kit, and the
+  others differ per widget.
+- Still open: D7 (Homey's font family) and findings 3–4.

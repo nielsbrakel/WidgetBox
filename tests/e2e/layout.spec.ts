@@ -65,11 +65,6 @@ test.describe("Layout App", {
       expect(await layout.getSeparatorStyle()).toContain("rgb(0, 130, 250)");
     });
 
-    test("should use a purple fallback because Homey has no purple variable", async () => {
-      await layout.setSettingSelect("Color", "purple");
-      expect(await layout.getSeparatorStyle()).toContain("rgb(168, 85, 247)");
-    });
-
     test("should update margin", async () => {
       await layout.setSettingInput("Side margin", "32");
       expect(await layout.getSeparatorMargin()).toBe("0px 32px");

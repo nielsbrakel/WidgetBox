@@ -79,14 +79,14 @@ export const SCENES = {
         items: [
           { widget: "analog-clock", settings: { size: "large" } },
           { widget: "digital-clock" },
-          { widget: "binary-clock", settings: { color: "purple" } },
+          { widget: "binary-clock", settings: { color: "blue" } },
         ],
       },
       {
         x: 360,
         w: 280,
         items: [
-          { widget: "word-clock-grid", settings: { color: "purple" } },
+          { widget: "word-clock-grid", settings: { color: "blue" } },
           { widget: "word-clock-sentence" },
           { widget: "stopwatch" },
         ],

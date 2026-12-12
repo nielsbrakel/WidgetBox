@@ -173,13 +173,6 @@
             "en": "Red",
             "nl": "Rood"
           }
-        },
-        {
-          "id": "purple",
-          "label": {
-            "en": "Purple",
-            "nl": "Paars"
-          }
         }
       ]
     },

@@ -308,7 +308,44 @@
   const failureView = (error, hasData, keys, fallbackKey) =>
     hasData ? { kind: "stale" } : { kind: "error", key: errorKey(error, keys) ?? fallbackKey };
 
+  /**
+   * Reads a whole-number setting: numbers and numeric strings are rounded, anything else becomes
+   * `fallback`; the result is clamped to `min..max`.
+   * @param {unknown} value
+   * @param {number} min
+   * @param {number} max
+   * @param {number} fallback
+   * @returns {number}
+   */
+  const clampInt = (value, min, max, fallback) => {
+    const number =
+      typeof value === "number" || (typeof value === "string" && value.trim() !== "")
+        ? Number(value)
+        : Number.NaN;
+    return Math.min(max, Math.max(min, Number.isFinite(number) ? Math.round(number) : fallback));
+  };
+
+  /**
+   * How many items (timers, stopwatches) a widget starts with and may grow to: 1–10 each, the
+   * maximum never below the start, and adding is allowed only when there is room.
+   * @param {unknown} initial
+   * @param {unknown} max
+   */
+  const readItemCounts = (initial, max) => {
+    const initialCount = clampInt(initial, 1, 10, 1);
+    const maxCount = Math.max(initialCount, clampInt(max, 1, 10, 3));
+    return { allowAdding: maxCount > initialCount, initialCount, maxCount };
+  };
+
+  /**
+   * The scale that fits content of `natural` px into `available` px; never enlarges.
+   * @param {number} natural
+   * @param {number} available
+   */
+  const fitScale = (natural, available) => (natural > available ? available / natural : 1);
+
   return {
+    clampInt,
     contentWidth,
     createHeightReporter,
     createPoller,
@@ -317,10 +354,12 @@
     createTranslator,
     errorKey,
     failureView,
+    fitScale,
     formatClock,
     isHidden,
     pad,
     readClock,
+    readItemCounts,
     readLanguage,
     spokenTime,
   };
