@@ -59,12 +59,18 @@ pnpm test:bundle   # Build every app and check what would ship
 
 ### Running an app on a Homey
 
+Your computer must be on the same network as the Homey Pro. The first command opens a browser to
+sign in to your Athom account and asks which Homey to use (`pnpm exec homey select` changes it).
+
 ```bash
 cd apps/com.nielsvanbrakel.widgetbox-clocks
-pnpm exec homey app run
+pnpm exec homey app run --remote   # runs on the Homey itself, logs in this terminal, removed on Ctrl+C
+pnpm exec homey app install        # or: keep it installed without a terminal
 ```
 
-> **Note:** Only one app can run in dev mode at a time. Use `homey app install` to put several apps on a Homey at once.
+> **Note:** Without `--remote`, `homey app run` runs the app in Docker on your computer, so Docker
+> must be running. Only one app can run in dev mode at a time; use `homey app install` to put
+> several apps on a Homey at once.
 
 ### Releasing
 
