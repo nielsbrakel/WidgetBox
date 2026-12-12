@@ -1,4 +1,4 @@
-# WidgetBox glossary
+# Pane glossary
 
 Dashboard widgets for Homey Pro, shipped as a few small Homey apps grouped by concept. Use these
 words in code, setting labels, translations and docs. _Avoid_ lists words that mean something
@@ -6,7 +6,7 @@ else here or that we replaced.
 
 ## Platform
 
-- **App**: one Homey app in the store (Clocks & Timers, Weather, Layout, Video, Pocket Aquarium), released
+- **App**: one Homey app in the store (Pane Time, Pane Weather, Pane Frame, Pane Media, Pane Play), released
   and versioned on its own. _Avoid_: package, plugin.
 - **Widget**: a kind of dashboard tile an app offers (Timer, Rain graph), identified by its
   **widget id**. _Avoid_: component, card.
@@ -28,10 +28,11 @@ else here or that we replaced.
   (that is the Spacer's height or the tile's height).
 - **Accent color**: the Homey palette color a widget highlights with. The option that follows the
   theme's text color is **Match theme** (`default`). _Avoid_: default color, brand color.
+- **Pane**: the family name of the apps; each app is Pane and a category (D-037).
 - **Brand color**: the store color of an app; never used inside widgets.
 - **Theme**: Homey's light or dark mode, followed automatically. _Avoid_: dark-mode setting.
 
-## Time (Clocks & Timers)
+## Time (Pane Time)
 
 - **Clock**: a widget that shows the current local time (analog, digital, flip, binary, word grid,
   word sentence).

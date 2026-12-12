@@ -7,8 +7,8 @@
     "local"
   ],
   "name": {
-    "en": "WidgetBox Layout",
-    "nl": "WidgetBox Lay-out"
+    "en": "Pane Frame",
+    "nl": "Pane Frame"
   },
   "description": {
     "en": "Bring calm and structure to your dashboard",
@@ -28,7 +28,8 @@
       "spacing",
       "organize",
       "dashboard",
-      "widget"
+      "widget",
+      "pane"
     ],
     "nl": [
       "lay-out",
@@ -40,7 +41,8 @@
       "witruimte",
       "ordenen",
       "dashboard",
-      "widget"
+      "widget",
+      "pane"
     ]
   },
   "brandColor": "#0F7A5C",

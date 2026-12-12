@@ -13,7 +13,7 @@ class WidgetBoxWeather extends Homey.App {
   async onInit() {
     /** @type {InstanceType<typeof WeatherService>} */
     this.weather = new WeatherService();
-    this.log("WidgetBox Weather has been initialized");
+    this.log("Pane Weather has been initialized");
   }
 
   /** The location configured on the Homey itself, or null when it is unknown. */

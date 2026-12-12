@@ -8,8 +8,8 @@
     "local"
   ],
   "name": {
-    "en": "WidgetBox Clocks & Timers",
-    "nl": "WidgetBox Klokken & Timers"
+    "en": "Pane Time",
+    "nl": "Pane Time"
   },
   "description": {
     "en": "Keep an eye on the time, your way",
@@ -31,7 +31,8 @@
       "timer",
       "countdown",
       "dashboard",
-      "widget"
+      "widget",
+      "pane"
     ],
     "nl": [
       "klok",
@@ -45,10 +46,11 @@
       "timer",
       "aftellen",
       "dashboard",
-      "widget"
+      "widget",
+      "pane"
     ]
   },
-  "brandColor": "#6236D9",
+  "brandColor": "#4646D8",
   "permissions": [],
   "images": {
     "small": "/assets/images/small.jpg",
@@ -492,6 +494,226 @@
         }
       ],
       "id": "binary-clock"
+    },
+    "countdown": {
+      "name": {
+        "en": "Countdown",
+        "nl": "Aftellen"
+      },
+      "description": {
+        "en": "Counts the days until a date you are looking forward to.",
+        "nl": "Telt de dagen af tot een datum waar je naar uitkijkt."
+      },
+      "transparent": false,
+      "settings": [
+        {
+          "id": "title",
+          "type": "text",
+          "label": {
+            "en": "Title",
+            "nl": "Titel"
+          },
+          "value": "",
+          "hint": {
+            "en": "What you are counting down to, for example Summer holiday. Leave empty for no title.",
+            "nl": "Waar je naartoe telt, bijvoorbeeld Zomervakantie. Laat leeg voor geen titel."
+          }
+        },
+        {
+          "id": "date",
+          "type": "text",
+          "label": {
+            "en": "Date",
+            "nl": "Datum"
+          },
+          "value": "",
+          "pattern": "^(\\d{4}-\\d{2}-\\d{2})?$",
+          "hint": {
+            "en": "The day to count down to, written as YYYY-MM-DD, for example 2026-12-24.",
+            "nl": "De dag waarnaar je aftelt, geschreven als JJJJ-MM-DD, bijvoorbeeld 2026-12-24."
+          }
+        },
+        {
+          "id": "time",
+          "type": "text",
+          "label": {
+            "en": "Time",
+            "nl": "Tijd"
+          },
+          "value": "",
+          "pattern": "^(([01]\\d|2[0-3]):[0-5]\\d)?$",
+          "hint": {
+            "en": "Optional: the time on that day, written as HH:MM, for example 18:30. Only used with days, hours and minutes.",
+            "nl": "Optioneel: de tijd op die dag, geschreven als UU:MM, bijvoorbeeld 18:30. Alleen gebruikt bij dagen, uren en minuten."
+          }
+        },
+        {
+          "id": "display",
+          "type": "dropdown",
+          "label": {
+            "en": "Show",
+            "nl": "Toon"
+          },
+          "value": "days",
+          "values": [
+            {
+              "id": "days",
+              "label": {
+                "en": "Days only",
+                "nl": "Alleen dagen"
+              }
+            },
+            {
+              "id": "detailed",
+              "label": {
+                "en": "Days, hours and minutes",
+                "nl": "Dagen, uren en minuten"
+              }
+            }
+          ]
+        },
+        {
+          "id": "countUp",
+          "type": "checkbox",
+          "label": {
+            "en": "Keep counting after the date",
+            "nl": "Blijf tellen na de datum"
+          },
+          "value": false
+        },
+        {
+          "id": "size",
+          "type": "dropdown",
+          "label": {
+            "en": "Size",
+            "nl": "Grootte"
+          },
+          "value": "medium",
+          "values": [
+            {
+              "id": "xsmall",
+              "label": {
+                "en": "Extra small",
+                "nl": "Extra klein"
+              }
+            },
+            {
+              "id": "small",
+              "label": {
+                "en": "Small",
+                "nl": "Klein"
+              }
+            },
+            {
+              "id": "medium",
+              "label": {
+                "en": "Medium",
+                "nl": "Gemiddeld"
+              }
+            },
+            {
+              "id": "large",
+              "label": {
+                "en": "Large",
+                "nl": "Groot"
+              }
+            },
+            {
+              "id": "xlarge",
+              "label": {
+                "en": "Extra large",
+                "nl": "Extra groot"
+              }
+            }
+          ]
+        },
+        {
+          "id": "color",
+          "type": "dropdown",
+          "label": {
+            "en": "Color",
+            "nl": "Kleur"
+          },
+          "value": "default",
+          "values": [
+            {
+              "id": "default",
+              "label": {
+                "en": "Match theme",
+                "nl": "Volgt thema"
+              }
+            },
+            {
+              "id": "blue",
+              "label": {
+                "en": "Blue",
+                "nl": "Blauw"
+              }
+            },
+            {
+              "id": "green",
+              "label": {
+                "en": "Green",
+                "nl": "Groen"
+              }
+            },
+            {
+              "id": "orange",
+              "label": {
+                "en": "Orange",
+                "nl": "Oranje"
+              }
+            },
+            {
+              "id": "red",
+              "label": {
+                "en": "Red",
+                "nl": "Rood"
+              }
+            },
+            {
+              "id": "purple",
+              "label": {
+                "en": "Purple",
+                "nl": "Paars"
+              }
+            }
+          ]
+        },
+        {
+          "id": "horizontalAlignment",
+          "type": "dropdown",
+          "label": {
+            "en": "Horizontal alignment",
+            "nl": "Horizontale uitlijning"
+          },
+          "value": "center",
+          "values": [
+            {
+              "id": "left",
+              "label": {
+                "en": "Left",
+                "nl": "Links"
+              }
+            },
+            {
+              "id": "center",
+              "label": {
+                "en": "Center",
+                "nl": "Midden"
+              }
+            },
+            {
+              "id": "right",
+              "label": {
+                "en": "Right",
+                "nl": "Rechts"
+              }
+            }
+          ]
+        }
+      ],
+      "id": "countdown"
     },
     "digital-clock": {
       "name": {

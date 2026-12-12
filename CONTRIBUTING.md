@@ -1,6 +1,6 @@
 # Contributing to WidgetBox
 
-Thanks for helping! WidgetBox is a small family of Homey dashboard widgets. Bugs, ideas and pull
+Thanks for helping! This repository holds Pane, a small family of Homey dashboard widgets. Bugs, ideas and pull
 requests are all welcome.
 
 ## Before you start

@@ -12,11 +12,11 @@ body:
     attributes:
       label: App
       options:
-        - Clocks & Timers
-        - Weather
-        - Layout
-        - Video
-        - Pocket Aquarium
+        - Pane Time
+        - Pane Weather
+        - Pane Frame
+        - Pane Media
+        - Pane Play (Pocket Aquarium)
     validations:
       required: true
   - type: input
