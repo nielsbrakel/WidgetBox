@@ -1,0 +1,80 @@
+:where(#app) {
+  box-sizing: border-box;
+  padding: var(--homey-su-3) var(--homey-su-4);
+  /* The width of one dot cell. */
+  --pitch: calc(9 * var(--px));
+  display: flex;
+  justify-content: center;
+}
+
+.align-left {
+  justify-content: flex-start;
+}
+
+.align-right {
+  justify-content: flex-end;
+}
+
+.size-xsmall {
+  --pitch: calc(5 * var(--px));
+}
+
+.size-small {
+  --pitch: calc(7 * var(--px));
+}
+
+.size-large {
+  --pitch: calc(11 * var(--px));
+}
+
+.size-xlarge {
+  --pitch: calc(14 * var(--px));
+}
+
+.board {
+  display: flex;
+  align-items: flex-end;
+  gap: calc(var(--pitch) * 0.8);
+  max-width: 100%;
+}
+
+svg {
+  display: block;
+  flex: 0 1 auto;
+  min-width: 0;
+  width: calc(var(--columns) * var(--pitch));
+  max-width: 100%;
+  height: auto;
+}
+
+circle {
+  fill: currentColor;
+  /* Off: light cards need more ink than dark ones to show the same faint dot. */
+  opacity: 0.08;
+}
+
+.homey-dark-mode circle {
+  opacity: 0.07;
+}
+
+circle.on {
+  fill: var(--accent);
+  opacity: 1;
+}
+
+/* On a dark card the lit dots glow a little, like LEDs. */
+.homey-dark-mode circle.on {
+  filter: drop-shadow(0 0 1px var(--accent));
+}
+
+.period {
+  flex: none;
+  font-size: calc(var(--pitch) * 1.6);
+  font-weight: 700;
+  line-height: 1;
+  color: var(--accent);
+}
+
+.period:empty {
+  display: none;
+}

@@ -1,7 +1,7 @@
 :where(#app) {
   box-sizing: border-box;
   padding: var(--homey-su-3) var(--homey-su-4);
-  --unit: 38px;
+  --unit: calc(44 * var(--px));
   --fit: 1;
   --card-bg: #e9e9e9;
   --card-text: var(--homey-text-color);
@@ -31,19 +31,19 @@
 }
 
 .size-xsmall {
-  --unit: 20px;
+  --unit: calc(24 * var(--px));
 }
 
 .size-small {
-  --unit: 28px;
+  --unit: calc(34 * var(--px));
 }
 
 .size-large {
-  --unit: 50px;
+  --unit: calc(56 * var(--px));
 }
 
 .size-xlarge {
-  --unit: 64px;
+  --unit: calc(72 * var(--px));
 }
 
 /* A color setting colors the cards; the kit sets --accent from it. */

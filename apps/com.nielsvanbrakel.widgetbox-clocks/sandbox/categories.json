@@ -5,7 +5,14 @@
       "en": "Clocks",
       "nl": "Klokken"
     },
-    "widgets": ["digital-clock", "analog-clock", "flip-clock", "binary-clock"]
+    "widgets": [
+      "digital-clock",
+      "analog-clock",
+      "flip-clock",
+      "binary-clock",
+      "ring-clock",
+      "dot-matrix-clock"
+    ]
   },
   {
     "id": "word-clocks",

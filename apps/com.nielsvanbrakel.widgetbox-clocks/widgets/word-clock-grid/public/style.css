@@ -2,7 +2,7 @@
   box-sizing: border-box;
   padding: var(--homey-su-3) var(--homey-su-4);
   --accent: var(--homey-text-color);
-  --max-width: 260px;
+  --max-width: calc(260 * var(--px));
   display: flex;
   justify-content: center;
 }
@@ -16,15 +16,15 @@
 }
 
 .size-xsmall {
-  --max-width: 140px;
+  --max-width: calc(140 * var(--px));
 }
 
 .size-small {
-  --max-width: 200px;
+  --max-width: calc(200 * var(--px));
 }
 
 .size-large {
-  --max-width: 340px;
+  --max-width: calc(340 * var(--px));
 }
 
 .size-xlarge {
@@ -46,10 +46,15 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  opacity: 0.15;
+  /* Off: light cards need more ink than dark ones to show the same faint shape. */
+  opacity: 0.2;
   transition:
     opacity 0.4s ease,
     color 0.4s ease;
+}
+
+.homey-dark-mode .cell {
+  opacity: 0.15;
 }
 
 .cell.active {

@@ -26,7 +26,15 @@
       "am": "AM",
       "pm": "PM"
     },
+    "dot-matrix-clock": {
+      "am": "AM",
+      "pm": "PM"
+    },
     "flip-clock": {
+      "am": "AM",
+      "pm": "PM"
+    },
+    "ring-clock": {
       "am": "AM",
       "pm": "PM"
     },

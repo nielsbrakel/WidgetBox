@@ -34,8 +34,8 @@ else here or that we replaced.
 
 ## Time (Pane Time)
 
-- **Clock**: a widget that shows the current local time (analog, digital, flip, binary, word grid,
-  word sentence).
+- **Clock**: a widget that shows the current local time (analog, digital, flip, binary, ring, dot matrix,
+  word grid, word sentence).
 - **Time format**: 12-hour or 24-hour. _Avoid_: clock format.
 - **Timer**: a countdown from a duration to zero; a timer widget instance can hold several.
   _Avoid_: countdown widget, alarm.

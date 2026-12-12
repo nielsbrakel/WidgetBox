@@ -19,9 +19,9 @@
    */
 
   /**
-   * Normalises the widget settings; anything missing falls back to the default. The date sits
-   * at 3 o'clock, which is too small to read on the two smallest sizes; only the swiss style has
-   * the red tip on its second hand.
+   * Normalises the widget settings; anything missing falls back to the default. The date window
+   * is too small to read on the two smallest sizes; only the swiss style has the red tip on its
+   * second hand.
    */
   const readConfig = (settings) => {
     const style = settings.style || "modern";
@@ -63,13 +63,12 @@
 
   /**
    * The marks of the dial for a style (minimal, modern, classic, swiss, or the default ticks),
-   * clockwise from 12. Minute 15 (3 o'clock) is left free when the date is shown there.
+   * clockwise from 12. The date window sits inside the dial above 6 o'clock, so no mark gives way.
    * @returns {(Marker | HourNumber)[]}
    */
-  const dialMarks = (/** @type {string} */ style, /** @type {boolean} */ showDate) => {
+  const dialMarks = (/** @type {string} */ style) => {
     const marks = [];
     for (let minute = 0; minute < 60; minute += 1) {
-      if (showDate && minute === 15) continue;
       const angle = minute * 6;
       const isHour = minute % 5 === 0;
 

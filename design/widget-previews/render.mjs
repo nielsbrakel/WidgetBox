@@ -29,6 +29,8 @@ const APPS = {
     "stopwatch",
     "timer",
     "countdown",
+    "ring-clock",
+    "dot-matrix-clock",
   ],
   "com.nielsvanbrakel.widgetbox-weather": [
     "rain-radar-5day",

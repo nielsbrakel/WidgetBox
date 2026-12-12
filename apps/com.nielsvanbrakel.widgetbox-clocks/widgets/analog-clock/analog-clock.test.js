@@ -17,7 +17,7 @@ describe("dialMarks", () => {
   ])(
     "draws the %s dial: %i hour marks, %i minute marks, %i numbers",
     (style, major, minor, numbers) => {
-      const marks = AnalogClock.dialMarks(style, false);
+      const marks = AnalogClock.dialMarks(style);
       expect(count(marks, "marker major")).toBe(major);
       expect(count(marks, "marker minor")).toBe(minor);
       expect(count(marks, "number")).toBe(numbers);
@@ -25,26 +25,26 @@ describe("dialMarks", () => {
   );
 
   it("puts a straight hour mark at 12 o'clock with the style's length", () => {
-    expect(AnalogClock.dialMarks("modern", false)[0]).toEqual({
+    expect(AnalogClock.dialMarks("modern")[0]).toEqual({
       x1: "50.00",
       y1: "5.00",
       x2: "50.00",
       y2: "13.00",
       className: "marker major",
     });
-    expect(AnalogClock.dialMarks("swiss", false)[0]).toMatchObject({ y1: "4.00", y2: "15.00" });
-    expect(AnalogClock.dialMarks("minimal", false)[0]).toMatchObject({ y1: "5.00", y2: "11.00" });
-    expect(AnalogClock.dialMarks("other", false)[0]).toMatchObject({ y1: "4.00", y2: "10.00" });
+    expect(AnalogClock.dialMarks("swiss")[0]).toMatchObject({ y1: "4.00", y2: "15.00" });
+    expect(AnalogClock.dialMarks("minimal")[0]).toMatchObject({ y1: "5.00", y2: "11.00" });
+    expect(AnalogClock.dialMarks("other")[0]).toMatchObject({ y1: "4.00", y2: "10.00" });
   });
 
   it("places minute marks and numbers around the dial", () => {
     // 3 o'clock is minute 15: 90 degrees, to the right of the centre.
-    const modern = AnalogClock.dialMarks("modern", false);
+    const modern = AnalogClock.dialMarks("modern");
     expect(modern[3]).toMatchObject({ x1: "95.00", y1: "50.00", x2: "87.00", y2: "50.00" });
-    const swiss = AnalogClock.dialMarks("swiss", false);
+    const swiss = AnalogClock.dialMarks("swiss");
     expect(swiss[1]).toMatchObject({ x1: "54.81", y1: "4.25", x2: "54.39", y2: "8.23" });
     expect(swiss[1].className).toBe("marker minor");
-    const classic = AnalogClock.dialMarks("classic", false);
+    const classic = AnalogClock.dialMarks("classic");
     expect(classic[0]).toEqual({ x: "50.00", y: "13.00", text: "12" });
     expect(classic.find((mark) => mark.text === "6")).toEqual({
       x: "50.00",
@@ -54,11 +54,11 @@ describe("dialMarks", () => {
     expect(classic[1]).toMatchObject({ y1: "4.25", y2: "6.24", className: "marker minor" });
   });
 
-  it("leaves 3 o'clock free for the date", () => {
-    const marks = AnalogClock.dialMarks("classic", true);
-    expect(marks.map((mark) => mark.text).filter(Boolean)).not.toContain("3");
-    expect(marks).toHaveLength(59);
-    expect(AnalogClock.dialMarks("minimal", true)).toHaveLength(3);
+  it("keeps every hour mark: the date sits above 6 o'clock, not in place of 3", () => {
+    const marks = AnalogClock.dialMarks("classic");
+    expect(marks.map((mark) => mark.text).filter(Boolean)).toContain("3");
+    expect(marks).toHaveLength(60);
+    expect(AnalogClock.dialMarks("minimal")).toHaveLength(4);
   });
 });
 

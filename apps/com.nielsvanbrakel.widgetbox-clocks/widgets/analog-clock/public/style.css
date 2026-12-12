@@ -2,7 +2,7 @@
   box-sizing: border-box;
   padding: var(--homey-su-3) var(--homey-su-4);
   --accent: var(--homey-text-color);
-  --max-size: 128px;
+  --max-size: calc(128 * var(--px));
   display: flex;
   justify-content: center;
 }
@@ -16,19 +16,19 @@
 }
 
 .size-xsmall {
-  --max-size: 64px;
+  --max-size: calc(64 * var(--px));
 }
 
 .size-small {
-  --max-size: 96px;
+  --max-size: calc(96 * var(--px));
 }
 
 .size-large {
-  --max-size: 192px;
+  --max-size: calc(192 * var(--px));
 }
 
 .size-xlarge {
-  --max-size: 256px;
+  --max-size: calc(256 * var(--px));
 }
 
 [hidden] {
@@ -48,6 +48,15 @@ svg {
   stroke: currentColor;
   stroke-width: 1.5;
   opacity: 0.25;
+}
+
+/* Minimal: no ring, only the four quarters, so it reads clearly apart from modern. */
+.style-minimal .face {
+  display: none;
+}
+
+.style-minimal .marker.major {
+  stroke-width: 3;
 }
 
 .marker {

@@ -36,11 +36,12 @@ describe("REQ-CLK-001 REQ-CLK-003 REQ-CLK-004 REQ-PLAT-007 analog clock widget",
     expect(widget.$("#second-hand").hasAttribute("hidden")).toBe(false);
   });
 
-  it("shows the date at 3 o'clock, which the classic dial leaves free", () => {
+  it("shows the date above 6 o'clock and keeps the 3", () => {
     const widget = load({ settings: { showDate: true, style: "classic" } });
     expect(widget.$("#date-group").hasAttribute("hidden")).toBe(false);
     expect(widget.$("#date-text").textContent).toBe("2");
-    expect(widget.$$("#markers text").map((text) => text.textContent)).not.toContain("3");
+    expect(widget.$$("#markers text").map((text) => text.textContent)).toContain("3");
+    expect(widget.$("#date-group rect").getAttribute("y")).toBe("62");
   });
 
   it("redraws the hands when the page wakes in the same minute of another hour", () => {

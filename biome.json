@@ -55,6 +55,14 @@
       "javascript": { "globals": ["WidgetKit", "BinaryClock"] }
     },
     {
+      "includes": ["apps/*/widgets/dot-matrix-clock/public/index.html"],
+      "javascript": { "globals": ["WidgetKit", "DotMatrixClock"] }
+    },
+    {
+      "includes": ["apps/*/widgets/ring-clock/public/index.html"],
+      "javascript": { "globals": ["WidgetKit", "RingClock"] }
+    },
+    {
       "includes": ["apps/*/widgets/countdown/public/index.html"],
       "javascript": { "globals": ["WidgetKit", "Countdown"] }
     },
