@@ -55,6 +55,10 @@
       "javascript": { "globals": ["WidgetKit", "BinaryClock"] }
     },
     {
+      "includes": ["apps/*/widgets/countdown/public/index.html"],
+      "javascript": { "globals": ["WidgetKit", "Countdown"] }
+    },
+    {
       "includes": ["apps/*/widgets/digital-clock/public/index.html"],
       "javascript": { "globals": ["WidgetKit", "DigitalClock"] }
     },

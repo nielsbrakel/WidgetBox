@@ -21,7 +21,7 @@ WidgetBox/
 │   │           └── vendor/          # GENERATED copies of the widget kit (D-014)
 │   │   └── sandbox/index.js         # the app's sandbox scenarios and mock API (not shipped)
 │   ├── com.nielsvanbrakel.widgetbox-{weather,layout,video}/
-│   └── com.nielsvanbrakel.aquarium/ # Pocket Aquarium, a standalone game app (D-017)
+│   └── com.nielsvanbrakel.aquarium/ # Pane Play: Pocket Aquarium, a standalone game app (D-017)
 ├── tooling/                         # the developer tools, publishable on their own (D-036)
 │   ├── workspace/                   # finds apps and widgets, reads homey-widgets.config.json
 │   ├── kit/                         # shared widget helpers and `widget-kit sync|check`

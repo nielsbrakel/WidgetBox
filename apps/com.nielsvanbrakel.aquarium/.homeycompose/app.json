@@ -7,12 +7,12 @@
     "local"
   ],
   "name": {
-    "en": "Pocket Aquarium",
-    "nl": "Pocket Aquarium"
+    "en": "Pane Play",
+    "nl": "Pane Play"
   },
   "description": {
-    "en": "A cozy aquarium game that lives on your dashboard",
-    "nl": "Een gezellig aquariumspel dat op je dashboard woont"
+    "en": "Little games for your dashboard, starting with a cozy aquarium",
+    "nl": "Kleine spellen voor je dashboard, te beginnen met een gezellig aquarium"
   },
   "category": [
     "tools"
@@ -28,7 +28,9 @@
       "fun",
       "kids",
       "dashboard",
-      "widget"
+      "widget",
+      "pane",
+      "pocket aquarium"
     ],
     "nl": [
       "spel",
@@ -40,10 +42,12 @@
       "ontspanning",
       "kinderen",
       "dashboard",
-      "widget"
+      "widget",
+      "pane",
+      "pocket aquarium"
     ]
   },
-  "brandColor": "#00796B",
+  "brandColor": "#CC3D5C",
   "permissions": [],
   "images": {
     "small": "/assets/images/small.jpg",

@@ -1,17 +1,26 @@
 [
   {
     "id": "rain",
-    "label": "Rain",
+    "label": {
+      "en": "Rain",
+      "nl": "Regen"
+    },
     "widgets": ["rain-graph", "rain-radar", "rain-radar-5day"]
   },
   {
     "id": "forecast",
-    "label": "Forecast",
-    "widgets": ["daily-forecast", "station"]
+    "label": {
+      "en": "Now and forecast",
+      "nl": "Nu en verwachting"
+    },
+    "widgets": ["station", "daily-forecast"]
   },
   {
     "id": "maps",
-    "label": "Maps",
+    "label": {
+      "en": "Maps",
+      "nl": "Kaarten"
+    },
     "widgets": ["weather-map"]
   }
 ]

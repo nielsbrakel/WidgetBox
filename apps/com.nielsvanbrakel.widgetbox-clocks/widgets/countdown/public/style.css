@@ -1,0 +1,105 @@
+html,
+body {
+  margin: 0;
+  background: transparent;
+  overflow: hidden;
+}
+
+body {
+  font-family: var(--homey-font-family, system-ui, sans-serif);
+  color: var(--homey-text-color, #333);
+}
+
+:where(#app) {
+  box-sizing: border-box;
+  padding: var(--homey-su-3, 12px) var(--homey-su-4, 16px);
+  --accent: var(--homey-text-color, #333);
+  --value-size: 42px;
+  --text-size: 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.15em;
+  text-align: center;
+}
+
+.align-left {
+  align-items: flex-start;
+  text-align: left;
+}
+
+.align-right {
+  align-items: flex-end;
+  text-align: right;
+}
+
+.size-xsmall {
+  --value-size: 20px;
+  --text-size: 12px;
+}
+
+.size-small {
+  --value-size: 28px;
+  --text-size: 14px;
+}
+
+.size-large {
+  --value-size: 56px;
+  --text-size: 20px;
+}
+
+.size-xlarge {
+  --value-size: 72px;
+  --text-size: 24px;
+}
+
+.color-blue {
+  --accent: var(--homey-color-blue-500, #0099ff);
+}
+
+.color-green {
+  --accent: var(--homey-color-green-500, #26c281);
+}
+
+.color-orange {
+  --accent: var(--homey-color-orange-500, #ff9500);
+}
+
+.color-red {
+  --accent: var(--homey-color-red-500, #ff3b30);
+}
+
+.color-purple {
+  --accent: var(--homey-color-purple-500, #a855f7);
+}
+
+.title,
+.caption {
+  max-width: 100%;
+  font-size: var(--text-size);
+  line-height: 1.25;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+
+.title {
+  font-weight: var(--homey-font-weight-medium, 500);
+}
+
+.caption {
+  opacity: 0.7;
+}
+
+.value {
+  max-width: 100%;
+  font-size: var(--value-size);
+  font-weight: var(--homey-font-weight-bold, 700);
+  line-height: 1.1;
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+[hidden] {
+  display: none;
+}

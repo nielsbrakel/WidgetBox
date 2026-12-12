@@ -1,20 +1,20 @@
-# WidgetBox
+# Pane
 
-**Dashboard widgets for Homey Pro.**
+**Dashboard widgets for Homey Pro.** This repository (WidgetBox) holds the Pane widget apps and the tools to build them.
 
-WidgetBox is a small family of widgets made to feel at home on the Homey dashboard. Every widget uses Homey's own colors, fonts and spacing, follows light and dark mode, and adds something the built-in dashboard does not offer.
+Pane is a small family of widgets made to feel at home on the Homey dashboard. Every widget uses Homey's own colors, fonts and spacing, follows light and dark mode, and adds something the built-in dashboard does not offer.
 
 ## Apps
 
-The widgets are grouped into five Homey apps by theme. Grouping keeps the number of installed apps (and the storage they take on a Homey) low, while each app stays focused on one concept as the App Store guidelines ask. Every app is released on its own, with its own version number.
+The widgets are grouped into five Homey apps by theme, each named Pane and a category (D-038). Grouping keeps the number of installed apps (and the storage they take on a Homey) low, while each app stays focused on one concept as the App Store guidelines ask. Every app is released on its own, with its own version number.
 
-| App                           | ID                                     | Widgets                                                                                                                                                      |
-| ----------------------------- | -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| **WidgetBox Clocks & Timers** | `com.nielsvanbrakel.widgetbox-clocks`  | Analog, digital, flip and binary clocks, two word clocks (grid and sentence), stopwatch, timer                                                               |
-| **WidgetBox Weather**         | `com.nielsvanbrakel.widgetbox-weather` | 2-hour rain graph, rain radar, 5-day radar, weather forecast and weather station (Buienradar data, Netherlands and Belgium), interactive weather map (Windy) |
-| **WidgetBox Layout**          | `com.nielsvanbrakel.widgetbox-layout`  | Header, separator, spacer                                                                                                                                    |
-| **WidgetBox Video**           | `com.nielsvanbrakel.widgetbox-video`   | Video player for YouTube videos, livestreams and playlists                                                                                                   |
-| **Pocket Aquarium**           | `com.nielsvanbrakel.aquarium`          | Aquarium, a cozy idle game (not released yet)                                                                                                                |
+| App              | ID                                     | Widgets                                                                                                                                                      |
+| ---------------- | -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **Pane Time**    | `com.nielsvanbrakel.widgetbox-clocks`  | Analog, digital, flip and binary clocks, two word clocks (grid and sentence), stopwatch, timer, countdown                                                    |
+| **Pane Weather** | `com.nielsvanbrakel.widgetbox-weather` | 2-hour rain graph, rain radar, 5-day radar, weather forecast and weather station (Buienradar data, Netherlands and Belgium), interactive weather map (Windy) |
+| **Pane Frame**   | `com.nielsvanbrakel.widgetbox-layout`  | Header, separator, spacer                                                                                                                                    |
+| **Pane Media**   | `com.nielsvanbrakel.widgetbox-video`   | Video player for YouTube videos, livestreams and playlists                                                                                                   |
+| **Pane Play**    | `com.nielsvanbrakel.aquarium`          | Pocket Aquarium, a cozy idle game (not released yet)                                                                                                         |
 
 ## Monorepo structure
 

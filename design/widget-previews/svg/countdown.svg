@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<?xml-stylesheet href="theme.css" type="text/css" ?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <title>Countdown widget preview</title>
+  <!-- Wide card: a calendar page with a marked day, and the big number of days with its caption -->
+  <rect class="card" x="112" y="322" width="800" height="380" rx="64" />
+  <rect class="ph" x="192" y="402" width="220" height="220" rx="36" />
+  <path
+    class="accent"
+    d="M228 402 H376 A36 36 0 0 1 412 438 V470 H192 V438 A36 36 0 0 1 228 402 Z"
+  />
+  <circle class="accent" cx="302" cy="548" r="34" />
+  <g class="ink">
+    <rect x="484" y="414" width="232" height="120" rx="28" />
+  </g>
+  <g class="mid">
+    <rect x="484" y="566" width="328" height="44" rx="22" />
+  </g>
+</svg>

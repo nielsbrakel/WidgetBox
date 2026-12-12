@@ -28,6 +28,7 @@ const APPS = {
     "word-clock-sentence",
     "stopwatch",
     "timer",
+    "countdown",
   ],
   "com.nielsvanbrakel.widgetbox-weather": [
     "rain-radar-5day",

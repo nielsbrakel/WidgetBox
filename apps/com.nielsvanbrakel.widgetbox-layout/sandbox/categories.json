@@ -1,12 +1,18 @@
 [
   {
-    "id": "text",
-    "label": "Text",
+    "id": "headings",
+    "label": {
+      "en": "Headings",
+      "nl": "Koppen"
+    },
     "widgets": ["header"]
   },
   {
     "id": "spacing",
-    "label": "Spacing",
+    "label": {
+      "en": "Spacing",
+      "nl": "Ruimte"
+    },
     "widgets": ["separator", "spacer"]
   }
 ]

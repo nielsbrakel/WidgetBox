@@ -8,14 +8,14 @@
  * images: dark for the evening apps (clocks, video), light for the daytime ones.
  *
  * Keep `color` in sync with `brandColor` in each app's `.homeycompose/app.json`
- * (tests/repo/apps.test.js checks it). Pocket Aquarium has only a color: its pixel-art
+ * (tests/repo/apps.test.js checks it). Pane Play has only a color: its pixel-art aquarium
  * store images are not rendered here, so it needs no glow or theme.
  */
 export const BRAND = {
   "com.nielsvanbrakel.widgetbox-clocks": {
     key: "clocks",
-    color: "#6236D9",
-    glow: "#A48BFF",
+    color: "#4646D8",
+    glow: "#9A9AF5",
     theme: "dark",
   },
   "com.nielsvanbrakel.widgetbox-weather": {
@@ -38,6 +38,6 @@ export const BRAND = {
   },
   "com.nielsvanbrakel.aquarium": {
     key: "aquarium",
-    color: "#00796B",
+    color: "#CC3D5C",
   },
 };

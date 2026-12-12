@@ -23,6 +23,17 @@ export class ClocksPage extends SandboxPage {
     return this.iframe.locator("#date-group");
   }
 
+  // Countdown
+  get countdownTitle() {
+    return this.iframe.locator("#title");
+  }
+  get countdownValue() {
+    return this.iframe.locator("#value");
+  }
+  get countdownCaption() {
+    return this.iframe.locator("#caption");
+  }
+
   // Digital
   get digitalTime() {
     return this.iframe.locator("#time");

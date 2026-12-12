@@ -1,17 +1,26 @@
 [
   {
     "id": "clocks",
-    "label": "Clocks",
+    "label": {
+      "en": "Clocks",
+      "nl": "Klokken"
+    },
     "widgets": ["digital-clock", "analog-clock", "flip-clock", "binary-clock"]
   },
   {
     "id": "word-clocks",
-    "label": "Word clocks",
+    "label": {
+      "en": "Word clocks",
+      "nl": "Woordklokken"
+    },
     "widgets": ["word-clock-sentence", "word-clock-grid"]
   },
   {
     "id": "timers",
-    "label": "Timers",
-    "widgets": ["timer", "stopwatch"]
+    "label": {
+      "en": "Timers and countdowns",
+      "nl": "Timers en aftellen"
+    },
+    "widgets": ["timer", "stopwatch", "countdown"]
   }
 ]

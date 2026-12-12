@@ -7,8 +7,8 @@
     "local"
   ],
   "name": {
-    "en": "WidgetBox Video",
-    "nl": "WidgetBox Video"
+    "en": "Pane Media",
+    "nl": "Pane Media"
   },
   "description": {
     "en": "Your favorite videos and livestreams, right on your dashboard",
@@ -28,7 +28,9 @@
       "webcam",
       "music",
       "dashboard",
-      "widget"
+      "widget",
+      "pane",
+      "media"
     ],
     "nl": [
       "video",
@@ -40,7 +42,9 @@
       "webcam",
       "muziek",
       "dashboard",
-      "widget"
+      "widget",
+      "pane",
+      "media"
     ]
   },
   "brandColor": "#D1401A",
