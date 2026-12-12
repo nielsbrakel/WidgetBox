@@ -34,6 +34,7 @@ test names an id that is not here, and when a test names a Planned one.
 | REQ-PLAT-015 | A widget does no periodic work while the dashboard is hidden, and catches up as soon as it is shown again.                                                                            | Active |
 | REQ-PLAT-016 | Every interaction is a tap; nothing needs hover, a swipe or a drag, which the dashboard takes for scrolling. Timer, stopwatch and video buttons are at least 44 px.                   | Active |
 | REQ-PLAT-017 | Every widget works on a real Homey Pro, in the Homey app on Android and iOS and in the web app, in light and dark. Manual: the [release checklist](testing.md#release-checklist).     | Manual |
+| REQ-PLAT-018 | Widgets use only the CSS variables Homey documents; the sandbox defines each of them with Athom's published values, so a preview matches a real dashboard.                            | Active |
 
 ## Clocks (CLK)
 
