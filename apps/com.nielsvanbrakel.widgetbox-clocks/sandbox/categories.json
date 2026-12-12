@@ -1,0 +1,17 @@
+[
+  {
+    "id": "clocks",
+    "label": "Clocks",
+    "widgets": ["digital-clock", "analog-clock", "flip-clock", "binary-clock"]
+  },
+  {
+    "id": "word-clocks",
+    "label": "Word clocks",
+    "widgets": ["word-clock-sentence", "word-clock-grid"]
+  },
+  {
+    "id": "timers",
+    "label": "Timers",
+    "widgets": ["timer", "stopwatch", "countdown"]
+  }
+]

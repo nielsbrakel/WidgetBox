@@ -7,6 +7,8 @@ const PLAYLIST_LABEL = /^YouTube playlist/;
 const SETTINGS_DEBOUNCE_MS = 200;
 
 export class VideoPage extends SandboxPage {
+  protected readonly startWidget = "video";
+
   get player() {
     return this.iframe.locator("#player iframe");
   }

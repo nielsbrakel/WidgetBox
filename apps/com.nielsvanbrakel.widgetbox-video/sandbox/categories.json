@@ -1,0 +1,7 @@
+[
+  {
+    "id": "video",
+    "label": "Video",
+    "widgets": ["video"]
+  }
+]

@@ -6,7 +6,7 @@ Pane is a small family of widgets made to feel at home on the Homey dashboard. E
 
 ## Apps
 
-The widgets are grouped into five Homey apps by theme, each named Pane and a category (D-037). Grouping keeps the number of installed apps (and the storage they take on a Homey) low, while each app stays focused on one concept as the App Store guidelines ask. Every app is released on its own, with its own version number.
+The widgets are grouped into five Homey apps by theme, each named Pane and a category (D-038). Grouping keeps the number of installed apps (and the storage they take on a Homey) low, while each app stays focused on one concept as the App Store guidelines ask. Every app is released on its own, with its own version number.
 
 | App              | ID                                     | Widgets                                                                                                                                                      |
 | ---------------- | -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |

@@ -111,7 +111,6 @@ export const CONFIG_FILE = "homey-widgets.config.json";
  *   or `default`
  * @property {string[]} releaseHold short names a release never publishes on its own until the
  *   owner sets a hold (`widget-release plan`)
- * @property {{ defaultWidget?: string }} sandbox
  */
 
 /** @type {Config} */
@@ -121,7 +120,6 @@ export const DEFAULT_CONFIG = {
   stripPrefixes: [],
   bundleBudgetsKb: { default: 1024 },
   releaseHold: [],
-  sandbox: {},
 };
 
 /**

@@ -1,29 +1,43 @@
-import sandboxConfig from "virtual:widget-sandbox/config";
-import { shortName } from "@homey-widgets/workspace/short-name";
-import { CubeIcon } from "./Icons";
+import { textIn } from "../lib/catalog";
+import AppIcon from "./AppIcon";
+import { BackIcon } from "./Icons";
 
 /** The widget list column on a desktop. */
 export default function Sidebar(props) {
   return (
     <nav className="sidebar" aria-label="Widgets">
-      <div className="sidebar-header">
-        <CubeIcon />
-        <span>WidgetSandbox</span>
-      </div>
       <WidgetList {...props} />
     </nav>
   );
 }
 
-/** Every widget, grouped by app; the desktop sidebar and the phone/tablet sheet both show it. */
-export function WidgetList({ groupedWidgets, selectedWidget, onSelectWidget }) {
+/**
+ * The open app and its widgets, grouped by category; the desktop sidebar and the phone/tablet
+ * sheet both show it. "All apps" goes back to the picker (hidden when there is only one app).
+ */
+export function WidgetList({ app, groups, language, selectedWidget, onSelectWidget, onBack }) {
+  const name = app ? textIn(app.name, language) : "";
   return (
     <div className="widget-list">
-      {Object.entries(groupedWidgets).map(([appId, widgets]) => (
-        <div key={appId} className="widget-group">
-          <div className="widget-group-label">{shortName(appId, sandboxConfig.stripPrefixes)}</div>
-          {widgets.map((w) => {
-            const active = selectedWidget?.id === w.id;
+      {app && (
+        <div className="app-switcher">
+          {onBack && (
+            <button type="button" className="back-btn" onClick={onBack}>
+              <BackIcon />
+              <span>All apps</span>
+            </button>
+          )}
+          <div className="current-app">
+            <AppIcon app={app} name={name} />
+            <span className="current-app-name">{name}</span>
+          </div>
+        </div>
+      )}
+      {groups.map((group) => (
+        <section key={group.id} className="widget-group" aria-label={group.label}>
+          <h3 className="widget-group-label">{group.label}</h3>
+          {group.widgets.map((w) => {
+            const active = selectedWidget?.id === w.id && selectedWidget?.app === w.app;
             return (
               <button
                 type="button"
@@ -34,12 +48,12 @@ export function WidgetList({ groupedWidgets, selectedWidget, onSelectWidget }) {
                 data-autofocus={active ? "" : undefined}
                 onClick={() => onSelectWidget(w)}
               >
-                <span className="widget-name">{w.name?.en || w.id}</span>
+                <span className="widget-name">{textIn(w.name, "en") || w.id}</span>
                 <span className="widget-app">{w.id}</span>
               </button>
             );
           })}
-        </div>
+        </section>
       ))}
     </div>
   );

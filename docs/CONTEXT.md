@@ -28,7 +28,7 @@ else here or that we replaced.
   (that is the Spacer's height or the tile's height).
 - **Accent color**: the Homey palette color a widget highlights with. The option that follows the
   theme's text color is **Match theme** (`default`). _Avoid_: default color, brand color.
-- **Pane**: the family name of the apps; each app is Pane and a category (D-037).
+- **Pane**: the family name of the apps; each app is Pane and a category (D-038).
 - **Brand color**: the store color of an app; never used inside widgets.
 - **Theme**: Homey's light or dark mode, followed automatically. _Avoid_: dark-mode setting.
 

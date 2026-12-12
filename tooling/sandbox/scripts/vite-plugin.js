@@ -1,17 +1,20 @@
-// The Vite plugin that connects the sandbox UI to a repository: three virtual modules the UI
+// The Vite plugin that connects the sandbox UI to a repository: four virtual modules the UI
 // imports, built from the repository at `root`.
+//   virtual:widget-sandbox/apps      every app with widgets, for the picker (apps.js)
 //   virtual:widget-sandbox/registry  every widget (registry.js)
 //   virtual:widget-sandbox/plugins   each app's `sandbox/index.js`, by app folder
-//   virtual:widget-sandbox/config    the sandbox settings and languages of the repository
+//   virtual:widget-sandbox/config    the languages and short-name prefixes of the repository
 import { existsSync } from "node:fs";
 import path from "node:path";
 import { appFolders, loadConfig } from "@homey-widgets/workspace";
+import { generateApps } from "./apps.js";
 import { generateRegistry } from "./registry.js";
 
+export const APPS = "virtual:widget-sandbox/apps";
 export const REGISTRY = "virtual:widget-sandbox/registry";
 export const PLUGINS = "virtual:widget-sandbox/plugins";
 export const CONFIG = "virtual:widget-sandbox/config";
-const IDS = [REGISTRY, PLUGINS, CONFIG];
+const IDS = [APPS, REGISTRY, PLUGINS, CONFIG];
 
 /**
  * The sandbox plugin file of every app that has one.
@@ -43,13 +46,16 @@ export function widgetSandbox({ root, isStatic = false }) {
     name: "widget-sandbox",
     resolveId: (id) => (IDS.includes(id) ? `\0${id}` : undefined),
     load(id) {
+      if (id === `\0${APPS}`) {
+        return `export default ${JSON.stringify(generateApps(appsDir, { isStatic }))};`;
+      }
       if (id === `\0${REGISTRY}`) {
         return `export default ${JSON.stringify(generateRegistry(appsDir, { isStatic }))};`;
       }
       if (id === `\0${PLUGINS}`) return pluginsModule(pluginFiles(appsDir));
       if (id === `\0${CONFIG}`) {
-        const { languages, stripPrefixes, sandbox } = config;
-        return `export default ${JSON.stringify({ languages, stripPrefixes, ...sandbox })};`;
+        const { languages, stripPrefixes } = config;
+        return `export default ${JSON.stringify({ languages, stripPrefixes })};`;
       }
       return undefined;
     },

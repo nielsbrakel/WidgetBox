@@ -2,6 +2,8 @@ import { expect } from "@playwright/test";
 import { SandboxPage } from "./SandboxPage";
 
 export class LayoutPage extends SandboxPage {
+  protected readonly startWidget = "header";
+
   get body() {
     return this.iframe.locator("body");
   }

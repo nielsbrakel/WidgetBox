@@ -9,6 +9,8 @@
     "widget-sandbox": "./bin/widget-sandbox.js"
   },
   "exports": {
+    "./apps": "./scripts/apps.js",
+    "./catalog": "./src/lib/catalog.js",
     "./registry": "./scripts/registry.js",
     "./vite-plugin": "./scripts/vite-plugin.js",
     "./scenarios": "./src/lib/scenarios.js",

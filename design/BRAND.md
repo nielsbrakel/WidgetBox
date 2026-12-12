@@ -1,6 +1,6 @@
 # Brand
 
-The apps are one family, **Pane**: each app is called Pane and its category (Pane Time, Pane Weather, Pane Media, Pane Frame, Pane Play; D-037). They share a drawing style, the Peekaboo mark and a store image layout; they differ in hue, mood and subject.
+The apps are one family, **Pane**: each app is called Pane and its category (Pane Time, Pane Weather, Pane Media, Pane Frame, Pane Play; D-038). They share a drawing style, the Peekaboo mark and a store image layout; they differ in hue, mood and subject.
 
 Sort a widget into the category that answers the question a person has when they look at it, not by where its data comes from: Time (when is it?), Weather (what's it like outside?, so the Windy map too), Media (what can I watch or listen to?), Frame (how do I lay it out?), Play (something fun). Ideas that fit none yet (transport departures, waste pickup, energy prices) wait until there are three or more of them.
 
@@ -50,7 +50,7 @@ go where. Run it again after a widget changes how it looks.
 
 ## Name
 
-**Pane** (adopted 2026-12-12, D-037). Every widget is a pane, a clear window onto one part of the home. App names are "Pane" and a category word, the same in English and Dutch so the family reads as one brand; the Dutch words people search for (klok, weer, aftellen) are in the tags. Every app has the tag `pane`.
+**Pane** (adopted 2026-12-12, D-038). Every widget is a pane, a clear window onto one part of the home. App names are "Pane" and a category word, the same in English and Dutch so the family reads as one brand; the Dutch words people search for (klok, weer, aftellen) are in the tags. Every app has the tag `pane`.
 
 Checked before adopting: no app in the Homey App Store was called Pane (all 1,866 listed apps, December 2026). "Panne" means a breakdown in Flemish and "pane" is bread in Italian; neither was judged a problem. Not checked: trademarks and domains.
 

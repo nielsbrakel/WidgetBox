@@ -257,6 +257,7 @@ for (const { name, viewport, touch } of VIEWPORTS) {
       });
 
       test("shows a long hint in full and spaces the settings evenly", async () => {
+        await sandbox.goto("rain-graph");
         await sandbox.selectWidget("Rain forecast graph");
         await sandbox.openSettings();
         const hint = "Leave empty to use the location of your Homey. Example: 52.09";
@@ -324,7 +325,7 @@ test.describe("Sandbox editor in a narrow frame", { tag: ["@REQ-SBX-006"] }, () 
   }) => {
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.setContent(
-      `<iframe title="Sandbox" src="${baseURL}/" style="width:360px;height:640px;border:0"></iframe>`,
+      `<iframe title="Sandbox" src="${baseURL}/?widget=digital-clock" style="width:360px;height:640px;border:0"></iframe>`,
     );
     const frame = page.frameLocator('iframe[title="Sandbox"]');
     await expect(frame.locator(".app-container")).toHaveClass(/layout-phone/);

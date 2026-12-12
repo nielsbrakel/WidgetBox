@@ -1,0 +1,17 @@
+[
+  {
+    "id": "rain",
+    "label": "Rain",
+    "widgets": ["rain-graph", "rain-radar", "rain-radar-5day"]
+  },
+  {
+    "id": "forecast",
+    "label": "Forecast",
+    "widgets": ["daily-forecast", "station"]
+  },
+  {
+    "id": "maps",
+    "label": "Maps",
+    "widgets": ["weather-map"]
+  }
+]
