@@ -9,9 +9,12 @@ import { appFolders } from "@homey-widgets/workspace";
 
 export const HEADER =
   "/* GENERATED from @homey-widgets/kit by `widget-kit sync`. Do not edit. */\n";
-/** The kit itself: the file every widget gets a copy of. */
+/** The kit itself: the script a widget gets a copy of when its page loads it. */
 export const KIT_FILE = fileURLToPath(new URL("./widget-kit.js", import.meta.url));
+/** The kit's stylesheet: copied into a widget when its page links it. */
+export const KIT_STYLE_FILE = fileURLToPath(new URL("./widget-kit.css", import.meta.url));
 const LOADS_KIT = /<script\s+src=["']vendor\/widget-kit\.js["']/;
+const LINKS_STYLE = /<link\s[^>]*href=["']vendor\/widget-kit\.css["']/;
 
 /** The `public/` folder of every widget page in `<root>/<appsDir>`, relative to `root`. */
 const widgetPublicDirs = (root, appsDir) =>
@@ -27,17 +30,27 @@ const widgetPublicDirs = (root, appsDir) =>
 /** @typedef {{ file: string, status: "ok" | "written" | "removed" | "missing" | "stale" | "unused" }} KitResult */
 
 /**
- * Syncs the copies under `<root>/<appsDir>`. `source` is the kit file to copy (the package's own
- * by default).
+ * Syncs the copies under `<root>/<appsDir>`. `source` and `styleSource` are the kit script and
+ * stylesheet to copy (the package's own by default).
  * @returns {KitResult[]}
  */
-export const syncKit = (root, { check = false, appsDir = "apps", source = KIT_FILE } = {}) => {
-  const expected = HEADER + readFileSync(source, "utf8");
-  /** @type {(dir: string) => KitResult[]} */
-  const syncWidget = (dir) => {
-    const file = path.join(dir, "vendor", "widget-kit.js");
+export const syncKit = (
+  root,
+  { check = false, appsDir = "apps", source = KIT_FILE, styleSource = KIT_STYLE_FILE } = {},
+) => {
+  const files = [
+    { name: "widget-kit.js", loads: LOADS_KIT, expected: HEADER + readFileSync(source, "utf8") },
+    {
+      name: "widget-kit.css",
+      loads: LINKS_STYLE,
+      expected: HEADER + readFileSync(styleSource, "utf8"),
+    },
+  ];
+  /** @type {(dir: string, kitFile: typeof files[number]) => KitResult[]} */
+  const syncFile = (dir, { name, loads, expected }) => {
+    const file = path.join(dir, "vendor", name);
     const full = path.join(root, file);
-    const usesKit = LOADS_KIT.test(readFileSync(path.join(root, dir, "index.html"), "utf8"));
+    const usesKit = loads.test(readFileSync(path.join(root, dir, "index.html"), "utf8"));
     const exists = existsSync(full);
 
     if (!usesKit) {
@@ -51,7 +64,9 @@ export const syncKit = (root, { check = false, appsDir = "apps", source = KIT_FI
     writeFileSync(full, expected);
     return [{ file, status: "written" }];
   };
-  return widgetPublicDirs(root, appsDir).flatMap(syncWidget);
+  return widgetPublicDirs(root, appsDir).flatMap((dir) =>
+    files.flatMap((kitFile) => syncFile(dir, kitFile)),
+  );
 };
 
 /**
@@ -61,7 +76,7 @@ export const syncKit = (root, { check = false, appsDir = "apps", source = KIT_FI
  * @param {string[]} args
  * @param {(line: string) => void} log
  */
-export const main = (root, args, log, { source = KIT_FILE } = {}) => {
+export const main = (root, args, log, { source = KIT_FILE, styleSource = KIT_STYLE_FILE } = {}) => {
   const [command = "sync", ...rest] = args;
   if (command !== "sync" && command !== "check") {
     log("Usage: widget-kit <sync|check> [--apps <folder>]");
@@ -70,7 +85,7 @@ export const main = (root, args, log, { source = KIT_FILE } = {}) => {
   const check = command === "check";
   const appsFlag = rest.indexOf("--apps");
   const appsDir = appsFlag >= 0 && rest[appsFlag + 1] ? rest[appsFlag + 1] : "apps";
-  const problems = syncKit(root, { check, appsDir, source }).filter(
+  const problems = syncKit(root, { check, appsDir, source, styleSource }).filter(
     (result) => result.status !== "ok",
   );
   for (const { file, status } of problems) log(`${status.padEnd(8)} ${file}`);

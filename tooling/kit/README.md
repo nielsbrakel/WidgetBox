@@ -11,6 +11,15 @@ dependencies, so the kit is copied into each widget that loads it:
 <script src="vendor/widget-kit.js"></script>
 ```
 
+It also has a small stylesheet with what every page shares: a transparent page in Homey's text
+color and font, `--text-light` for secondary text that stays readable (Homey's own light text is
+below WCAG AA contrast), and `.color-blue|green|orange|red` classes that set `--accent` from
+Homey's colors for a shared color setting. Link it before the widget's own stylesheet:
+
+```html
+<link rel="stylesheet" href="vendor/widget-kit.css" /> <link rel="stylesheet" href="style.css" />
+```
+
 ```sh
 widget-kit sync    # write missing or stale copies, remove unused ones
 widget-kit check   # report them and fail (CI, pre-commit)

@@ -9,11 +9,13 @@
   },
   "exports": {
     "./widget-kit.js": "./src/widget-kit.js",
-    "./sync": "./src/sync.mjs"
+    "./sync": "./src/sync.mjs",
+    "./widget-kit.css": "./src/widget-kit.css"
   },
   "files": [
     "bin",
     "src/widget-kit.js",
+    "src/widget-kit.css",
     "src/sync.mjs"
   ],
   "dependencies": {

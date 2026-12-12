@@ -768,3 +768,51 @@ describe("errorKey", () => {
     );
   });
 });
+
+describe("REQ-PLAT-008 clampInt", () => {
+  it.each([
+    [5, 5],
+    ["7", 7],
+    [" 3 ", 3],
+    [1.6, 2],
+    [-4, 0],
+    [99, 10],
+    ["", 4],
+    [" ", 4],
+    [null, 4],
+    [undefined, 4],
+    [true, 4],
+    [{}, 4],
+    ["x", 4],
+    ["1e999", 4],
+    [Number.NaN, 4],
+  ])("reads %j as %j in 0..10 (4 otherwise)", (value, expected) => {
+    expect(WidgetKit.clampInt(value, 0, 10, 4)).toBe(expected);
+  });
+
+  it("clamps the fallback too", () => {
+    expect(WidgetKit.clampInt(undefined, 1, 10, 20)).toBe(10);
+  });
+});
+
+describe("REQ-TMR-006 readItemCounts", () => {
+  it.each([
+    [undefined, undefined, { initialCount: 1, maxCount: 3, allowAdding: true }],
+    [2, 5, { initialCount: 2, maxCount: 5, allowAdding: true }],
+    [2, 2, { initialCount: 2, maxCount: 2, allowAdding: false }],
+    [4, 1, { initialCount: 4, maxCount: 4, allowAdding: false }],
+    [0, 50, { initialCount: 1, maxCount: 10, allowAdding: true }],
+  ])("starts with %j and grows up to %j: %j", (initial, max, counts) => {
+    expect(WidgetKit.readItemCounts(initial, max)).toEqual(counts);
+  });
+});
+
+describe("fitScale", () => {
+  it.each([
+    [400, 300, 0.75],
+    [300, 300, 1],
+    [100, 300, 1],
+  ])("scales %d px into %d px by %d", (natural, available, scale) => {
+    expect(WidgetKit.fitScale(natural, available)).toBe(scale);
+  });
+});
