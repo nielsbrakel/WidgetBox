@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="stylesheet" href="style.css">
+  </head>
+
+  <body class="homey-widget-full">
+    <div id="app" role="timer" aria-live="off">
+      <div class="title" id="title" hidden></div>
+      <div class="value" id="value"></div>
+      <div class="caption" id="caption"></div>
+    </div>
+
+    <script src="vendor/widget-kit.js"></script>
+    <script src="countdown.js"></script>
+
+    <script>
+    const { createHeightReporter, createTicker, createTranslator, readLanguage } = WidgetKit;
+    const WIDGET_ID = "countdown";
+
+    const app = document.getElementById("app");
+    const titleElement = document.getElementById("title");
+    const valueElement = document.getElementById("value");
+    const captionElement = document.getElementById("caption");
+
+    let settings = {};
+    let config = Countdown.readConfig({});
+    let t = (_key, fallback) => fallback;
+    let reportHeight = () => {};
+
+    /** Writes text only when it changed, so the widget does not restyle every minute. */
+    function setText(element, text) {
+      if (element.textContent !== text) element.textContent = text;
+    }
+
+    function render() {
+      const text = Countdown.texts(Countdown.status(new Date(), config), t);
+      setText(titleElement, config.title);
+      titleElement.hidden = !config.title;
+      setText(valueElement, text.value);
+      valueElement.hidden = !text.value;
+      setText(captionElement, text.caption);
+      captionElement.hidden = !text.caption;
+      app.setAttribute("aria-label", Countdown.spokenText(config.title, text));
+      reportHeight();
+    }
+
+    function applySettings() {
+      config = Countdown.readConfig(settings);
+      app.className = Countdown.appClasses(config).join(" ");
+    }
+
+    window.onHomeyReady = (Homey) => {
+      settings = Homey.getSettings();
+      t = createTranslator(Homey, `widgets.${WIDGET_ID}`);
+      document.documentElement.lang = readLanguage(Homey);
+
+      reportHeight = createHeightReporter(Homey);
+      const ticker = createTicker(render, () => config.tickMs);
+
+      applySettings();
+      ticker.start();
+      new ResizeObserver(() => reportHeight()).observe(app);
+
+      Homey.on("settings.set", (key, value) => {
+        settings[key] = value;
+        applySettings();
+        ticker.start();
+      });
+    };
+    </script>
+  </body>
+</html>

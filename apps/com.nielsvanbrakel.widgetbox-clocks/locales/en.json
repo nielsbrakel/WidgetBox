@@ -8,6 +8,20 @@
       "am": "AM",
       "pm": "PM"
     },
+    "countdown": {
+      "setDate": "Choose a date in the widget settings",
+      "today": "Today",
+      "done": "It's here",
+      "dayToGo": "day to go",
+      "daysToGo": "days to go",
+      "dayAgo": "day ago",
+      "daysAgo": "days ago",
+      "toGo": "to go",
+      "ago": "ago",
+      "daysShort": "d",
+      "hoursShort": "h",
+      "minutesShort": "m"
+    },
     "digital-clock": {
       "am": "AM",
       "pm": "PM"

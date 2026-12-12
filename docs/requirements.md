@@ -37,16 +37,17 @@ test names an id that is not here, and when a test names a Planned one.
 
 ## Clocks (CLK)
 
-| ID          | Requirement                                                                                                                                                 | Status |
-| ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
-| REQ-CLK-001 | A clock shows the device's local time and is right again at once when the dashboard wakes, also after sleeping a whole number of hours.                     | Active |
-| REQ-CLK-002 | A clock with a time format shows 12- or 24-hour time; in 12-hour time its AM or PM is translated.                                                           | Active |
-| REQ-CLK-003 | A screen reader reads the time of every clock, in the dashboard's language.                                                                                 | Active |
-| REQ-CLK-004 | The analog clock has five styles (modern, minimal, classic, classic without numbers, Swiss), an optional second hand and an optional date.                  | Active |
-| REQ-CLK-005 | The digital clock shows optional seconds and an optional date in one of nine formats, in the dashboard's language, and turns the date over at midnight.     | Active |
-| REQ-CLK-006 | The flip clock flips a card when its digit changes, without flaps under reduced motion, with optional seconds and colons and a period card in 12-hour time. | Active |
-| REQ-CLK-007 | The binary clock lights a column of dots per digit, horizontally or vertically, with optional labels and seconds, and keeps every dot inside a narrow card. | Active |
-| REQ-CLK-008 | The word clocks (grid and sentence) tell the time in five-minute steps in English or Dutch, in Homey's language unless one is chosen.                       | Active |
+| ID          | Requirement                                                                                                                                                  | Status |
+| ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------ |
+| REQ-CLK-001 | A clock shows the device's local time and is right again at once when the dashboard wakes, also after sleeping a whole number of hours.                      | Active |
+| REQ-CLK-002 | A clock with a time format shows 12- or 24-hour time; in 12-hour time its AM or PM is translated.                                                            | Active |
+| REQ-CLK-003 | A screen reader reads the time of every clock, in the dashboard's language.                                                                                  | Active |
+| REQ-CLK-004 | The analog clock has five styles (modern, minimal, classic, classic without numbers, Swiss), an optional second hand and an optional date.                   | Active |
+| REQ-CLK-005 | The digital clock shows optional seconds and an optional date in one of nine formats, in the dashboard's language, and turns the date over at midnight.      | Active |
+| REQ-CLK-006 | The flip clock flips a card when its digit changes, without flaps under reduced motion, with optional seconds and colons and a period card in 12-hour time.  | Active |
+| REQ-CLK-007 | The binary clock lights a column of dots per digit, horizontally or vertically, with optional labels and seconds, and keeps every dot inside a narrow card.  | Active |
+| REQ-CLK-008 | The word clocks (grid and sentence) tell the time in five-minute steps in English or Dutch, in Homey's language unless one is chosen.                        | Active |
+| REQ-CLK-009 | The countdown shows the calendar days, or days, hours and minutes, to a chosen date; it says today on the day and is done after it, or counts up when asked. | Active |
 
 ## Timers and stopwatches (TMR)
 

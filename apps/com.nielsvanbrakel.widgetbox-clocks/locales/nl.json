@@ -8,6 +8,20 @@
       "am": "AM",
       "pm": "PM"
     },
+    "countdown": {
+      "setDate": "Kies een datum in de widgetinstellingen",
+      "today": "Vandaag",
+      "done": "Het is zover",
+      "dayToGo": "dag te gaan",
+      "daysToGo": "dagen te gaan",
+      "dayAgo": "dag geleden",
+      "daysAgo": "dagen geleden",
+      "toGo": "te gaan",
+      "ago": "geleden",
+      "daysShort": "d",
+      "hoursShort": "u",
+      "minutesShort": "m"
+    },
     "digital-clock": {
       "am": "AM",
       "pm": "PM"

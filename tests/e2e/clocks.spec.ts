@@ -10,6 +10,7 @@ test.describe("Clocks App", {
     "@REQ-CLK-006",
     "@REQ-CLK-007",
     "@REQ-CLK-008",
+    "@REQ-CLK-009",
   ],
 }, () => {
   let clocks: ClocksPage;
@@ -310,6 +311,27 @@ test.describe("Clocks App", {
     test("should switch language", async () => {
       await clocks.setSettingSelect("Language", { value: "nl" });
       await expect(clocks.wordSentence).toHaveText(/^Het is /);
+    });
+  });
+  test.describe("Countdown", () => {
+    test.beforeEach(async () => {
+      await clocks.selectWidget("Countdown");
+      await expect(clocks.countdownCaption).not.toBeEmpty();
+    });
+
+    test("should ask for a date, then count the days to it", async () => {
+      await expect(clocks.countdownCaption).toHaveText("Choose a date in the widget settings");
+
+      const inTenDays = new Date();
+      inTenDays.setDate(inTenDays.getDate() + 10);
+      const pad = (n: number) => String(n).padStart(2, "0");
+      const date = `${inTenDays.getFullYear()}-${pad(inTenDays.getMonth() + 1)}-${pad(inTenDays.getDate())}`;
+      await clocks.setSettingInput("Title", "Holiday");
+      await clocks.setSettingInput(/^Date/, date);
+
+      await expect(clocks.countdownTitle).toHaveText("Holiday");
+      await expect(clocks.countdownValue).toHaveText("10");
+      await expect(clocks.countdownCaption).toHaveText("days to go");
     });
   });
 });
