@@ -11,8 +11,5 @@
     "com.nielsvanbrakel.widgetbox-video": 360,
     "com.nielsvanbrakel.widgetbox-weather": 2150
   },
-  "releaseHold": ["weather", "aquarium"],
-  "sandbox": {
-    "defaultWidget": "digital-clock"
-  }
+  "releaseHold": ["weather", "aquarium"]
 }

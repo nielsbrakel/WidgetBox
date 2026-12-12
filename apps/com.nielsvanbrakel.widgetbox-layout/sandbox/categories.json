@@ -1,0 +1,12 @@
+[
+  {
+    "id": "text",
+    "label": "Text",
+    "widgets": ["header"]
+  },
+  {
+    "id": "spacing",
+    "label": "Spacing",
+    "widgets": ["separator", "spacer"]
+  }
+]

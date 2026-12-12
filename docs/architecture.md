@@ -64,12 +64,14 @@ view and wiring (D-030); [conventions.md](conventions.md#widget-code) has the ru
 ## Sandbox
 
 `tooling/sandbox` (`pnpm sandbox`, `pnpm sandbox:build`) is a Vite and React app that knows no
-widget of this repository. Its Vite plugin (`scripts/vite-plugin.js`) gives the UI three virtual
-modules: the registry of every widget (`scripts/registry.js`, which also lists the copies for the
-static build), each app's `sandbox/index.js` plugin, and the sandbox settings of
-`homey-widgets.config.json`. `src/lib/` holds the fake Homey (`MockHomey.js`), the theme injection,
-the scenario checks and the responsive layout rules (`layout.js`); `src/components/` the editor's
-parts. To give a widget mock data or debug scenarios: add them to its app's `sandbox/index.js`
+widget of this repository. Its Vite plugin (`scripts/vite-plugin.js`) gives the UI four virtual
+modules: the apps with widgets from their manifests (`scripts/apps.js`), the registry of every
+widget (`scripts/registry.js`, which also lists the copies for the static build), each app's
+`sandbox/index.js` plugin, and the languages of `homey-widgets.config.json`. It opens on an app
+picker (`AppPicker.jsx`); the editor then lists the open app's widgets in the categories of its
+`sandbox/categories.json` (`src/lib/catalog.js`, D-037). `src/lib/` also holds the fake Homey (`MockHomey.js`), the
+theme injection, the scenario checks and the responsive layout rules (`layout.js`);
+`src/components/` the editor's parts. To give a widget mock data or debug scenarios: add them to its app's `sandbox/index.js`
 (see `tooling/sandbox/README.md`) with a test next to it. Styles live in `src/index.css`, icons in
 `Icons.jsx`; a component sets an inline style only for sizes it computes. The sandbox's own
 interface is English only.

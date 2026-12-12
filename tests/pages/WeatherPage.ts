@@ -8,6 +8,8 @@ const PIXEL_PNG = Buffer.from(
 
 /** Sandbox page for the WidgetBox Weather widgets, with third-party content stubbed. */
 export class WeatherPage extends SandboxPage {
+  protected readonly startWidget = "rain-graph";
+
   constructor(page: Page) {
     super(page);
   }

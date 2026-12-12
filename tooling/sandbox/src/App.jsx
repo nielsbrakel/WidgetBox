@@ -1,30 +1,45 @@
+import apps from "virtual:widget-sandbox/apps";
 import sandboxConfig from "virtual:widget-sandbox/config";
 import plugins from "virtual:widget-sandbox/plugins";
 import registry from "virtual:widget-sandbox/registry";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import AppPicker from "./components/AppPicker";
 import BottomBar from "./components/BottomBar";
 import SettingsPanel from "./components/SettingsPanel";
 import Sheet from "./components/Sheet";
 import Sidebar, { WidgetList } from "./components/Sidebar";
 import Toolbar from "./components/Toolbar";
 import WidgetPreview from "./components/WidgetPreview";
+import { categorize, resolveView, viewSearch } from "./lib/catalog";
 import { setIframeTheme } from "./lib/homeyStyles";
 import MockHomey from "./lib/MockHomey";
 import { DEFAULT_SCENARIO } from "./lib/scenarios";
 import useLayout from "./useLayout";
 import "./index.css";
 
-// Opened when the URL names no widget (`sandbox.defaultWidget` in homey-widgets.config.json).
-const DEFAULT_WIDGET_ID = sandboxConfig.defaultWidget;
 const LANGUAGES = sandboxConfig.languages;
 
 /** The debug scenarios of a widget, from its app's sandbox plugin. */
 const scenariosOf = (widget) => (widget && plugins[widget.app]?.scenarios?.[widget.id]) || null;
 
+/** An app's widgets in the groups of its `sandbox/categories.json`. */
+const groupsOf = (app, language = "en") =>
+  categorize(
+    registry.filter((widget) => widget.app === app),
+    apps.find((entry) => entry.app === app)?.categories,
+    language,
+  );
+const firstWidgetOf = (app) => groupsOf(app)[0]?.widgets[0];
+/** The view the address bar asks for: an app and widget, or the picker. */
+const viewFromUrl = () =>
+  resolveView(new URLSearchParams(window.location.search), apps, registry, firstWidgetOf);
+
 function App() {
   const layout = useLayout();
   const settingsToggleRef = useRef(null);
   const [selectedWidget, setSelectedWidget] = useState(null);
+  // The open app's folder; null shows the app picker.
+  const [appId, setAppId] = useState(null);
   const [mockHomeyInstance, setMockHomeyInstance] = useState(null);
   const iframeRef = useRef(null);
   const [widgetHeight, setWidgetHeight] = useState(160);
@@ -50,16 +65,8 @@ function App() {
     () => new URLSearchParams(window.location.search).get("lang") ?? LANGUAGES[0],
   );
 
-  // Group widgets by app for sidebar
-  const groupedWidgets = useMemo(
-    () =>
-      registry.reduce((acc, widget) => {
-        if (!acc[widget.app]) acc[widget.app] = [];
-        acc[widget.app].push(widget);
-        return acc;
-      }, {}),
-    [],
-  );
+  const currentApp = useMemo(() => apps.find((app) => app.app === appId) ?? null, [appId]);
+  const groups = useMemo(() => (appId ? groupsOf(appId, language) : []), [appId, language]);
 
   // Update mock instance when scenario changes
   useEffect(() => {
@@ -69,6 +76,7 @@ function App() {
   }, [activeScenario, mockHomeyInstance]);
 
   const selectWidget = useCallback((widget) => {
+    setAppId(widget.app);
     setSelectedWidget(widget);
     const defaults = {};
     widget.settings.forEach((s) => {
@@ -80,28 +88,40 @@ function App() {
     setActiveScenario(DEFAULT_SCENARIO);
   }, []);
 
-  // Handle URL routing (once, on mount)
-  // biome-ignore lint/correctness/useExhaustiveDependencies: initial selection must only run on mount
-  useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
-    const widgetId = params.get("widget");
-
-    const widget =
-      registry.find((w) => w.id === widgetId) ??
-      registry.find((w) => w.id === DEFAULT_WIDGET_ID) ??
-      registry[0];
-    if (widget) selectWidget(widget);
-  }, []);
-
-  // Update URL when widget changes
-  useEffect(() => {
-    if (selectedWidget) {
-      const url = new URL(window.location);
-      url.searchParams.set("widget", selectedWidget.id);
-      url.searchParams.set("lang", language);
-      window.history.pushState({}, "", url);
+  /** Shows the view the address bar holds after the browser's back and forward. */
+  const showUrlView = useCallback(() => {
+    const view = viewFromUrl();
+    if (view.widget) selectWidget(view.widget);
+    else {
+      setAppId(null);
+      setSelectedWidget(null);
     }
-  }, [selectedWidget, language]);
+  }, [selectWidget]);
+
+  // Read once: the effect below rewrites the address bar, and React's strict mode runs this
+  // component's effects twice in development.
+  const [initialView] = useState(viewFromUrl);
+  useEffect(() => {
+    if (initialView.widget) selectWidget(initialView.widget);
+  }, [initialView, selectWidget]);
+
+  useEffect(() => {
+    window.addEventListener("popstate", showUrlView);
+    return () => window.removeEventListener("popstate", showUrlView);
+  }, [showUrlView]);
+
+  // The address bar follows the view, so a link or reload opens the same app and widget. Only
+  // a choice the user makes adds a history entry (pushView); this keeps the entry up to date.
+  useEffect(() => {
+    const search = viewSearch({ app: appId, widget: selectedWidget, language });
+    if (search !== window.location.search) window.history.replaceState({}, "", search);
+  }, [appId, selectedWidget, language]);
+
+  /** A history entry for a view the user opens, so the back button returns to the last one. */
+  const pushView = useCallback(
+    (app, widget) => window.history.pushState({}, "", viewSearch({ app, widget, language })),
+    [language],
+  );
 
   // Theme effect
   useEffect(() => {
@@ -192,10 +212,11 @@ function App() {
 
   const chooseWidget = useCallback(
     (widget) => {
+      pushView(widget.app, widget);
       selectWidget(widget);
       closePanel("widgets");
     },
-    [selectWidget, closePanel],
+    [selectWidget, closePanel, pushView],
   );
 
   const closeSettings = useCallback(() => {
@@ -205,7 +226,45 @@ function App() {
   const closeWidgets = useCallback(() => closePanel("widgets"), [closePanel]);
   const closeTools = useCallback(() => closePanel("tools"), [closePanel]);
 
-  const widgetListProps = { groupedWidgets, selectedWidget, onSelectWidget: chooseWidget };
+  const pickApp = useCallback(
+    (app) => {
+      const widget = firstWidgetOf(app);
+      if (!widget) return;
+      pushView(app, widget);
+      selectWidget(widget);
+    },
+    [selectWidget, pushView],
+  );
+
+  const showPicker = useCallback(() => {
+    pushView(null, null);
+    closePanel("widgets");
+    setAppId(null);
+    setSelectedWidget(null);
+  }, [closePanel, pushView]);
+
+  const widgetListProps = {
+    app: currentApp,
+    groups,
+    language,
+    selectedWidget,
+    onSelectWidget: chooseWidget,
+    onBack: apps.length > 1 ? showPicker : undefined,
+  };
+
+  if (!appId) {
+    return (
+      <AppPicker
+        apps={apps}
+        groupsOf={groupsOf}
+        language={language}
+        theme={theme}
+        onPick={pickApp}
+        onToggleLanguage={toggleLanguage}
+        onToggleTheme={toggleTheme}
+      />
+    );
+  }
 
   return (
     <div className={`app-container layout-${breakpoint}`}>
