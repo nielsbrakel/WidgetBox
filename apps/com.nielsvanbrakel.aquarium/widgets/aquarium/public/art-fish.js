@@ -1508,6 +1508,11 @@
   function drawEel(ctx, variant, pts, W, o) {
     const pal = SPECIAL.moray.pal[variant];
     if (pts.length < 2) return;
+    // A part of the body (from index `from` of `total`) keeps the taper of the whole eel and
+    // only has a head when it starts at the head.
+    const from = o.from || 0;
+    const total = o.total || pts.length;
+    const first = from ? 0 : 2;
     const left = [];
     const right = [];
     for (let i = 0; i < pts.length; i++) {
@@ -1518,7 +1523,7 @@
       const len = Math.hypot(dx, dy) || 1;
       const nx = -dy / len;
       const ny = dx / len;
-      const k = i / ((o.total || pts.length) - 1);
+      const k = (i + from) / (total - 1);
       const w = W * (k < 0.15 ? 0.75 + k * 1.6 : 1 - (k - 0.15) * 0.95);
       left.push([pts[i].x + nx * w, pts[i].y + ny * w]);
       right.push([pts[i].x - nx * w, pts[i].y - ny * w]);
@@ -1540,9 +1545,9 @@
     ctx.stroke();
     // Mottling or bands along the spine.
     ctx.fillStyle = rgba(pal.accent, 0.55);
-    for (let i = 2; i < pts.length - 1; i += pal.pattern === "bands" ? 2 : 1) {
+    for (let i = Math.max(1, first); i < pts.length - 1; i += pal.pattern === "bands" ? 2 : 1) {
       const p = pts[i];
-      const r = W * 0.45 * (1 - i / pts.length);
+      const r = W * 0.45 * (1 - (i + from) / total);
       ctx.beginPath();
       if (pal.pattern === "bands")
         ctx.ellipse(
@@ -1562,12 +1567,13 @@
     ctx.strokeStyle = rgba(shade(pal.body, 0.25), 0.6);
     ctx.lineWidth = Math.max(1, W * 0.25);
     ctx.beginPath();
-    for (let i = 2; i < left.length; i++) {
+    for (let i = first; i < left.length; i++) {
       const p = left[i];
-      if (i === 2) ctx.moveTo(p[0], p[1]);
+      if (i === first) ctx.moveTo(p[0], p[1]);
       else ctx.lineTo(p[0], p[1]);
     }
     ctx.stroke();
+    if (from) return;
     // Head: eye and the slowly opening jaw morays are known for.
     const n = pts[1];
     const ang = Math.atan2(head.y - n.y, head.x - n.x);

@@ -114,6 +114,7 @@ test names an id that is not here, and when a test names a Planned one.
 | REQ-AQ-008 | A current save with wrong types or unknown content is repaired: unknown ids are dropped and missing fields get their defaults. A save from an older version, or one without tanks, starts a fresh tank. | Active |
 | REQ-AQ-009 | A tap takes the nearest thing within a finger's reach, coins first, then the decor drawn in front.                                                                                                      | Active |
 | REQ-AQ-010 | Lighting follows the time of day or stays day or night, and Battery saver halves the frame rate. Manual: set each option in the sandbox and look at the tank, and `__aquarium.scene.fps`.               | Manual |
+| REQ-AQ-011 | The moray eel slides in and out of its cave along its body without popping: the part behind the rock face shows only in the opening.                                                                    | Active |
 
 ## Sandbox (SBX)
 

@@ -187,3 +187,78 @@ describe("REQ-AQ-009 hitTest", () => {
     expect(G.hitTest(5, 5, [[at("fish", "f", 6, 6)]], boxes).type).toBe("fish");
   });
 });
+
+describe("REQ-AQ-011 eel body along a path", () => {
+  const path = [
+    { x: 0, y: 0 },
+    { x: 10, y: 0 },
+    { x: 10, y: 10 },
+  ];
+
+  it("places points at equal spacing along the path from a start distance", () => {
+    expect(G.walkPath(path, 0, 3, 5)).toEqual([
+      { x: 0, y: 0 },
+      { x: 5, y: 0 },
+      { x: 10, y: 0 },
+    ]);
+    const bent = G.walkPath(path, 8, 3, 4);
+    expect(bent[0]).toEqual({ x: 8, y: 0 });
+    expect(bent[1].x).toBeCloseTo(10);
+    expect(bent[1].y).toBeCloseTo(2);
+    expect(bent[2].y).toBeCloseTo(6);
+  });
+
+  it("carries on straight past the end of the path", () => {
+    const pts = G.walkPath(path, 15, 3, 5);
+    expect(pts[0]).toEqual({ x: 10, y: 5 });
+    expect(pts[1]).toEqual({ x: 10, y: 10 });
+    expect(pts[2]).toEqual({ x: 10, y: 15 });
+  });
+
+  it("measures a path's length", () => {
+    expect(G.pathLength(path)).toBe(20);
+    expect(G.pathLength([{ x: 1, y: 1 }])).toBe(0);
+  });
+});
+
+describe("REQ-AQ-011 eel through the cave opening", () => {
+  const body = Array.from({ length: 5 }, (_, i) => ({ x: i * 10, y: 0 }));
+
+  it("draws the head end in front when the head is out", () => {
+    const cut = G.eelCut(body, 15, 10, true);
+    expect(cut.from).toBe(0);
+    expect(cut.pts).toEqual([
+      { x: 0, y: 0 },
+      { x: 10, y: 0 },
+      { x: 15, y: 0 },
+    ]);
+  });
+
+  it("draws the tail end in front when the head is in", () => {
+    const cut = G.eelCut(body, 15, 10, false);
+    expect(cut.from).toBe(1);
+    expect(cut.pts).toEqual([
+      { x: 15, y: 0 },
+      { x: 20, y: 0 },
+      { x: 30, y: 0 },
+      { x: 40, y: 0 },
+    ]);
+  });
+
+  it("draws nothing in front when the whole body is on the inside", () => {
+    expect(G.eelCut(body, 0, 10, true).pts).toEqual([]);
+    expect(G.eelCut(body, 45, 10, false).pts).toEqual([]);
+  });
+
+  it("draws the whole body in front once it is all out", () => {
+    expect(G.eelCut(body, 45, 10, true).pts).toEqual(body);
+    expect(G.eelCut(body, 0, 10, false).pts).toEqual(body);
+  });
+
+  it("moves the head towards the peek target no faster than it can swim", () => {
+    expect(G.approach(0, 10, 0.5, 2)).toBe(2);
+    expect(G.approach(10, 0, 0.5, 2)).toBe(8);
+    expect(G.approach(0, 1, 0.5, 100)).toBe(0.5);
+    expect(G.approach(1, 1, 0.5, 2)).toBe(1);
+  });
+});

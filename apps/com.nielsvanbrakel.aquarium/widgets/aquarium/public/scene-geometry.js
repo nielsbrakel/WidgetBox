@@ -160,20 +160,118 @@
     return { type: "water", x, y };
   }
 
+  /** @typedef {{ x: number, y: number }} Point */
+
+  /** Length of a polyline. @param {Point[]} path */
+  function pathLength(path) {
+    let L = 0;
+    for (let i = 1; i < path.length; i++)
+      L += Math.hypot(path[i].x - path[i - 1].x, path[i].y - path[i - 1].y);
+    return L;
+  }
+
+  /**
+   * `n` points `seg` apart along a polyline, starting `start` along it. Past the end the
+   * points carry on in the direction of the last piece, so a body never bunches up.
+   * @param {Point[]} path
+   * @param {number} start
+   * @param {number} n
+   * @param {number} seg
+   */
+  function walkPath(path, start, n, seg) {
+    const last = path.length - 1;
+    const end = path[last];
+    const prev = path[Math.max(0, last - 1)];
+    const tail = Math.hypot(end.x - prev.x, end.y - prev.y) || 1;
+    const total = pathLength(path);
+    /** @type {Point[]} */
+    const pts = [];
+    for (let k = 0; k < n; k++) {
+      let d = start + k * seg;
+      if (d >= total) {
+        const over = d - total;
+        pts.push({
+          x: end.x + ((end.x - prev.x) / tail) * over,
+          y: end.y + ((end.y - prev.y) / tail) * over,
+        });
+        continue;
+      }
+      for (let i = 1; i <= last; i++) {
+        const a = path[i - 1];
+        const b = path[i];
+        const L = Math.hypot(b.x - a.x, b.y - a.y);
+        if (d <= L) {
+          const t = L ? d / L : 0;
+          pts.push({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t });
+          break;
+        }
+        d -= L;
+      }
+    }
+    return pts;
+  }
+
+  /**
+   * The part of an eel's body (points `seg` apart from the head) on the open-water side of its
+   * cave opening, which lies `gate` along the body from the head. With the head out that is the
+   * front of the body, with the head in the back. `from` is the index the part starts at, so the
+   * body keeps its taper.
+   * @param {Point[]} pts
+   * @param {number} gate
+   * @param {number} seg
+   * @param {boolean} headOut
+   */
+  function eelCut(pts, gate, seg, headOut) {
+    const k = gate / seg;
+    const i = Math.floor(k);
+    const f = k - i;
+    const at = (/** @type {number} */ j) => {
+      const a = pts[Math.min(j, pts.length - 1)];
+      const b = pts[Math.min(j + 1, pts.length - 1)];
+      return { x: a.x + (b.x - a.x) * f, y: a.y + (b.y - a.y) * f };
+    };
+    if (k >= pts.length - 1) return headOut ? { pts, from: 0 } : { pts: [], from: pts.length };
+    if (k <= 0) return headOut ? { pts: [], from: 0 } : { pts, from: 0 };
+    if (headOut) {
+      const part = pts.slice(0, i + 1);
+      if (f > 0) part.push(at(i));
+      return { pts: part, from: 0 };
+    }
+    const part = pts.slice(i + 1);
+    if (f > 0) part.unshift(at(i));
+    return { pts: part, from: f > 0 ? i : i + 1 };
+  }
+
+  /**
+   * Eases `value` towards `target` by a share `k` of the gap, but never more than `max`.
+   * @param {number} value
+   * @param {number} target
+   * @param {number} k
+   * @param {number} max
+   */
+  function approach(value, target, k, max) {
+    const step = (target - value) * k;
+    return value + Math.max(-max, Math.min(max, step));
+  }
+
   return {
     LAYER_ORDER,
     ROWS,
     algaeR,
+    approach,
     debrisPos,
     decorBox,
     decorPos,
     dropPos,
+    eelCut,
     eggPos,
     hitPad,
     hitTest,
     layerDecor,
     layerPoint,
+    pathLength,
     scale,
     unit,
+    walkPath,
   };
 });

@@ -702,62 +702,47 @@
     /*
      * Moray eel. At home it peeks out of its cave with the body hidden inside the rock;
      * now and then it slides out, patrols the bottom and returns. The body follows the
-     * head's path so it flows out of the cave opening like a real eel.
+     * head's path, so it flows through the cave opening like a real eel: `gate` is how far
+     * along the body from the head the opening lies, and `headOut` says which end is outside.
      */
     updateEel(a, dt) {
       const seg = a.L / 17;
       const N = 18;
       a.phase += dt * 2;
       const home = a.home;
+      if (!home) a.gate = null;
       if (!a.state || a.state === "wander") a.state = home ? "home" : "roam";
       if (a.state === "home" && !home) a.state = "roam";
 
       if (a.state === "home") {
         const h = home.hole;
-        const out = { x: -1, y: 0.15 };
-        a.peekT = (a.peekT ?? -1.2) + 0;
         const target =
           a.fed < 30 || this.food.some((f) => a.sp.eats.includes(f.food))
             ? 2.2
             : 1.45 + 0.4 * Math.sin(this.t * 0.4 + a.speedK * 5);
-        a.peek = lerp(a.peek ?? 0.8, target, dt * 0.8);
-        const hx = h.x + out.x * h.rx * a.peek;
-        const hy = h.y + out.y * h.rx * a.peek + Math.sin(this.t * 1.5) * h.ry * 0.12;
-        // Body folds back into the rock interior, where it is hidden by the cave clip.
-        const inner = [
-          { x: h.x + 40 * home.s, y: h.y },
-          { x: h.x + 40 * home.s, y: h.y - 30 * home.s },
-          { x: h.x - 8 * home.s, y: h.y - 34 * home.s },
-        ];
-        const pts = [{ x: hx, y: hy }];
-        let px = hx;
-        let py = hy;
-        let wi = 0;
-        let w = { x: h.x, y: h.y };
-        for (let i = 1; i < N; i++) {
-          let remain = seg;
-          while (remain > 0) {
-            const d = dist(px, py, w.x, w.y);
-            if (d < 0.01) {
-              if (wi >= inner.length) break;
-              w = inner[wi++];
-              continue;
-            }
-            const step = Math.min(remain, d);
-            px += ((w.x - px) / d) * step;
-            py += ((w.y - py) / d) * step;
-            remain -= step;
-          }
-          pts.push({ x: px + Math.sin(this.t * 2 + i) * 0.6, y: py });
-        }
+        // The head slides along its den at no more than swimming pace, so it comes out of the
+        // dark smoothly after the eel has turned round inside the rock.
+        const pace = (this.unit * 0.5 * dt) / h.rx;
+        a.peek = G.approach(a.peek ?? 0.8, target, dt * 0.8, pace);
+        const den = this.eelDen(home, a.peek);
+        const pts = G.walkPath(den.path, den.start, N, seg);
+        // A gentle bob of the head, only once it is out of the opening.
+        const bob = Math.sin(this.t * 1.5) * h.ry * 0.12 * Math.max(0, Math.min(1, a.peek));
+        pts[0] = { x: pts[0].x, y: pts[0].y + bob };
+        for (let i = 1; i < N; i++) pts[i].x += Math.sin(this.t * 2 + i) * 0.6;
         a.pts = pts;
         a.trail = pts.slice().reverse();
-        a.x = hx;
-        a.y = hy;
+        a.x = pts[0].x;
+        a.y = pts[0].y;
+        a.gate = Math.max(0, den.gate);
+        a.headOut = true;
         a.timer = (a.timer || 6 + Math.random() * 6) - dt;
         if (a.timer <= 0 && a.peek > 0.3) {
           a.state = "out";
           a.timer = 0;
+          // Carry on in the direction the head points, and ease into the swimming sway.
+          a.heading = Math.atan2(pts[0].y - pts[1].y, pts[0].x - pts[1].x);
+          a.sway = 0;
           a.route = this.eelRoute(a);
         }
         return;
@@ -779,34 +764,45 @@
       a.heading += a.sunk != null ? diff : diff * Math.min(1, dt * 2.5);
       a.x += Math.cos(a.heading) * speed * dt;
       a.y += Math.sin(a.heading) * speed * dt;
+      // Leaving: the opening slides back along the body until the tail is out too.
+      if (a.gate != null && a.headOut) {
+        a.gate += speed * dt;
+        if (a.gate > a.L * 1.05) a.gate = null;
+      }
       // Once the head is through the hole, keep swimming inside the rock until the whole
-      // body has followed it in, so the tail never pops from the water into the cave.
+      // body has followed it in, so the tail never pops from the water into the cave. Then it
+      // turns round out of sight, deep enough that nothing shows in the opening.
       if (a.sunk != null) {
         a.sunk += speed * dt;
+        a.gate = Math.max(0, a.sunk);
+        a.headOut = false;
         if (a.sunk > a.L * 1.1) {
           a.sunk = null;
           a.route = [];
           a.state = "home";
-          a.peek = -1.2;
+          a.peek = -(a.L * 1.15) / home.hole.rx;
+          a.gate = 0;
+          a.headOut = true;
           a.timer = 8 + Math.random() * 10;
           return;
         }
       }
       if (d < seg * 1.5) {
-        if (wp.hole) a.sunk = 0;
+        if (wp.hole) a.sunk = -d;
         a.route.shift();
         if (!a.route.length && a.sunk != null && home) a.route = this.caveLoop(home);
         if (!a.route.length) {
           if (a.state === "enter" || (a.state === "out" && home)) {
             a.state = "home";
-            a.peek = -1.2;
+            a.peek = -(a.L * 1.15) / home.hole.rx;
             a.timer = 8 + Math.random() * 10;
             return;
           }
           a.route = this.eelRoute(a);
         }
       }
-      const sway = Math.sin(a.phase * 1.6) * seg * 0.6;
+      a.sway = Math.min(1, (a.sway ?? 1) + dt * 0.7);
+      const sway = Math.sin(a.phase * 1.6) * seg * 0.6 * a.sway;
       const hx = a.x - Math.sin(a.heading) * sway;
       const hy = a.y + Math.cos(a.heading) * sway;
       a.trail = a.trail || [{ x: hx, y: hy }];
@@ -840,7 +836,8 @@
       const home = a.home;
       if (home && a.state === "out") {
         const h = home.hole;
-        route.push({ x: h.x - h.rx * 1.6, y: h.y + h.ry * 0.3 });
+        // Straight on out of the opening first, ahead of where the head already is.
+        route.push({ x: h.x - h.rx * Math.max(1.6, (a.peek ?? 0) + 1.2), y: h.y + h.ry * 0.3 });
       }
       const n = 2 + Math.floor(r("n") * 2);
       for (let i = 0; i < n; i++)
@@ -858,6 +855,29 @@
         route.push(...this.caveLoop(home));
       }
       return route;
+    }
+
+    /**
+     * The den a resting eel lies in: a path from open water in front of the opening, through
+     * it and along the inside of the rock. `start` is where the head is for a peek (how many
+     * opening radii it is out; below 0 it is that far inside), `gate` how far behind the head
+     * the opening is.
+     */
+    eelDen(home, peek) {
+      const h = home.hole;
+      const s = home.s;
+      const out = { x: -1, y: 0.15 };
+      const reach = Math.hypot(out.x, out.y) * h.rx;
+      const lead = Math.max(3, peek + 1) * reach;
+      const path = [
+        { x: h.x + ((out.x * lead) / reach) * h.rx, y: h.y + ((out.y * lead) / reach) * h.rx },
+        { x: h.x, y: h.y },
+        { x: h.x + 40 * s, y: h.y },
+        { x: h.x + 40 * s, y: h.y - 30 * s },
+        { x: h.x - 8 * s, y: h.y - 34 * s },
+      ];
+      const start = lead - peek * reach;
+      return { path, start, gate: lead - start };
     }
 
     // Waypoints inside the rock, hidden by the cave clip, that a returning eel coils along.
@@ -1038,9 +1058,13 @@
       if (home.kind !== "hole" || !home.outline) return this.drawAgent(ctx, a);
       ctx.save();
       const clip = new Path2D();
-      clip.rect(0, 0, this.W, this.H);
-      clip.addPath(home.outline);
       const h = home.hole;
+      // An eel's body behind the rock face only shows in the opening; the part out in the
+      // water is drawn over the rock afterwards by drawEelOut.
+      if (a.move !== "eel") {
+        clip.rect(0, 0, this.W, this.H);
+        clip.addPath(home.outline);
+      }
       clip.ellipse(h.x, h.y, h.rx, h.ry, 0, 0, TAU);
       ctx.clip(clip, "evenodd");
       this.drawAgent(ctx, a);
@@ -1055,34 +1079,25 @@
       ctx.restore();
     }
 
-    // A resting moray pushes its head out of the opening towards the viewer, so the neck is
-    // drawn over the rock face: every body point up to the first one deep inside the hole.
-    drawEelNeck(ctx, a) {
-      if (a.move !== "eel" || a.state !== "home" || !a.pts) return;
-      const h = a.home.hole;
-      let n = 0;
-      while (n < a.pts.length) {
-        const p = a.pts[n++];
-        const dx = (p.x - h.x) / h.rx;
-        const dy = (p.y - h.y) / h.ry;
-        if (dx * dx + dy * dy < 0.25) break;
-      }
-      if (n < 2) return;
-      A.drawEel(ctx, a.v, a.pts.slice(0, n), a.L * 0.068, { phase: a.phase, total: a.pts.length });
+    // The part of an eel that is through the opening, in the water in front of the rock.
+    drawEelOut(ctx, a) {
+      if (a.move !== "eel" || a.gate == null || !a.pts) return;
+      const cut = G.eelCut(a.pts, a.gate, a.L / 17, a.headOut);
+      if (cut.pts.length < 2) return;
+      ctx.save();
+      ctx.globalAlpha = a.alpha * (a.fed < 15 ? 0.8 : 1);
+      A.drawEel(ctx, a.v, cut.pts, a.L * 0.068, {
+        phase: a.phase,
+        total: a.pts.length,
+        from: cut.from,
+      });
+      ctx.restore();
     }
 
     isHomed(a) {
       if (!a.home) return false;
-      if (a.move === "eel") {
-        // Only clip the eel while part of it is in the cave; out in the open it swims in front.
-        if (a.state === "home" || a.sunk != null) return true;
-        const h = a.home.hole;
-        return (a.pts || []).some((p) => {
-          const dx = (p.x - h.x) / (h.rx * 1.6);
-          const dy = (p.y - h.y) / (h.ry * 1.6);
-          return dx * dx + dy * dy < 1;
-        });
-      }
+      // An eel is split at its cave opening while part of it is in the cave.
+      if (a.move === "eel") return a.gate != null;
       if (a.home.kind === "anemone")
         return dist(a.x, a.y, a.home.x, a.home.y + 6 * a.home.s) < 22 * a.home.s;
       return a.state === "hide" || a.hidden > 0;
@@ -1121,7 +1136,7 @@
             const list = homed.get(d.id);
             if (list) for (const a of list) this.drawHomed(c, a);
             A.drawDecor(c, d.d, p.x, p.y, p.scale, t, "front", d.look);
-            if (list) for (const a of list) this.drawEelNeck(c, a);
+            if (list) for (const a of list) this.drawEelOut(c, a);
             c.globalAlpha = 1;
           }
         });
