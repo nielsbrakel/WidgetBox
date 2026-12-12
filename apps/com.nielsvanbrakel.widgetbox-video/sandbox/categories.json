@@ -1,7 +1,10 @@
 [
   {
     "id": "video",
-    "label": "Video",
+    "label": {
+      "en": "Video",
+      "nl": "Video"
+    },
     "widgets": ["video"]
   }
 ]

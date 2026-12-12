@@ -14,7 +14,11 @@ test.describe("Sandbox app picker", { tag: ["@REQ-SBX-001", "@REQ-SBX-009"] }, (
     await expect(cards).toHaveCount(5);
     const clocks = cards.filter({ hasText: "Pane Time" });
     await expect(clocks).toContainText("9 widgets");
-    await expect(clocks.locator(".category-chip")).toHaveText(["Clocks", "Word clocks", "Timers"]);
+    await expect(clocks.locator(".category-chip")).toHaveText([
+      "Clocks",
+      "Word clocks",
+      "Timers and countdowns",
+    ]);
     await expect(page.locator(".widget-list")).toHaveCount(0);
   });
 
@@ -25,13 +29,11 @@ test.describe("Sandbox app picker", { tag: ["@REQ-SBX-001", "@REQ-SBX-009"] }, (
     await expect(page.locator(".widget-group-label")).toHaveText([
       "Clocks",
       "Word clocks",
-      "Timers",
+      "Timers and countdowns",
     ]);
-    await expect(page.getByRole("region", { name: "Timers" }).locator(".widget-name")).toHaveText([
-      "Timer",
-      "Stopwatch",
-      "Countdown",
-    ]);
+    await expect(
+      page.getByRole("region", { name: "Timers and countdowns" }).locator(".widget-name"),
+    ).toHaveText(["Timer", "Stopwatch", "Countdown"]);
     // Only the open app's widgets are listed.
     await expect(page.locator(".widget-item")).toHaveCount(9);
 

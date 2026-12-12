@@ -1,7 +1,10 @@
 [
   {
     "id": "games",
-    "label": "Games",
+    "label": {
+      "en": "Games",
+      "nl": "Spellen"
+    },
     "widgets": ["aquarium"]
   }
 ]
