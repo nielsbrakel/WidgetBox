@@ -12,14 +12,14 @@ test.describe("Sandbox app picker", { tag: ["@REQ-SBX-001", "@REQ-SBX-009"] }, (
     await expect(page.getByRole("heading", { name: "Pick an app" })).toBeVisible();
     const cards = page.locator(".app-card");
     await expect(cards).toHaveCount(5);
-    const clocks = cards.filter({ hasText: "Clocks & Timers" });
-    await expect(clocks).toContainText("8 widgets");
+    const clocks = cards.filter({ hasText: "Pane Time" });
+    await expect(clocks).toContainText("9 widgets");
     await expect(clocks.locator(".category-chip")).toHaveText(["Clocks", "Word clocks", "Timers"]);
     await expect(page.locator(".widget-list")).toHaveCount(0);
   });
 
   test("opens an app at its first widget, grouped by category, and goes back", async ({ page }) => {
-    await page.locator(".app-card").filter({ hasText: "Clocks & Timers" }).click();
+    await page.locator(".app-card").filter({ hasText: "Pane Time" }).click();
     await expect(page.locator(".preview-toolbar")).toContainText("Digital clock");
     await expect(page).toHaveURL(/app=com\.nielsvanbrakel\.widgetbox-clocks&widget=digital-clock/);
     await expect(page.locator(".widget-group-label")).toHaveText([
@@ -30,9 +30,10 @@ test.describe("Sandbox app picker", { tag: ["@REQ-SBX-001", "@REQ-SBX-009"] }, (
     await expect(page.getByRole("region", { name: "Timers" }).locator(".widget-name")).toHaveText([
       "Timer",
       "Stopwatch",
+      "Countdown",
     ]);
     // Only the open app's widgets are listed.
-    await expect(page.locator(".widget-item")).toHaveCount(8);
+    await expect(page.locator(".widget-item")).toHaveCount(9);
 
     await page.getByRole("button", { name: "All apps" }).click();
     await expect(page.locator(".app-card")).toHaveCount(5);
@@ -56,9 +57,12 @@ test.describe("Sandbox app picker", { tag: ["@REQ-SBX-001", "@REQ-SBX-009"] }, (
     }
   });
 
-  test("shows app names in the chosen language", async ({ page }) => {
+  test("shows app texts in the chosen language", async ({ page }) => {
     await page.getByRole("button", { name: "EN", exact: true }).click();
-    await expect(page.locator(".app-card").filter({ hasText: "Klokken & Timers" })).toBeVisible();
+    // Pane names are the same in both languages (D-038); the description is translated.
+    await expect(
+      page.locator(".app-card").filter({ hasText: "Houd de tijd in de gaten" }),
+    ).toBeVisible();
     await expect(page).toHaveURL(/lang=nl/);
   });
 });
@@ -77,7 +81,7 @@ test.describe("Widget Sandbox", { tag: ["@REQ-SBX-001"] }, () => {
   test("should open the widget the URL names, in its app", async ({ page }) => {
     await expect(page.locator(".preview-toolbar")).toContainText("Digital clock");
     await expect(page).toHaveURL(/app=com\.nielsvanbrakel\.widgetbox-clocks&widget=digital-clock/);
-    await expect(page.locator(".current-app")).toContainText("Clocks & Timers");
+    await expect(page.locator(".current-app")).toContainText("Pane Time");
   });
 
   test("should load a widget in the iframe when selected", async ({ page }) => {

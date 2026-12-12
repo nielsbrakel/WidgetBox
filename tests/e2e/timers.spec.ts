@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { TimersPage } from "../pages/TimersPage";
 
-test.describe("Clocks & Timers: stopwatch and timer", {
+test.describe("Pane Time: stopwatch and timer", {
   tag: [
     "@REQ-TMR-001",
     "@REQ-TMR-002",
